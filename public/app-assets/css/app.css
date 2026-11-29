@@ -3190,6 +3190,18 @@ a.table-id:hover {
   margin-inline: auto;
 }
 
+/* Donut harus bulat penuh. Canvas Chart.js dipaksa mengisi kotak oleh aturan
+   .chart-box canvas di atas; kalau kotaknya lebar (420x220) hasilnya elips.
+   Kunci canvas ke rasio 1:1 dan pusatkan. */
+.chart-donut canvas,
+.chart-box.chart-donut canvas {
+  width: auto !important;
+  height: 100% !important;
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  margin-inline: auto;
+}
+
 /* Baris legenda kompak di bawah / atas chart. */
 .chart-legend {
   display: flex;

@@ -101,7 +101,7 @@
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
             <h3 class="font-semibold text-gray-900 mb-1">Top 10 Produk (Pendapatan)</h3>
             <p class="text-xs text-gray-400 mb-4">Berdasarkan periode terpilih</p>
-            <div class="rp-chart rp-chart--doughnut"><canvas id="topProductChart"></canvas></div>
+            <div class="rp-chart rp-chart--tall"><canvas id="topProductChart"></canvas></div>
         </div>
     </div>
 

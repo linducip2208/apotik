@@ -1279,6 +1279,16 @@ textarea.fi-textarea:focus {
     height: 100% !important;
 }
 
+/* Donut harus bulat penuh walau kolomnya lebar (rasio canvas dikunci 1:1). */
+.rp-chart--doughnut canvas {
+    width: auto !important;
+    height: 100% !important;
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    margin-inline: auto;
+    display: block;
+}
+
 /* ---- Badge status kecil -------------------------------------------------- */
 
 .rp-page span[class*="rounded-full"] {
