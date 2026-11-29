@@ -343,7 +343,16 @@ POS Retail menggunakan License v3 pairing (whitelabel.co.id) untuk proteksi sour
 1. Buka `https://posretail.test/__pair`
 2. Masukkan license key dari pembelian
 3. Ikuti wizard pairing — sistem akan generate license payload
-4. Setelah pairing sukses, `lock.json` akan tersimpan di `storage/app/`
+4. Setelah pairing sukses, `.license.lock` tersimpan di `storage/app/` (di luar web root)
+
+> **PENTING — urutan wajib saat instalasi baru:**
+> `php artisan key:generate` **harus** dijalankan **sebelum** pairing.
+> Lock lisensi dienkripsi dengan `HKDF(APP_KEY + domain)`. Kalau `APP_KEY`
+> diganti setelah pairing, lock tidak bisa dibuka dan semua halaman
+> (termasuk API) akan ditolak sampai pairing ulang.
+>
+> Jangan pernah menjalankan `key:generate` di server yang sudah berlisensi
+> kecuali memang berencana pairing ulang.
 
 ### Environment variables license:
 
@@ -354,10 +363,38 @@ LICENSE_HEARTBEAT_INTERVAL=86400
 LICENSE_HEARTBEAT_GRACE=604800
 ```
 
+`LICENSE_DEV_BYPASS=true` hanya berlaku bila `APP_ENV=local/testing` **dan**
+host `localhost` / `*.test`; di produksi nilainya diabaikan.
+
 ### Cek status license:
 ```bash
-php artisan license:status
+php artisan license:status                 # domain dari APP_URL
+php artisan license:status --domain=pos.contoh.com
+php artisan license:status --json          # untuk monitoring/CI
+
+# exit code 0 = aktif, 1 = belum pairing / kedaluwarsa / domain salah
 ```
+
+Contoh keluaran:
+
+```
+Status              AKTIF
+Domain              pos.contoh.com
+Installation ID     9f2c...
+Berakhir            2027-11-29
+Sisa hari           365
+Heartbeat terakhir  2026-11-29 06:10:02
+Sisa grace          —
+```
+
+### Cakupan penjagaan lisensi
+- **Web** (`RequirePair`): semua route kecuali `/__pair`, `/` (marketing),
+  `/docs`, `/blog`, `/portal`, dan aset publik.
+- **API v1** (`RequirePairApi`): semua endpoint butuh lisensi valid.
+  Hanya `/api/v1/webhooks/*` yang dikecualikan agar callback pembayaran
+  tidak menggantung saat lisensi sedang bermasalah. Klien menerima
+  `403 {"code":"LICENSE_REQUIRED"}`.
+
 
 ---
 

@@ -26,11 +26,19 @@
             } catch (error) {}
         })();
     </script>
-    <link rel="stylesheet" href="{{ asset('vendor/tabler/css/tabler.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('app-assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('app-assets/css/app.css') }}">
+    @php
+        // Cache-busting CSS statis: query berubah saat file berubah (mtime),
+        // jadi setelah deploy tampilan langsung terbaru tanpa hard refresh.
+        $cssVersion = static function (string $relative): string {
+            $file = public_path($relative);
+            return (string) (@filemtime($file) ?: '1');
+        };
+    @endphp
+    <link rel="stylesheet" href="{{ asset('vendor/tabler/css/tabler.min.css') }}?v={{ $cssVersion('vendor/tabler/css/tabler.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('app-assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css') }}?v={{ $cssVersion('app-assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('app-assets/css/app.css') }}?v={{ $cssVersion('app-assets/css/app.css') }}">
     <style>
-        .app-shell{min-height:100vh}
+        .app-shell{min-height:100vh;min-height:100dvh}
         .kpi-value{font-variant-numeric:tabular-nums}
         .table-num{font-variant-numeric:tabular-nums}
         /* Jaga mega-menu di tepi kanan agar tidak terpotong viewport */

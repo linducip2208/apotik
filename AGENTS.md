@@ -53,3 +53,14 @@ Aturan:
 
 - Manifest: `public/manifest.json`; service worker: `public/sw.js`.
 - `/sw.js` dan `/manifest.json` harus `Cache-Control: no-cache` di Nginx.
+
+## Rilis & lisensi
+
+- Versi aplikasi di `VERSION` (semver) + catat perubahan di `CHANGELOG.md`.
+- `php artisan license:status [--domain=] [--json]` untuk cek lisensi.
+- Gate lisensi ada di dua tempat: `RequirePair` (web) dan
+  `RequirePairApi` (api). Webhook `/api/v1/webhooks/*` sengaja dikecualikan.
+- `APP_KEY` tidak boleh di-generate ulang setelah pairing (lock dienkripsi
+  dengan HKDF(APP_KEY + domain)).
+- CSS statis di `app/layout.blade.php` memakai `?v=<filemtime>`; jangan
+  hardcode versi manual.

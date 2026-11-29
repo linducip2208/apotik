@@ -19,6 +19,12 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\RequirePair::class,
         ]);
 
+        // API juga wajib lisensi (Flutter/POS mobile). Webhook dikecualikan
+        // di dalam middleware agar callback pembayaran tidak menggantung.
+        $middleware->api(prepend: [
+            \App\Http\Middleware\RequirePairApi::class,
+        ]);
+
         // Catatan: /pos/checkout tidak lagi di-exempt dari CSRF. Kedua pemanggil
         // (checkout langsung & PosOffline.syncQueue) sudah mengirim X-CSRF-TOKEN.
     })

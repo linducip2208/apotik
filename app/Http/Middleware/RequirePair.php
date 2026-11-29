@@ -14,6 +14,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class RequirePair
 {
+    use \App\Http\Middleware\Concerns\ChecksLicenseBypass;
+
     public function __construct(private LicenseClient $client) {}
 
     public function handle(Request $request, Closure $next): Response
@@ -80,19 +82,6 @@ class RequirePair
         if (str_starts_with($path, '/api/')) return true;
 
         // Localhost dev bypass
-        if (config('license.dev_bypass') && (app()->environment('local') || app()->environment('testing'))) {
-            $host = $request->getHost();
-            if ($this->isDevHost($host)) return true;
-        }
-
-        return false;
-    }
-
-    private function isDevHost(string $host): bool
-    {
-        return $host === 'localhost'
-            || $host === '127.0.0.1'
-            || str_ends_with($host, '.test')
-            || str_ends_with($host, '.localhost');
+        return $this->devBypass($request);
     }
 }

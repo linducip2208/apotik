@@ -105,6 +105,29 @@ class LicenseClient
         Cache::forget(self::GRACE_KEY);
     }
 
+    /**
+     * Baca isi lock TANPA memicu heartbeat (dipakai `license:status`).
+     * Mengembalikan ['data' => [...], 'signature' => ...] atau null bila file
+     * tidak ada / tidak bisa didekripsi / signature tidak valid.
+     */
+    public function payload(string $domain): ?array
+    {
+        return $this->readLock(strtolower($domain));
+    }
+
+    /**
+     * Ringkasan state heartbeat untuk ditampilkan di CLI.
+     */
+    public function heartbeatState(): array
+    {
+        return [
+            'last'          => Cache::get(self::HEARTBEAT_KEY),
+            'offline_since' => Cache::get(self::GRACE_KEY),
+            'interval'      => (int) config('license.heartbeat_interval', 86400),
+            'grace'         => (int) config('license.heartbeat_grace', 604800),
+        ];
+    }
+
     // ─────────────────────────────────────────────────────────────────
     // Heartbeat
     // ─────────────────────────────────────────────────────────────────
