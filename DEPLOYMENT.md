@@ -134,6 +134,31 @@ server {
     location = /favicon.ico { access_log off; log_not_found off; }
     location = /robots.txt  { access_log off; log_not_found off; }
 
+    # PWA — service worker & manifest WAJIB tidak di-cache.
+    location = /sw.js {
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
+    }
+
+    location = /manifest.json {
+        add_header Cache-Control "no-cache";
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
+    }
+
+    location ^~ /build/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
+    }
+
+    location ^~ /pwa/ {
+        add_header Cache-Control "public, max-age=2592000";
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
+    }
+
     error_page 404 /index.php;
 
     location ~ \.php$ {
@@ -258,6 +283,9 @@ Verifikasi endpoint:
 - `GET /docs` → Dokumentasi (200)
 - `GET /sitemap.xml` → Sitemap XML (200)
 - `GET /robots.txt` → Robots (200)
+- `GET /manifest.json` → Manifest PWA valid (200, `Cache-Control: no-cache`)
+- `GET /sw.js` → Service worker (200, `Cache-Control: no-cache`)
+- `GET /pwa/icon-512.png` → Ikon PWA (200)
 - `POST /api/v1/login` → API login endpoint
 - `GET /pos` → POS Kasir (redirect ke login jika belum auth)
 - Login akun demo (`*@pos-retail.test`) → **gagal** (kredensial tidak valid)
@@ -355,6 +383,87 @@ Tambahkan ke `app/Console/Kernel.php` schedule atau supervisor cron:
 - **Failed jobs**: `php artisan queue:failed`
 - **Logs**: `tail -f storage/logs/laravel.log`
 - **Supervisor**: `supervisorctl status`
+
+---
+
+## 13. Update / Rilis Baru di Server
+
+Alur update rutin setelah `git push` dari lokal. **Urutannya penting**: clear cache → (opsional) migrate → rebuild cache.
+
+### 13.1 Update standar (VPS + SSH)
+
+```bash
+cd /var/www/pos-retail
+
+# 0. (Opsional) mode maintenance saat jam sepi
+php artisan down --retry=60
+
+# 1. Ambil kode terbaru
+git pull origin main
+
+# 2. Hanya jika composer.lock berubah
+composer install --no-dev --optimize-autoloader
+
+# 3. Hanya jika package-lock.json / resources/ berubah
+npm ci && npm run build
+
+# 4. Hanya jika ada migration baru
+php artisan migrate --force
+
+# 5. Bersihkan lalu bangun ulang cache
+php artisan optimize:clear
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+
+# 6. Muat ulang worker (agar kode lama tidak nyangkut di memori)
+php artisan queue:restart
+
+# 7. Selesai
+php artisan up
+```
+
+Catatan:
+- **Rilis PWA (manifest/sw/Blade/CSS public) tidak butuh** `composer install`, `npm run build`, atau `migrate` — cukup langkah 1, 5, 6.
+- Jika OPcache diset `opcache.validate_timestamps=0`, reload PHP-FPM setelah deploy:
+  `systemctl reload php8.3-fpm`
+- Jangan pernah `git pull` sebagai `root`; pakai user deploy, lalu rapikan permission:
+  `chown -R www-data:www-data storage bootstrap/cache`
+
+### 13.2 Update tanpa SSH (cPanel / File Manager)
+
+1. Buka **Terminal** cPanel (kalau tersedia) dan jalankan blok 13.1.
+2. Kalau tidak ada Terminal, unggah ZIP rilis via File Manager lalu timpa folder, **kecuali**:
+   `.env`, `storage/`, `public/storage`, `database/*.sqlite`.
+3. Hapus isi cache secara manual:
+   - `storage/framework/views/*.php`
+   - `bootstrap/cache/*.php` (kecuali `packages.php`/`services.php` bila diminta)
+4. Jalankan artisan lewat cron sekali-jalan (lalu hapus cron-nya):
+   ```bash
+   /usr/local/bin/php /home/USER/pos-retail/artisan optimize:clear
+   /usr/local/bin/php /home/USER/pos-retail/artisan view:cache
+   ```
+
+### 13.3 Khusus PWA
+
+- Setiap mengubah `public/sw.js`, **naikkan** `CACHE_NAME` (sekarang `pos-retail-v7`). Tanpa itu, HP user bisa tetap memakai service worker lama.
+- Pastikan Nginx mengirim `Cache-Control: no-cache` untuk `/sw.js` dan `/manifest.json` (lihat blok Nginx di bagian 5).
+- Kalau pakai **Cloudflare**, buat Page Rule / Cache Rule: *bypass cache* untuk `/sw.js` dan `/manifest.json`, lalu **Purge Everything** setelah deploy.
+- Aplikasi hanya installable di **HTTPS** (atau `localhost`). Cek di DevTools → **Application → Manifest** (harus tanpa error) dan **Service Workers** (status *activated*).
+- Setelah deploy, user menerima versi baru saat reload; toast "Versi baru tersedia · Muat ulang" muncul di dashboard.
+
+### 13.4 Rollback cepat
+
+```bash
+cd /var/www/pos-retail
+git log --oneline -5              # cari commit terakhir yang stabil
+git checkout <commit-sha> -- .    # atau: git reset --hard <commit-sha>
+php artisan optimize:clear && php artisan view:cache
+php artisan queue:restart
+```
+
+Jika rilis berisi migration, rollback kode **tidak** membatalkan skema DB. Ambil backup dulu:
+`mysqldump -u root -p pos_retail | gzip > /var/backups/posretail-$(date +%F-%H%M).sql.gz`
 
 ---
 
