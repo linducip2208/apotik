@@ -10,12 +10,16 @@ class AdminDashboardRenderTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_dashboard_renders_for_admin(): void
+    public function test_admin_home_redirects_to_app_dashboard(): void
     {
         // active diisi default DB (true); refresh agar atribut ada di model memori.
         $user = User::factory()->create(['role' => 'admin', 'active' => true]);
-        $response = $this->actingAs($user)->get('/admin');
-        $response->assertStatus(200);
-        $response->assertSee('fi-boot-guard', false);
+
+        // /admin sengaja dialihkan ke dashboard retail /app.
+        $this->actingAs($user)->get('/admin')->assertRedirect('/app');
+
+        $response = $this->actingAs($user)->get('/app');
+        $response->assertOk();
+        $response->assertSee('app-topbar', false);
     }
 }

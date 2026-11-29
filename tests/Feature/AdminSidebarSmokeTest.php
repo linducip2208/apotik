@@ -21,7 +21,8 @@ class AdminSidebarSmokeTest extends TestCase
             \App\Models\Permission::where('slug', '*')->first()->id
         );
 
-        $res = $this->actingAs($owner)->get('/admin');
+        // /admin dialihkan ke /app; sidebar Filament diuji lewat resource page.
+        $res = $this->actingAs($owner)->get('/admin/products');
         if ($res->status() !== 200) {
             fwrite(STDERR, "\nSTATUS: ".$res->status()."\n");
             fwrite(STDERR, substr(strip_tags($res->getContent()), 0, 500)."\n");
