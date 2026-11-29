@@ -7,7 +7,7 @@
  * v6: jangan cache halaman auth (token CSRF basi = 419); bump agar cache
  * v5 yang menyimpan HTML auth lama langsung dibuang.
  */
-const CACHE_NAME = 'pos-retail-v6';
+const CACHE_NAME = 'pos-retail-v7';
 
 const PRECACHE_URLS = [
     '/',
@@ -38,6 +38,12 @@ self.addEventListener('install', (event) => {
         })
     );
     self.skipWaiting();
+});
+
+self.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'SKIP_WAITING') {
+        self.skipWaiting();
+    }
 });
 
 self.addEventListener('activate', (event) => {

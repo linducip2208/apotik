@@ -78,6 +78,7 @@ h1, h2, h3, .card-title, .page-title {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* ---- centered content column, shared by topbar + page body ---- */
@@ -93,6 +94,7 @@ h1, h2, h3, .card-title, .page-title {
   position: sticky;
   top: 0;
   z-index: 1030;
+  padding-top: env(safe-area-inset-top);
   color: var(--app-surface);
   background: var(--app-navy);
   background-image: linear-gradient(
@@ -4716,8 +4718,8 @@ a.list-title:hover {
    Kramat: app-main layout, report links, stock meter, summary rows,
    customizer (cz-*), product thumbs, print labels + print CSS. */
 
-.app-main { flex: 1 1 auto; min-width: 0; padding: 1.5rem 0 3rem; }
-@media (max-width: 991.98px) { .app-main { padding: 1rem 0 2.5rem; } }
+.app-main { flex: 1 1 auto; min-width: 0; padding: 1.5rem 0 3rem; padding-bottom: calc(3rem + env(safe-area-inset-bottom)); }
+@media (max-width: 991.98px) { .app-main { padding: 1rem 0 2.5rem; padding-bottom: calc(2.5rem + env(safe-area-inset-bottom)); } }
 
 .report-link { text-decoration: none; transition: transform .18s ease, box-shadow .18s ease; }
 .report-link:hover { transform: translateY(-2px); }
