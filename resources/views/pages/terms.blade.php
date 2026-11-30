@@ -34,7 +34,7 @@
     <section class="bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900 text-white py-16">
         <div class="max-w-3xl mx-auto px-4 text-center">
             <h1 class="text-4xl font-extrabold mb-4">Syarat &amp; Ketentuan</h1>
-            <p class="text-blue-200 text-lg">Terakhir diperbarui: {{ date('d F Y') }}. Berlaku untuk penggunaan situs dan pembelian source code.</p>
+            <p class="text-blue-200 text-lg">Terakhir diperbarui: {{ config('app.privacy_effective_date') }}. Berlaku untuk penggunaan situs dan pembelian source code.</p>
         </div>
     </section>
 

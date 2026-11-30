@@ -52,8 +52,8 @@
                 <div class="text-4xl mb-4">📧</div>
                 <h3 class="text-xl font-bold mb-2">Email</h3>
                 <p class="text-slate-500 mb-4">Untuk pertanyaan teknis, partnership, atau pembelian source code.</p>
-                <a href="mailto:hello@pos-retail.test" class="inline-flex items-center gap-2 text-blue-600 font-semibold hover:underline">
-                    hello@pos-retail.test &rarr;
+                <a href="mailto:{{ config('app.support_email') }}" class="inline-flex items-center gap-2 text-blue-600 font-semibold hover:underline">
+                    {{ config('app.support_email') }} &rarr;
                 </a>
             </div>
         </div>

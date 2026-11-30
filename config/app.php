@@ -80,6 +80,28 @@ return [
 
     'locale' => env('APP_LOCALE', 'en'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Public identity (Google Play / privacy policy)
+    |--------------------------------------------------------------------------
+    |
+    | These values are shown on /privacy and /contact so the privacy policy
+    | clearly identifies the app and developer exactly as listed on
+    | Google Play. Set them in .env to MATCH the Play Console listing
+    | (store listing name, "Offered by" developer name, support email).
+    |
+    */
+
+    'developer' => env('APP_DEVELOPER', 'linducip2208'),
+
+    'support_email' => env('APP_SUPPORT_EMAIL', 'lindu@act.co.id'),
+
+    'android_package' => env('APP_ANDROID_PACKAGE', 'com.posretail.pos_retail'),
+
+    'play_url' => env('APP_PLAY_URL', 'https://play.google.com/store/apps/details?id=com.posretail.pos_retail'),
+
+    'privacy_effective_date' => env('PRIVACY_EFFECTIVE_DATE', '27 November 2026'),
+
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
