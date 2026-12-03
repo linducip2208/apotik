@@ -247,13 +247,13 @@
                     <x-ti name="arrow-right" class="w-5 h-5" />
                 </a>
             </div>
-            <div class="flex items-center gap-3 mb-8">
+            <a href="{{ config('app.play_url') }}" target="_blank" rel="noopener" class="flex items-center gap-3 mb-8 group w-fit rounded-xl hover:bg-blue-50/60 transition-colors">
                 <img src="{{ asset('assets/posretail/02-icon-android.png') }}" alt="Ikon Android POS Retail" class="h-10 w-10 rounded-xl shadow">
                 <div class="text-sm">
-                    <div class="font-bold text-slate-900">Aplikasi Android Tersedia di Play Store</div>
+                    <div class="font-bold text-slate-900 group-hover:text-[#1d4ed8] group-hover:underline">Aplikasi Android Tersedia di Play Store</div>
                     <div class="text-slate-500">Web &amp; Android, online dan offline.</div>
                 </div>
-            </div>
+            </a>
             <div class="grid grid-cols-2 gap-4 max-w-lg">
                 <div class="flex items-start gap-3 bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
                     <span class="w-10 h-10 rounded-full bg-[#10b981] text-white flex items-center justify-center font-bold shrink-0">✓</span>
