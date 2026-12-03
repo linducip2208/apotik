@@ -760,15 +760,8 @@
                     <div class="text-lg font-bold">Google Play Store</div>
                 </div>
             </a>
-            <a href="#" class="inline-flex items-center gap-3 bg-gray-800 text-white rounded-2xl px-8 py-4 font-semibold hover:bg-gray-700 transition-all border border-gray-700 group">
-                <x-ti name="download" class="w-7 h-7" />
-                <div class="text-left">
-                    <div class="text-xs text-gray-400">Download langsung</div>
-                    <div class="text-lg font-bold">APK Android</div>
-                </div>
-            </a>
         </div>
-        <p class="text-gray-500 text-xs mt-4">Minimum Android 8.0 (Oreo) &bull; Ukuran ~25 MB &bull; Diperbarui 2025</p>
+        <p class="text-gray-500 text-xs mt-4">Minimum Android 8.0 (Oreo) &bull; Ukuran ~25 MB &bull; Diperbarui {{ date('Y') }}</p>
     </div>
 </section>
 
