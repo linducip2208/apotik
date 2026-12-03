@@ -581,19 +581,19 @@
         <p class="text-center text-indigo-200 max-w-xl mx-auto mb-14 text-lg">Dibangun untuk skala retail — ribuan transaksi, real-time, tanpa hambatan.</p>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div class="glass rounded-2xl p-8 backdrop-blur-xl card-hover">
-                <div class="text-4xl md:text-5xl font-extrabold gradient-text mb-2"><span class="counter" data-target="5000">0</span>+</div>
+                <div class="text-4xl md:text-5xl font-extrabold text-white mb-2"><span class="counter" data-target="5000">0</span>+</div>
                 <div class="text-indigo-200 text-sm font-medium">Transaksi per Hari</div>
             </div>
             <div class="glass rounded-2xl p-8 backdrop-blur-xl card-hover">
-                <div class="text-4xl md:text-5xl font-extrabold gradient-text mb-2"><span class="counter" data-target="100">0</span>+</div>
+                <div class="text-4xl md:text-5xl font-extrabold text-white mb-2"><span class="counter" data-target="100">0</span>+</div>
                 <div class="text-indigo-200 text-sm font-medium">Outlet Terhubung</div>
             </div>
             <div class="glass rounded-2xl p-8 backdrop-blur-xl card-hover">
-                <div class="text-4xl md:text-5xl font-extrabold gradient-text mb-2"><span class="counter" data-target="50">0</span>k+</div>
+                <div class="text-4xl md:text-5xl font-extrabold text-white mb-2"><span class="counter" data-target="50">0</span>+</div>
                 <div class="text-indigo-200 text-sm font-medium">Produk Terkelola</div>
             </div>
             <div class="glass rounded-2xl p-8 backdrop-blur-xl card-hover">
-                <div class="text-4xl md:text-5xl font-extrabold gradient-text mb-2"><span class="counter" data-target="99">0</span>.<span class="text-2xl">9</span>%</div>
+                <div class="text-4xl md:text-5xl font-extrabold text-white mb-2"><span class="counter" data-target="99">0</span>.<span class="text-2xl">9</span>%</div>
                 <div class="text-indigo-200 text-sm font-medium">Server Uptime</div>
             </div>
         </div>
