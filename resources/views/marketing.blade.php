@@ -753,7 +753,7 @@
         <h2 class="text-3xl md:text-4xl font-extrabold mb-4">Download Aplikasi Mobile</h2>
         <p class="text-gray-400 max-w-lg mx-auto mb-10 text-lg">Jalankan kasir dari smartphone Android. Scan barcode, transaksi cepat, cek stok &mdash; semua dari genggaman.</p>
         <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <a href="#" class="inline-flex items-center gap-3 bg-white text-gray-900 rounded-2xl px-8 py-4 font-semibold hover:bg-gray-100 transition-all shadow-xl shadow-indigo-900/30 group">
+            <a href="{{ config('app.play_url') }}" target="_blank" rel="noopener" class="inline-flex items-center gap-3 bg-white text-gray-900 rounded-2xl px-8 py-4 font-semibold hover:bg-gray-100 transition-all shadow-xl shadow-indigo-900/30 group">
                 <x-ti name="brand-google-play" class="w-7 h-7" />
                 <div class="text-left">
                     <div class="text-xs text-gray-500">Download dari</div>
