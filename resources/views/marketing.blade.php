@@ -739,32 +739,6 @@
     </div>
 </section>
 
-{{-- DOWNLOAD APP --}}
-<section class="py-20 bg-gradient-to-br from-gray-900 via-gray-800 to-indigo-950 text-white relative overflow-hidden">
-    <div class="absolute inset-0 opacity-5">
-        <div class="absolute top-0 right-0 w-80 h-80 bg-indigo-500 rounded-full blur-3xl"></div>
-        <div class="absolute bottom-0 left-0 w-80 h-80 bg-purple-500 rounded-full blur-3xl"></div>
-    </div>
-    <div class="max-w-4xl mx-auto px-4 relative text-center">
-        <div class="inline-flex items-center gap-2 bg-white/10 rounded-full px-4 py-1.5 text-sm mb-6 backdrop-blur border border-white/10">
-            <x-ti name="download" class="w-4 h-4" />
-            Aplikasi Android Tersedia
-        </div>
-        <h2 class="text-3xl md:text-4xl font-extrabold mb-4">Download Aplikasi Mobile</h2>
-        <p class="text-gray-400 max-w-lg mx-auto mb-10 text-lg">Jalankan kasir dari smartphone Android. Scan barcode, transaksi cepat, cek stok &mdash; semua dari genggaman.</p>
-        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <a href="{{ config('app.play_url') }}" target="_blank" rel="noopener" class="inline-flex items-center gap-3 bg-white text-gray-900 rounded-2xl px-8 py-4 font-semibold hover:bg-gray-100 transition-all shadow-xl shadow-indigo-900/30 group">
-                <x-ti name="brand-google-play" class="w-7 h-7" />
-                <div class="text-left">
-                    <div class="text-xs text-gray-500">Download dari</div>
-                    <div class="text-lg font-bold">Google Play Store</div>
-                </div>
-            </a>
-        </div>
-        <p class="text-gray-500 text-xs mt-4">Minimum Android 8.0 (Oreo) &bull; Ukuran ~25 MB &bull; Diperbarui {{ date('Y') }}</p>
-    </div>
-</section>
-
 {{-- DEMO ACCOUNTS --}}
 @if(\App\Support\DemoMode::enabled())
 <section id="demo" class="py-24 bg-white">
