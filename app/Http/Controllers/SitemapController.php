@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\BlogPost;
+use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Services\PseoService;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
@@ -33,6 +35,15 @@ class SitemapController extends Controller
             $count = BlogPost::published()->count();
             if ($count > 0) {
                 $xml .= "  <sitemap>\n    <loc>{$baseUrl}/sitemap-blog.xml</loc>\n    <lastmod>{$today}</lastmod>\n  </sitemap>\n";
+            }
+
+            try {
+                $cmsCount = CmsPage::published()->count() + CmsArticle::published()->count();
+            } catch (\Throwable $e) {
+                $cmsCount = 0;
+            }
+            if ($cmsCount > 0) {
+                $xml .= "  <sitemap>\n    <loc>{$baseUrl}/sitemap-cms.xml</loc>\n    <lastmod>{$today}</lastmod>\n  </sitemap>\n";
             }
 
             $totalChunks = $this->pseo->getSitemapChunkCount($this->chunkSize);
@@ -158,6 +169,43 @@ class SitemapController extends Controller
                     ];
                 }
             });
+
+            return $this->buildUrlset($pages, $baseUrl);
+        });
+
+        return response($xml, 200)->header('Content-Type', 'application/xml; charset=utf-8');
+    }
+
+    public function cmsSitemap(): Response
+    {
+        $xml = Cache::remember('sitemap.cms', 3600, function () {
+            $baseUrl = rtrim(config('app.url'), '/');
+            $pages = [];
+
+            try {
+                CmsPage::published()->chunk(500, function ($rows) use (&$pages) {
+                    foreach ($rows as $row) {
+                        $pages[] = [
+                            'url' => '/halaman/' . $row->slug,
+                            'priority' => '0.7',
+                            'freq' => 'weekly',
+                            'lastmod' => $row->updated_at->format('Y-m-d'),
+                        ];
+                    }
+                });
+                CmsArticle::published()->chunk(500, function ($rows) use (&$pages) {
+                    foreach ($rows as $row) {
+                        $pages[] = [
+                            'url' => '/artikel/' . $row->slug,
+                            'priority' => '0.7',
+                            'freq' => 'weekly',
+                            'lastmod' => $row->updated_at->format('Y-m-d'),
+                        ];
+                    }
+                });
+            } catch (\Throwable $e) {
+                // Tabel CMS belum ada (instalasi lama sebelum migrate).
+            }
 
             return $this->buildUrlset($pages, $baseUrl);
         });

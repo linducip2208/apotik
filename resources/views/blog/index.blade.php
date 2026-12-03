@@ -125,7 +125,7 @@
                     <div class="text-4xl mb-3">💻</div>
                     <h4 class="font-bold mb-2">Butuh Aplikasi POS?</h4>
                     <p class="text-sm text-blue-100 mb-4">Source code POS Retail siap pakai. Integrasi payment gateway, inventori, laporan lengkap.</p>
-                    <a href="https://wa.me/6281234567890" target="_blank" class="inline-block w-full py-2.5 bg-white text-blue-700 rounded-xl font-semibold text-sm hover:bg-blue-50 transition">
+                    <a href="https://wa.me/{{ \App\Services\BrandService::get('whatsapp') }}" target="_blank" class="inline-block w-full py-2.5 bg-white text-blue-700 rounded-xl font-semibold text-sm hover:bg-blue-50 transition">
                         Chat WhatsApp
                     </a>
                 </div>

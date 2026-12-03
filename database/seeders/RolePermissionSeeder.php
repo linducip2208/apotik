@@ -63,6 +63,14 @@ class RolePermissionSeeder extends Seeder
         ['name' => 'Edit Marketing', 'slug' => 'edit-marketing', 'group' => 'marketing'],
         ['name' => 'Hapus Marketing', 'slug' => 'delete-marketing', 'group' => 'marketing'],
 
+        // Website & Brand (CMS white label)
+        ['name' => 'Lihat Website', 'slug' => 'view-website', 'group' => 'website'],
+        ['name' => 'Buat Website', 'slug' => 'create-website', 'group' => 'website'],
+        ['name' => 'Edit Website', 'slug' => 'edit-website', 'group' => 'website'],
+        ['name' => 'Hapus Website', 'slug' => 'delete-website', 'group' => 'website'],
+        ['name' => 'Kelola Brand', 'slug' => 'brand-manage', 'group' => 'website'],
+        ['name' => 'Kelola Lisensi', 'slug' => 'license-manage', 'group' => 'website'],
+
         // Integrasi
         ['name' => 'Lihat Integrasi', 'slug' => 'view-integrasi', 'group' => 'integrasi'],
         ['name' => 'Buat Integrasi', 'slug' => 'create-integrasi', 'group' => 'integrasi'],
@@ -119,6 +127,8 @@ class RolePermissionSeeder extends Seeder
                     'view-loyalitas', 'create-loyalitas', 'edit-loyalitas',
                     'view-laporan', 'export-laporan',
                     'view-marketing', 'create-marketing', 'edit-marketing',
+                    'view-website', 'create-website', 'edit-website', 'delete-website',
+                    'brand-manage', 'license-manage',
                     'view-sistem', 'edit-sistem',
                     'pos-access', 'dashboard-access',
                 ],
@@ -137,6 +147,7 @@ class RolePermissionSeeder extends Seeder
                     'view-loyalitas', 'create-loyalitas',
                     'view-laporan',
                     'view-marketing',
+                    'view-website',
                     'view-sistem',
                     'pos-access', 'dashboard-access',
                 ],
@@ -196,6 +207,6 @@ class RolePermissionSeeder extends Seeder
             }
         }
 
-        $this->command->info('Roles & permissions seeded: ' . count($roles) . ' roles, ' . count($this->permissionDefs) . ' permissions');
+        $this->command->info('Roles & permissions seeded: '.count($roles).' roles, '.count($this->permissionDefs).' permissions');
     }
 }

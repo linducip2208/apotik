@@ -120,3 +120,16 @@ Semua validasi akses outlet user (403 bila tak berhak).
   `GET /payment/presets`.
 - Endpoint `GET /tables` **tidak ada** (fitur restoran dihapus):
   aplikasi kasir tidak boleh memanggilnya.
+
+## Brand (publik, untuk Flutter)
+
+- `GET /brand` — **tanpa token** (tetap dijaga lisensi: 403
+  `{"code":"LICENSE_REQUIRED"}` bila instalasi belum pairing).
+  Mengembalikan identitas brand publik untuk splash/login/header aplikasi:
+  `{data:{business_name,legal_name,logo_url,favicon_url,primary_color,
+  secondary_color,accent_color,contact_email,phone,whatsapp,address,
+  android_package,play_url}}`.
+- Tanpa secret: tidak ada signature, key, atau data lisensi di respons.
+- Flutter wajib cache respons ini secara lokal dan tetap berjalan offline;
+  transaksi POS tidak boleh bergantung pada endpoint ini.
+  Detail: `docs/FLUTTER_BRANDING.md`.

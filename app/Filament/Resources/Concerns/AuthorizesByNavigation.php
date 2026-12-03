@@ -120,6 +120,12 @@ trait AuthorizesByNavigation
             // Website
             'BlogCategoryResource' => 'marketing',
             'BlogPostResource' => 'marketing',
+            'CmsPageResource' => 'website',
+            'CmsCategoryResource' => 'website',
+            'CmsArticleResource' => 'website',
+            'CmsBannerResource' => 'website',
+            'CmsMenuResource' => 'website',
+            'CmsMediaResource' => 'website',
         ];
 
         $class = (new \ReflectionClass(static::class))->getShortName();

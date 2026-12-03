@@ -51,7 +51,12 @@ class LicenseClient
 
         $this->maybeHeartbeat($data);
 
-        return $data;
+        // Fail-closed: heartbeat dapat menghapus lock (grace habis /
+        // pencabutan server). Baca ulang agar status langsung berlaku.
+        $fresh = $this->readLock($domain);
+        if (!$fresh) return null;
+
+        return $fresh['data'] ?? null;
     }
 
     /**

@@ -50,6 +50,7 @@ Route::get('/admin/orders/{id}/receipt', [PosController::class, 'receipt'])->nam
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/sitemap-static.xml', [SitemapController::class, 'staticSitemap'])->name('sitemap.static');
 Route::get('/sitemap-blog.xml', [SitemapController::class, 'blogSitemap'])->name('sitemap.blog');
+Route::get('/sitemap-cms.xml', [SitemapController::class, 'cmsSitemap'])->name('sitemap.cms');
 Route::get('/sitemap-pseo-{chunk}.xml', [SitemapController::class, 'pseoSitemap'])->name('sitemap.pseo')->where('chunk', '[0-9]+');
 Route::get('/sitemap', [SitemapController::class, 'html'])->name('sitemap.html');
 Route::get('/llms.txt', [SitemapController::class, 'llms'])->name('llms');
@@ -136,6 +137,10 @@ Route::get('/contact', fn () => view('pages.contact'))->name('contact');
 Route::get('/privacy', fn () => view('pages.privacy'))->name('privacy');
 Route::get('/terms', fn () => view('pages.terms'))->name('terms');
 
+// CMS white label public content (optional via cms_enabled setting)
+Route::get('/halaman/{slug}', [\App\Http\Controllers\Public\CmsController::class, 'page'])->name('cms.page');
+Route::get('/artikel/{slug}', [\App\Http\Controllers\Public\CmsController::class, 'article'])->name('cms.article');
+
 // PSEO — Source code landing pages (high priority)
 Route::get('/beli-aplikasi-pos', [ProgrammaticSeoController::class, 'staticPage'])->defaults('slug', 'beli-aplikasi-pos');
 Route::get('/beli-source-code-pos', [ProgrammaticSeoController::class, 'staticPage'])->defaults('slug', 'beli-source-code-pos');
@@ -216,6 +221,8 @@ Route::get('/robots.txt', function () {
     $content .= "Allow: /contact\n";
     $content .= "Allow: /privacy\n";
     $content .= "Allow: /terms\n";
+    $content .= "Allow: /halaman/\n";
+    $content .= "Allow: /artikel/\n";
     $content .= "Allow: /beli-\n";
     $content .= "Allow: /jual-\n";
     $content .= "Allow: /harga-\n";

@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 
+    // Public branding for Flutter (license-gated, no auth token needed)
+    Route::get('/brand', [\App\Http\Controllers\Api\V1\BrandController::class, 'show'])->middleware('throttle:120,1');
+
     Route::middleware(['auth:api', 'throttle:120,1'])->group(function () {
         Route::get('/user', [AuthController::class, 'user']);
         Route::get('/outlets', [AuthController::class, 'outlets']);

@@ -49,6 +49,23 @@ class PairController extends Controller
 
         session()->flash('pair_success', $result['data']);
 
+        try {
+            \App\Models\AuditLog::create([
+                'user_id' => auth()->id(),
+                'action' => 'license.activate',
+                'model_type' => 'license',
+                'model_id' => 0,
+                'new_values' => [
+                    'domain' => $domain,
+                    'installation_id' => $result['data']['installation_id'] ?? null,
+                ],
+                'ip_address' => $request->ip(),
+                'user_agent' => (string) $request->userAgent(),
+            ]);
+        } catch (\Throwable $e) {
+            // Audit log tidak boleh menggagalkan aktivasi.
+        }
+
         return redirect('/__pair/success');
     }
 

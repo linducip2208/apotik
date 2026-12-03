@@ -3,14 +3,16 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Auth\Login;
+use App\Filament\Pages\Dashboard;
+use App\Http\Middleware\RedirectAdminHomeToApp;
 use App\Models\SystemSetting;
+use App\Services\BrandService;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
-use App\Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -32,17 +34,17 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login(Login::class)
-            ->brandName(fn () => SystemSetting::getAppName())
-            ->brandLogo(fn () => new HtmlString('<img src="'.(SystemSetting::getLogoUrl() ?: '/assets/posretail/01-logo-posretail.png').'" alt="POS Retail" style="height:2rem">'))
+            ->brandName(fn () => BrandService::get('business_name', SystemSetting::getAppName()))
+            ->brandLogo(fn () => new HtmlString('<img src="'.BrandService::logoUrl().'" alt="'.BrandService::get('business_name', 'POS').'" style="height:2rem">'))
             ->darkMode(false)
             ->sidebarCollapsibleOnDesktop(true)
             ->sidebarWidth('15rem')
             ->collapsedSidebarWidth('4.5rem')
             ->databaseNotifications(true)
-            ->favicon('/assets/posretail/02-icon-android.png')
+            ->favicon(fn () => BrandService::faviconUrl() ?? '/assets/posretail/02-icon-android.png')
             ->viteTheme('resources/css/filament/admin/theme.css')
-            ->colors([
-                'primary' => Color::hex('#4F46E5'),
+            ->colors(fn () => [
+                'primary' => Color::hex(BrandService::color('primary_color')),
                 'success' => Color::hex('#16A34A'),
                 'warning' => Color::hex('#F59E0B'),
                 'danger' => Color::hex('#DC2626'),
@@ -74,7 +76,7 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
-                \App\Http\Middleware\RedirectAdminHomeToApp::class,
+                RedirectAdminHomeToApp::class,
             ])
             ->authMiddleware([
                 Authenticate::class,

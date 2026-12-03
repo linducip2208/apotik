@@ -3,6 +3,46 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.1.0] - 2026-12-04
+
+Modul CMS White Label terintegrasi: 1 lisensi = 1 domain = 1 instalasi =
+1 brand = banyak outlet. Bukan SaaS, bukan multi-tenant.
+
+### Fitur
+
+- Identitas brand global (nama, badan hukum, logo, favicon, 3 warna,
+  kontak, WA, alamat, medsos) via **Website & Brand → Identitas Brand**,
+  plus checklist kelengkapan buyer.
+- CMS website opsional (bisa dimatikan tanpa mengganggu POS): halaman,
+  kategori artikel, artikel, banner, menu navigasi, pustaka media —
+  publik di `/halaman/{slug}` dan `/artikel/{slug}` + `sitemap-cms.xml`.
+- Pustaka media: validasi tipe/ukuran, pratinjau, folder, hapus aman
+  (ditolak bila dirujuk konten published/brand), downscale otomatis.
+- API publik `GET /api/v1/brand` untuk branding aplikasi Flutter
+  (cache lokal, offline-first, tanpa secret).
+- Halaman admin Status Lisensi (payload, heartbeat, nonaktifkan +
+  audit log); aktivasi tercatat di audit log.
+- Nomor WhatsApp & email kontak terpusat (satu sumber untuk semua halaman).
+- Permission baru `website` / `brand-manage` / `license-manage`
+  (seeder non-destruktif `CmsPermissionSeeder`).
+- 24 test baru (brand, CMS, API brand, aturan lisensi); total 221 test.
+
+### Keamanan
+
+- Gate lisensi paripurna: `RequirePair` kini global + prioritas di atas
+  auth — instalasi belum pairing diarahkan ke `/__pair` walau belum login,
+  termasuk seluruh rute panel admin (sebelumnya `/admin/*` lolos).
+- API tanpa lisensi tetap JSON 403 `LICENSE_REQUIRED`; webhook dikecualikan.
+- `LicenseClient::verify()` fail-closed: lock yang dihapus heartbeat /
+  revokasi langsung berlaku pada request yang sama.
+- Otorisasi CMS & brand via permission (kasir/gudang tidak punya akses).
+
+### Dokumen
+
+- `docs/CMS_WHITE_LABEL_AUDIT.md`, `CMS_WHITE_LABEL_ARCHITECTURE.md`,
+  `CMS_WHITE_LABEL_USER_GUIDE.md`, `LICENSE_BUSINESS_RULES.md`,
+  `FLUTTER_BRANDING.md`; `docs/API.md` + `DEPLOYMENT.md` (§13.5, §14) diperbarui.
+
 ## [1.0.0] - 2026-11-29
 
 Rilis pertama yang dikemas untuk distribusi komersial (source code / whitelabel),

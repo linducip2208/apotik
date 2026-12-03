@@ -44,7 +44,7 @@
                 <div class="text-4xl mb-4">💬</div>
                 <h3 class="text-xl font-bold mb-2">WhatsApp</h3>
                 <p class="text-slate-500 mb-4">Respon cepat via WhatsApp. Cocok untuk pertanyaan singkat atau request demo.</p>
-                <a href="https://wa.me/6281234567890" target="_blank" class="inline-flex items-center gap-2 px-5 py-3 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition">
+                <a href="https://wa.me/{{ \App\Services\BrandService::get('whatsapp') }}" target="_blank" class="inline-flex items-center gap-2 px-5 py-3 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition">
                     Chat WhatsApp &rarr;
                 </a>
             </div>
@@ -52,8 +52,8 @@
                 <div class="text-4xl mb-4">📧</div>
                 <h3 class="text-xl font-bold mb-2">Email</h3>
                 <p class="text-slate-500 mb-4">Untuk pertanyaan teknis, partnership, atau pembelian source code.</p>
-                <a href="mailto:{{ config('app.support_email') }}" class="inline-flex items-center gap-2 text-blue-600 font-semibold hover:underline">
-                    {{ config('app.support_email') }} &rarr;
+                <a href="mailto:{{ \App\Services\BrandService::get('contact_email') }}" class="inline-flex items-center gap-2 text-blue-600 font-semibold hover:underline">
+                    {{ \App\Services\BrandService::get('contact_email') }} &rarr;
                 </a>
             </div>
         </div>

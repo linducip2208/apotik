@@ -1,0 +1,78 @@
+# Panduan Pengguna — CMS & White Label
+
+Untuk pemilik lisensi (buyer): mengganti brand dan mengelola konten website
+tanpa menyentuh kode. Semua menu ada di panel admin grup **Website & Brand**.
+
+## 1. Setup pertama (checklist buyer)
+
+1. Login sebagai Owner → buka **Website & Brand → Identitas Brand**.
+2. Isi **Nama Bisnis** + **Nama Perusahaan/Badan Hukum**.
+3. Unggah **Logo Utama** (PNG/SVG, maks 2 MB). Favicon opsional.
+4. Atur 3 warna: primer, sekunder, aksen (klik kotak warna).
+5. Isi email, telepon, WhatsApp (angka saja, mis. `62812...`), alamat.
+6. Media sosial: satu per baris format `Label|https://...`.
+7. Klik **Simpan**. Periksa halaman **Checklist buyer** di atas form — kosong = selesai.
+
+Efeknya: nama + logo + warna tampil di panel admin, halaman login,
+struk (nama), situs publik, dan aplikasi Flutter (via `/api/v1/brand`).
+
+## 2. Website & konten (CMS)
+
+- **Website & Brand → Pengaturan Website**: saklar `Aktifkan halaman CMS`.
+  Matikan bila hanya butuh POS — kasir/transaksi tidak terpengaruh.
+- **Halaman** (`/halaman/{slug}`): profil, syarat, kebijakan, dsb.
+  Status `Published` + tanggal terbit ≤ hari ini = tampil publik. `Draft` = tersembunyi.
+- **Kategori Artikel** + **Artikel CMS** (`/artikel/{slug}`): berita/promo.
+- **Banner**: hero/sidebar/promo/popup, dengan jadwal tayang opsional.
+- **Menu Navigasi**: lokasi `header`/`footer`/`sidebar`, item bisa bertingkat
+  (isi kolom Induk) dan buka di tab baru.
+- **Pustaka Media**: unggah via **Unggah Media** (gambar ≤5 MB, otomatis
+  diperkecil bila >1920px) atau lihat semua di **Pustaka Media**.
+  File yang masih dipakai halaman/artikel/banner/logo **tidak bisa dihapus**
+  (sistem menolak dengan pesan lokasi pemakaian).
+- SEO per halaman: isi SEO Title + SEO Description + OG Image.
+
+Konten yang disimpan otomatis dibersihkan dari skrip berbahaya.
+
+## 3. Lisensi & domain
+
+- Lihat status: **Website & Brand → Status Lisensi** (domain, masa berlaku,
+  heartbeat terakhir). Atau `php artisan license:status`.
+- Pindah domain: install di domain baru → buka `/__pair` → aktivasi ulang.
+- Nonaktifkan: tombol **Nonaktifkan Lisensi** di halaman yang sama
+  (butuh hak `license-manage`); aplikasi meminta pairing ulang.
+- Server lisensi mati sementara: aplikasi tetap jalan (grace 7 hari).
+  Detail: `docs/LICENSE_BUSINESS_RULES.md`.
+
+## 4. Banyak outlet, satu brand
+
+- Tambah outlet di menu outlet seperti biasa — semua outlet otomatis
+  memakai brand global. Tidak ada pengaturan logo/warna per outlet
+  (ditolak oleh desain).
+- Yang boleh beda per outlet: nama outlet, alamat, telepon, pajak/struk.
+
+## 5. Hak akses
+
+| Peran | Website | Brand | Lisensi |
+|---|---|---|---|
+| Owner | penuh | kelola | kelola |
+| Manager | lihat/buat/edit | — | — |
+| Admin | lihat | — | — |
+| Kasir/Gudang | — | — | — |
+
+## 6. Backup & restore
+
+- Backup rutin: database + folder `storage/app/public` (logo & media) + `.env`.
+  Perintah: `php artisan pos:backup-database` (lihat DEPLOYMENT.md §11).
+- Restore = install baru → restore DB + `storage/app/public` → pairing ulang.
+
+## 7. Troubleshooting
+
+| Gejala | Penyebab umum | Solusi |
+|---|---|---|
+| Semua halaman mengarah ke `/__pair` | Belum pairing / lock kedaluwarsa / pindah domain | Buka `/__pair`, aktivasi ulang |
+| Logo tidak tampil | File belum ada di `storage/app/public` / symlink putus | Upload ulang; `php artisan storage:link` |
+| Halaman CMS 404 | `cms_enabled` mati / status Draft / tanggal terbit masa depan | Cek Pengaturan Website + status konten |
+| File media tidak bisa dihapus | Masih dirujuk konten published/brand | Buka pemakaian yang disebut di pesan error |
+| Warna tidak berubah | Format hex salah | Pakai `#RRGGBB`, tersimpan otomatis fallback bila salah |
+| WhatsApp salah nomor | Masih nomor default | Isi di Identitas Brand (satu sumber untuk semua halaman) |

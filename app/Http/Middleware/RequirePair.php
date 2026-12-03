@@ -24,12 +24,21 @@ class RequirePair
             return $next($request);
         }
 
+        $path = '/' . ltrim($request->path(), '/');
         $domain = strtolower($request->getHost());
         $data   = $this->client->verify($domain);
 
         if ($data) {
             $request->attributes->set('license', $data);
             return $next($request);
+        }
+
+        // API: JSON 403 (kontrak Flutter), bukan redirect HTML.
+        if (str_starts_with($path, '/api/')) {
+            return response()->json([
+                'message' => 'Instalasi ini belum terpasang lisensi. Buka /__pair di browser untuk aktivasi.',
+                'code'    => 'LICENSE_REQUIRED',
+            ], 403);
         }
 
         // Not paired (or invalid/tampered) — redirect to wizard
@@ -78,8 +87,10 @@ class RequirePair
         // Portal customer area (accessible without license)
         if (str_starts_with($path, '/portal')) return true;
 
-        // API & webhooks (external integrations need to call these)
-        if (str_starts_with($path, '/api/')) return true;
+        // API & webhooks: webhook pembayaran/marketplace wajib lolos agar
+        // callback tidak menggantung; endpoint API lain dijaga di handle()
+        // (respons JSON 403) karena middleware ini juga berjalan global.
+        if (str_starts_with($path, '/api/v1/webhooks')) return true;
 
         // Localhost dev bypass
         return $this->devBypass($request);

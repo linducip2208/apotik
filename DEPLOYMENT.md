@@ -502,6 +502,37 @@ php artisan queue:restart
 Jika rilis berisi migration, rollback kode **tidak** membatalkan skema DB. Ambil backup dulu:
 `mysqldump -u root -p pos_retail | gzip > /var/backups/posretail-$(date +%F-%H%M).sql.gz`
 
+### 13.5 CMS & permission baru (instalasi lama)
+
+Rilis CMS White Label menambah tabel `cms_*` (via `migrate --force` biasa)
+dan permission `website`/`brand-manage`/`license-manage`. Untuk instalasi
+yang sudah berjalan (seeder utama me-truncate, jadi jangan di-rerun),
+jalankan seeder non-destruktif:
+
+```bash
+php artisan db:seed --class=CmsPermissionSeeder --force
+```
+
+Lalu isi brand pertama via admin: **Website & Brand → Identitas Brand**.
+
+---
+
+## 14. CMS & Brand (White Label) — operasional buyer
+
+- Brand global diisi di admin (**Website & Brand → Identitas Brand**),
+  bukan via `.env` — satu-satunya sumber kebenaran adalah tabel
+  `system_settings` (`outlet_id IS NULL`). Override per-outlet untuk
+  kunci brand diabaikan oleh desain.
+- Konten publik: `/halaman/{slug}`, `/artikel/{slug}` (butuh
+  `cms_enabled=1` di Pengaturan Website; mati = 404, POS tetap jalan).
+- Media: unggah di **Unggah Media** (maks 5 MB, gambar besar diperkecil
+  otomatis). File yang dirujuk konten published/brand tidak bisa dihapus.
+- Flutter membaca brand dari `GET /api/v1/brand` (publik, license-gated).
+  Ganti ikon/package-name/splash = build-time per brand
+  (lihat `docs/FLUTTER_BRANDING.md`).
+- Lisensi: `docs/LICENSE_BUSINESS_RULES.md`. Status di admin
+  (**Website & Brand → Status Lisensi**) atau `php artisan license:status`.
+
 ---
 
 ## Environment Variables Reference
