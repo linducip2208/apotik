@@ -22,6 +22,10 @@ struk (nama), situs publik, dan aplikasi Flutter (via `/api/v1/brand`).
   Matikan bila hanya butuh POS — kasir/transaksi tidak terpengaruh.
 - **Halaman** (`/halaman/{slug}`): profil, syarat, kebijakan, dsb.
   Status `Published` + tanggal terbit ≤ hari ini = tampil publik. `Draft` = tersembunyi.
+- **Konten Landing** (bagian Pengaturan Website): badge/judul/sub-judul/
+  tagline hero, saklar tampil section (statistik, testimoni, liputan media,
+  FAQ, harga), dan 4 angka statistik. Judul boleh pakai `<br>`/`<span>`
+  (skrip & atribut berbahaya otomatis dibuang).
 - **Kategori Artikel** + **Artikel CMS** (`/artikel/{slug}`): berita/promo.
 - **Banner**: hero/sidebar/promo/popup, dengan jadwal tayang opsional.
 - **Menu Navigasi**: lokasi `header`/`footer`/`sidebar`, item bisa bertingkat

@@ -15,6 +15,20 @@
         $heroSub = \App\Models\SystemSetting::getValue('hero_subheadline', 'Kelola produk, transaksi penjualan, inventori, pelanggan, dan laporan — semua dalam satu dashboard. Dukung multi-outlet, scan barcode, dan program loyalitas.');
         $wa = \App\Models\SystemSetting::getValue('whatsapp_number', '6281296052010');
         $logoUrl = \App\Models\SystemSetting::getLogoUrl();
+        // Konten landing (Website & Brand → Pengaturan Website → Konten Landing).
+        $landingBadge = \App\Models\SystemSetting::getValue('landing_hero_badge', 'POS Retail — Mudah • Cepat • Terpercaya');
+        $landingTitle = \App\Models\SystemSetting::getValue('landing_hero_title', 'Kelola Toko Lebih Mudah,<br><span class="text-[#2563eb]">Lebih Cepat, Lebih Untung!</span>');
+        $landingSubtitle = \App\Models\SystemSetting::getValue('landing_hero_subtitle', $heroSub);
+        $landingTagline = \App\Models\SystemSetting::getValue('landing_tagline', 'Satu Sistem Semua Kebutuhan Retail Anda!');
+        $showStats = \App\Models\SystemSetting::getBool('landing_show_stats', true);
+        $showTestimonials = \App\Models\SystemSetting::getBool('landing_show_testimonials', true);
+        $showPress = \App\Models\SystemSetting::getBool('landing_show_press', true);
+        $showFaq = \App\Models\SystemSetting::getBool('landing_show_faq', true);
+        $showPricing = \App\Models\SystemSetting::getBool('landing_show_pricing', true);
+        $stat1 = (int) \App\Models\SystemSetting::getValue('landing_stat_1', '5000');
+        $stat2 = (int) \App\Models\SystemSetting::getValue('landing_stat_2', '100');
+        $stat3 = (int) \App\Models\SystemSetting::getValue('landing_stat_3', '50');
+        $stat4 = (int) \App\Models\SystemSetting::getValue('landing_stat_4', '99');
         // Versi cache-buster untuk screenshot marketing (naikkan tiap ganti gambar).
         $shotV = '20261020c';
     @endphp
@@ -227,16 +241,15 @@
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
                     <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
                 </span>
-                <span class="text-[#1d4ed8] font-semibold">POS Retail — Mudah • Cepat • Terpercaya</span>
+                <span class="text-[#1d4ed8] font-semibold">{{ $landingBadge }}</span>
             </div>
             <h1 class="text-4xl md:text-5xl font-extrabold leading-tight tracking-tight mb-4 text-slate-900">
-                Kelola Toko Lebih Mudah,<br>
-                <span class="text-[#2563eb]">Lebih Cepat, Lebih Untung!</span>
+                {!! $landingTitle !!}
             </h1>
             <p class="text-base md:text-lg text-slate-600 max-w-xl mb-4 leading-relaxed">
-                {{ $heroSub }}
+                {{ $landingSubtitle }}
             </p>
-            <p class="text-sm text-slate-500 italic mb-8">Satu Sistem Semua Kebutuhan Retail Anda!</p>
+            <p class="text-sm text-slate-500 italic mb-8">{{ $landingTagline }}</p>
             <div class="flex flex-col sm:flex-row gap-4 mb-8">
                 <a href="#fitur" class="px-8 py-3.5 btn-primary text-white rounded-xl font-bold text-base inline-flex items-center gap-2 justify-center">
                     Jelajahi Fitur
@@ -571,6 +584,7 @@
 </section>
 
 {{-- PERCAYA KAMI — Stats Counter --}}
+@if($showStats)
 <section class="py-20 text-white relative overflow-hidden" style="background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%);">
     <div class="absolute inset-0 opacity-10">
         <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-white rounded-full blur-3xl"></div>
@@ -581,26 +595,28 @@
         <p class="text-center text-indigo-200 max-w-xl mx-auto mb-14 text-lg">Dibangun untuk skala retail — ribuan transaksi, real-time, tanpa hambatan.</p>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div class="glass rounded-2xl p-8 backdrop-blur-xl card-hover">
-                <div class="text-4xl md:text-5xl font-extrabold text-white mb-2"><span class="counter" data-target="5000">0</span>+</div>
+                <div class="text-4xl md:text-5xl font-extrabold text-white mb-2"><span class="counter" data-target="{{ $stat1 }}">0</span>+</div>
                 <div class="text-indigo-200 text-sm font-medium">Transaksi per Hari</div>
             </div>
             <div class="glass rounded-2xl p-8 backdrop-blur-xl card-hover">
-                <div class="text-4xl md:text-5xl font-extrabold text-white mb-2"><span class="counter" data-target="100">0</span>+</div>
+                <div class="text-4xl md:text-5xl font-extrabold text-white mb-2"><span class="counter" data-target="{{ $stat2 }}">0</span>+</div>
                 <div class="text-indigo-200 text-sm font-medium">Outlet Terhubung</div>
             </div>
             <div class="glass rounded-2xl p-8 backdrop-blur-xl card-hover">
-                <div class="text-4xl md:text-5xl font-extrabold text-white mb-2"><span class="counter" data-target="50">0</span>+</div>
+                <div class="text-4xl md:text-5xl font-extrabold text-white mb-2"><span class="counter" data-target="{{ $stat3 }}" data-suffix="k">0</span>+</div>
                 <div class="text-indigo-200 text-sm font-medium">Produk Terkelola</div>
             </div>
             <div class="glass rounded-2xl p-8 backdrop-blur-xl card-hover">
-                <div class="text-4xl md:text-5xl font-extrabold text-white mb-2"><span class="counter" data-target="99">0</span>.<span class="text-2xl">9</span>%</div>
+                <div class="text-4xl md:text-5xl font-extrabold text-white mb-2"><span class="counter" data-target="{{ $stat4 }}">0</span>.<span class="text-2xl">9</span>%</div>
                 <div class="text-indigo-200 text-sm font-medium">Server Uptime</div>
             </div>
         </div>
     </div>
 </section>
+@endif
 
 {{-- APA KATA MEREKA — Testimonials --}}
+@if($showTestimonials)
 <section class="py-24 bg-white">
     <div class="max-w-6xl mx-auto px-4">
         <h2 class="text-center text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">Apa Kata Mereka</h2>
@@ -669,8 +685,10 @@
         </div>
     </div>
 </section>
+@endif
 
 {{-- DILIPUT OLEH -- Press Coverage --}}
+@if($showPress)
 <section class="py-20 bg-gray-50">
     <div class="max-w-6xl mx-auto px-4">
         <h2 class="text-center text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">Diliput Oleh</h2>
@@ -699,8 +717,10 @@
         </div>
     </div>
 </section>
+@endif
 
 {{-- PERTANYAAN UMUM -- FAQ --}}
+@if($showFaq)
 <section class="py-24 bg-white">
     <div class="max-w-3xl mx-auto px-4">
         <h2 class="text-center text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">Pertanyaan Umum</h2>
@@ -744,6 +764,7 @@
         </div>
     </div>
 </section>
+@endif
 
 {{-- DEMO ACCOUNTS --}}
 @if(\App\Support\DemoMode::enabled())
@@ -806,6 +827,7 @@
 @endif
 
 {{-- PRICING --}}
+@if($showPricing)
 <section id="harga" class="py-24 bg-gray-50">
     <div class="max-w-5xl mx-auto px-4">
         <h2 class="text-center text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">Harga yang Transparan</h2>
@@ -859,6 +881,7 @@
         </div>
     </div>
 </section>
+@endif
 
 {{-- FINAL CTA --}}
 <section class="gradient-hero py-24 text-white">
@@ -987,8 +1010,7 @@
                         current = target;
                         clearInterval(timer);
                     }
-                    el.textContent = Math.floor(current);
-                    if (el.dataset.target == '50') el.textContent = Math.floor(current) + 'k';
+                    el.textContent = Math.floor(current) + (el.dataset.suffix || '');
                 }, 16);
             }
         });
@@ -1012,8 +1034,7 @@
                         current = target;
                         clearInterval(timer);
                     }
-                    c.textContent = Math.floor(current);
-                    if (c.dataset.target == '50') c.textContent = Math.floor(current) + 'k';
+                    c.textContent = Math.floor(current) + (c.dataset.suffix || '');
                 }, 16);
             }
         });

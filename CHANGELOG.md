@@ -3,6 +3,16 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.2.0] - 2026-12-04
+
+### Fitur
+
+- Landing page bisa diubah via CMS (tanpa page builder): badge/judul/
+  sub-judul/tagline hero, saklar tampil section (statistik, testimoni,
+  liputan media, FAQ, harga), dan 4 angka statistik. Judul mendukung
+  `<br>`/`<span>` yang disanitasi (`HtmlSanitizer::cleanInline`).
+- 5 test landing baru; total suite 227 test.
+
 ## [1.1.0] - 2026-12-04
 
 Modul CMS White Label terintegrasi: 1 lisensi = 1 domain = 1 instalasi =
