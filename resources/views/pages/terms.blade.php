@@ -3,17 +3,17 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Syarat &amp; Ketentuan — {{ config('app.name') }}</title>
-    <meta name="description" content="Syarat dan ketentuan penggunaan {{ config('app.name') }}: lisensi source code, pembayaran, dukungan, dan batasan tanggung jawab.">
+    <title>Syarat &amp; Ketentuan — {{ \App\Services\BrandService::name() }}</title>
+    <meta name="description" content="Syarat dan ketentuan penggunaan {{ \App\Services\BrandService::name() }}: lisensi source code, pembayaran, dukungan, dan batasan tanggung jawab.">
     <link rel="canonical" href="{{ config('app.url') }}/terms">
-    <meta property="og:title" content="Syarat &amp; Ketentuan — {{ config('app.name') }}">
-    <meta property="og:description" content="Syarat dan ketentuan penggunaan {{ config('app.name') }}: lisensi source code, pembayaran, dukungan, dan batasan tanggung jawab.">
+    <meta property="og:title" content="Syarat &amp; Ketentuan — {{ \App\Services\BrandService::name() }}">
+    <meta property="og:description" content="Syarat dan ketentuan penggunaan {{ \App\Services\BrandService::name() }}: lisensi source code, pembayaran, dukungan, dan batasan tanggung jawab.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ config('app.url') }}/terms">
     <meta property="og:image" content="{{ config('app.url') }}/brand/logo-posretail.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Syarat &amp; Ketentuan — {{ config('app.name') }}">
-    <meta name="twitter:description" content="Syarat dan ketentuan penggunaan {{ config('app.name') }}: lisensi source code, pembayaran, dukungan, dan batasan tanggung jawab.">
+    <meta name="twitter:title" content="Syarat &amp; Ketentuan — {{ \App\Services\BrandService::name() }}">
+    <meta name="twitter:description" content="Syarat dan ketentuan penggunaan {{ \App\Services\BrandService::name() }}: lisensi source code, pembayaran, dukungan, dan batasan tanggung jawab.">
     <meta name="twitter:image" content="{{ config('app.url') }}/brand/logo-posretail.png">
     @fonts
     @vite('resources/css/portal.css')
@@ -21,7 +21,7 @@
 <body class="font-sans bg-stone-50 text-slate-800 antialiased">
     <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-slate-200">
         <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-            <a href="{{ route('home') }}" class="flex items-center gap-2 font-bold text-xl text-slate-900"><span><x-ti name="building-store" class="w-6 h-6" /></span> {{ config('app.name') }}</a>
+            <a href="{{ route('home') }}" class="flex items-center gap-2 font-bold text-xl text-slate-900"><span><x-ti name="building-store" class="w-6 h-6" /></span> {{ \App\Services\BrandService::name() }}</a>
             <div class="flex items-center gap-4">
                 <a href="{{ route('home') }}" class="text-sm text-slate-600 hover:text-blue-600 transition">Beranda</a>
                 <a href="{{ route('blog.index') }}" class="text-sm text-slate-600 hover:text-blue-600 transition">Blog</a>
@@ -99,7 +99,7 @@
                 <span class="mx-2">&middot;</span>
                 <a href="{{ route('faq') }}" class="hover:text-white transition">FAQ</a>
             </p>
-            <p>&copy; {{ date('Y') }} {{ config('app.name') }} &middot; Powered by Laravel</p>
+            <p>&copy; {{ date('Y') }} {{ \App\Services\BrandService::name() }} &middot; Powered by Laravel</p>
         </div>
     </footer>
 </body>

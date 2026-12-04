@@ -74,6 +74,12 @@ class BrandService
         );
     }
 
+    /** Nama bisnis untuk chrome UI (header, title, footer, struk). */
+    public static function name(): string
+    {
+        return (string) (self::get('business_name', config('app.name', 'POS Retail')) ?: 'POS Retail');
+    }
+
     /** Full brand array for admin previews. */
     public static function all(): array
     {

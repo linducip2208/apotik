@@ -73,7 +73,7 @@
     </table>
 
     <div class="footer">
-        <p>Terima kasih telah berbelanja — {{ config('app.name') }}</p>
+        <p>Terima kasih telah berbelanja — {{ \App\Services\BrandService::name() }}</p>
     </div>
 </body>
 </html>

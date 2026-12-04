@@ -94,9 +94,9 @@ class SalesOverviewData
                 ->whereDate('created_at', '>=', $start)->whereDate('created_at', '<=', $end))
             ->join('products', 'products.id', '=', 'order_items.product_id')
             ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
-            ->selectRaw('COALESCE(categories.name, ?) as name, SUM(order_items.subtotal) as total', ['Lainnya'])
-            ->groupBy('name')->orderByDesc('total')->limit(8)->get();
-        $catNames = $catRows->pluck('name')->values();
+            ->selectRaw('COALESCE(categories.name, ?) as cat_name, SUM(order_items.subtotal) as total', ['Lainnya'])
+            ->groupBy('cat_name')->orderByDesc('total')->limit(8)->get();
+        $catNames = $catRows->pluck('cat_name')->values();
         $catTotals = $catRows->map(fn ($r) => (float) $r->total)->values();
 
         // --- Basket 12 bulan ---

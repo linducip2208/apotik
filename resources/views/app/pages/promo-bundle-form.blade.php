@@ -78,10 +78,12 @@
 @endsection
 
 @push('scripts')
+@php($__bProducts = $products->map(fn($p) => ['id' => $p->id, 'label' => $p->name, 'price' => (float) ($p->selling_price ?? 0)]))
+@php($__bOld = old('items', [['product_id' => '', 'quantity' => 1]]))
 <script>
 (function(){
-  var products = @json($products->map(fn($p) => ['id' => $p->id, 'label' => $p->name, 'price' => (float) ($p->selling_price ?? 0)]));
-  var old = @json(old('items', [['product_id' => '', 'quantity' => 1]]));
+  var products = @json($__bProducts);
+  var old = @json($__bOld);
   var tbody = document.getElementById('bundleRows');
   function opts(sel){
     var h = '<option value="">— Pilih produk —</option>';

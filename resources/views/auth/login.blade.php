@@ -1,6 +1,6 @@
 {{-- Branded Two-Column Login — POS Retail --}}
 @php
-    $brandName = \App\Models\SystemSetting::getAppName();
+    $brandName = \App\Services\BrandService::name();
     $logoUrl = \App\Models\SystemSetting::getLogoUrl();
     $demoAccounts = \App\Support\DemoMode::enabled() ? [
         ['role' => 'Owner', 'email' => 'owner@pos-retail.test', 'password' => 'password'],

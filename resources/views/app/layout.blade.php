@@ -4,15 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title','Retail Dashboard') · {{ config('app.name','POS Retail') }}</title>
+    <title>@yield('title','Retail Dashboard') · {{ \App\Services\BrandService::name() }}</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     {{-- PWA: manifest + ikon iOS + status bar warna tema --}}
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     <link rel="apple-touch-icon" href="{{ asset('pwa/apple-touch-icon.png') }}">
-    <meta name="theme-color" content="#4f46e5">
+    <meta name="theme-color" content="{{ \App\Services\BrandService::color('primary_color') }}">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="{{ config('app.name','POS Retail') }}">
+    <meta name="apple-mobile-web-app-title" content="{{ \App\Services\BrandService::name() }}">
     <script>
         (function () {
             try {
@@ -58,8 +58,9 @@
                 <i class="bi bi-list fs-4"></i>
             </button>
             <a class="topbar-brand" href="{{ url('/app') }}" aria-label="Home">
-                <span class="brand-mark"><img src="{{ asset('app-assets/images/logo-mark.svg') }}" alt="" width="34" height="34"></span>
-                <span class="brand-text"><span class="brand-name">{{ config('app.name','POS Retail') }}</span><span class="brand-sub">Retail OS</span></span>
+                @php($brandLogo = \App\Services\BrandService::logoUrl())
+                <span class="brand-mark"><img src="{{ $brandLogo ?: asset('app-assets/images/logo-mark.svg') }}" alt="" width="34" height="34"></span>
+                <span class="brand-text"><span class="brand-name">{{ \App\Services\BrandService::name() }}</span><span class="brand-sub">Retail OS</span></span>
             </a>
             <span class="topbar-divider d-none d-md-block" aria-hidden="true"></span>
             <div class="dropdown store-selector d-none d-md-block">

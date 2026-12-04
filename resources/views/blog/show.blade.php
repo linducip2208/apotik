@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $seoTitle ?? $post->title . ' — ' . config('app.name') }}</title>
+    <title>{{ $seoTitle ?? $post->title . ' — ' . \App\Services\BrandService::name() }}</title>
     <meta name="description" content="{{ $seoDescription ?? $post->excerpt }}">
     <link rel="canonical" href="{{ route('blog.show', $post->slug) }}">
     <meta property="og:title" content="{{ $seoTitle ?? $post->title }}">
@@ -24,7 +24,7 @@
     <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-slate-200">
         <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
             <a href="{{ route('home') }}" class="flex items-center gap-2 font-bold text-xl text-slate-900">
-                <span><x-ti name="building-store" class="w-6 h-6" /></span> {{ config('app.name') }}
+                <span><x-ti name="building-store" class="w-6 h-6" /></span> {{ \App\Services\BrandService::name() }}
             </a>
             <div class="flex items-center gap-4">
                 <x-cms-menu location="header" class="contents" link-class="text-sm text-slate-600 hover:text-blue-600 transition">
@@ -45,7 +45,7 @@
             </a>
             <h1 class="text-3xl lg:text-4xl font-extrabold mb-4 leading-tight">{{ $post->title }}</h1>
             <div class="flex items-center justify-center gap-3 text-blue-200 text-sm">
-                <span>{{ $post->author?->name ?? config('app.name') }}</span>
+                <span>{{ $post->author?->name ?? \App\Services\BrandService::name() }}</span>
                 <span>&middot;</span>
                 <span>{{ $post->published_at?->format('d M Y') }}</span>
             </div>
@@ -123,7 +123,7 @@
     {{-- Footer --}}
     <footer class="bg-slate-900 text-slate-400 py-10 text-sm">
         <div class="max-w-6xl mx-auto px-4 text-center">
-            <p>&copy; {{ date('Y') }} {{ config('app.name') }} &middot; Powered by Laravel</p>
+            <p>&copy; {{ date('Y') }} {{ \App\Services\BrandService::name() }} &middot; Powered by Laravel</p>
         </div>
     </footer>
 </body>

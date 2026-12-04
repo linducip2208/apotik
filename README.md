@@ -154,7 +154,7 @@ sudah dinonaktifkan (provider di-unregister di `bootstrap/providers.php`).
 | Product Requirements | [docs/PRD.md](docs/PRD.md) |
 | Entity Relationship Diagram | [docs/ERD.md](docs/ERD.md) |
 | Architecture Guide | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| Deployment Guide | [DEPLOYMENT.md](DEPLOYMENT.md) |
+| Deployment Guide | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | API Documentation | `/docs` (public page) |
 
 ---
@@ -175,7 +175,7 @@ sudah dinonaktifkan (provider di-unregister di `bootstrap/providers.php`).
 
 ## Deployment
 
-Lihat panduan deployment lengkap di [DEPLOYMENT.md](DEPLOYMENT.md) untuk:
+Lihat panduan deployment lengkap di [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) untuk:
 - Server requirements & setup
 - Nginx configuration
 - Supervisor for queue workers & scheduler
@@ -187,7 +187,7 @@ Lihat panduan deployment lengkap di [DEPLOYMENT.md](DEPLOYMENT.md) untuk:
 
 ## Scheduler / Automation
 
-Didefinisikan di `routes/console.php` (butuh cron `* * * * * php artisan schedule:run` — lihat [DEPLOYMENT.md](DEPLOYMENT.md)):
+Didefinisikan di `routes/console.php` (butuh cron `* * * * * php artisan schedule:run` — lihat [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)):
 
 | Command | Schedule | Deskripsi |
 |---------|----------|-----------|

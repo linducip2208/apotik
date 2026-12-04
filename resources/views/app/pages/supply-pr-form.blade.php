@@ -58,10 +58,12 @@
 @endsection
 
 @push('scripts')
+@php($__prProducts = $products->map(fn($p) => ['id' => $p->id, 'label' => $p->name, 'stock' => $p->current_stock]))
+@php($__prOld = old('items', [['product_id' => '', 'quantity' => '', 'reason' => '']]))
 <script>
 (function(){
-  var products = @json($products->map(fn($p) => ['id' => $p->id, 'label' => $p->name, 'stock' => $p->current_stock]));
-  var old = @json(old('items', [['product_id' => '', 'quantity' => '', 'reason' => '']]));
+  var products = @json($__prProducts);
+  var old = @json($__prOld);
   var tbody = document.getElementById('prRows');
   function opts(sel){
     var h = '<option value="">— Pilih produk —</option>';

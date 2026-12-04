@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Halaman tidak ditemukan · {{ config('app.name', 'POS Retail') }}</title>
+    <title>Halaman tidak ditemukan · {{ \App\Services\BrandService::name() }}</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="stylesheet" href="{{ asset('app-assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css') }}">
     <style> /* mandiri: tanpa framework, agar tetap tampil bila aset lain gagal */

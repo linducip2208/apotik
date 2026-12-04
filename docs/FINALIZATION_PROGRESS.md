@@ -85,17 +85,24 @@
   library), tidak direferensikan runtime (audit grep: hanya referensi
   internal Filament↔Filament).
 
-## 6. Verifikasi yang masih antre (setelah suite hijau)
+## 6. Verifikasi final (batch hardening v2.7.0)
 
 - [x] Render menu dinamis di website publik (komponen + fallback, test).
-- [x] `php artisan test` penuh.
-- [x] `npm run build` (sukses, 5.91s).
-- [ ] Browser QA: tidak ada harness browser di env ini — diganti rantai
-      redirect + render HTTP per halaman (followRedirects + assertSee).
-      Dinyatakan jujur di laporan final. UPDATE: browser QA SELESAI — 9/9
-langkah + 0 JS error di Chrome headless asli (`npm run qa:browser`).
-Penghapusan sumber app/Filament: DITUNDA SADAR (2 test mem-pin
-permission Filament, masih hijau; kode inert tanpa panel).
+- [x] `php artisan test` penuh — 371/371 (batch menu bisnis).
+- [x] `npm run build` (sukses).
+- [x] Browser QA: 9/9 desktop + 9/9 mobile, 0 JS error (`npm run qa:browser`).
+- [x] Audit UI sistematis: `TilloraPageAuditTest` — semua rute GET /app
+      merender (200/302), tanpa sisa Filament, tanpa dead link.
+      Menemukan & memperbaiki: 3 form `@json` inline 500 (finance-journal,
+      supplier-return, supply-pr) + kolom ambigu `sales-overview`.
+- [x] Audit keamanan (mass assignment, SQLi, upload, XSS, IDOR, lisensi,
+      log): bersih; 2 residual terdokumentasi (rate-limit login,
+      tanpa alur lupa-password mandiri).
+- [x] White-label global: `BrandService::name()/color()/logoUrl()` dipakai
+      di title, theme-color, header, mobile nav, footer, struk,
+      halaman publik/blog/PDF, error pages, login, manifest PWA.
+- [ ] Penghapusan sumber `app/Filament/*`: DITUNDA SADAR (2 test mem-pin
+      permission Filament, masih hijau; kode inert tanpa panel).
 
 ## 7. Langkah berikut (siap dieksekusi)
 

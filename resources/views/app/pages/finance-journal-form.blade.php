@@ -56,10 +56,16 @@
 @endsection
 
 @push('scripts')
+@php
+$__jeAccounts = $accounts->map(fn($a) => ['id' => $a->id, 'label' => $a->code . ' · ' . $a->name]);
+$__jeOld = old('items', $entry->exists
+    ? $entry->items->map(fn($i) => ['account_id' => $i->account_id, 'description' => $i->description, 'debit' => $i->debit, 'credit' => $i->credit])->values()
+    : [['account_id' => '', 'description' => '', 'debit' => '', 'credit' => ''], ['account_id' => '', 'description' => '', 'debit' => '', 'credit' => '']]);
+@endphp
 <script>
 (function(){
-  var accounts = @json($accounts->map(fn($a) => ['id' => $a->id, 'label' => $a->code . ' · ' . $a->name]));
-  var oldItems = @json(old('items', $entry->exists ? $entry->items->map(fn($i) => ['account_id' => $i->account_id, 'description' => $i->description, 'debit' => $i->debit, 'credit' => $i->credit])->values() : [['account_id' => '', 'description' => '', 'debit' => '', 'credit' => ''], ['account_id' => '', 'description' => '', 'debit' => '', 'credit' => '']]));
+  var accounts = @json($__jeAccounts);
+  var oldItems = @json($__jeOld);
   var tbody = document.getElementById('jeRows');
   function opts(sel){
     var h = '<option value="">— Pilih akun —</option>';

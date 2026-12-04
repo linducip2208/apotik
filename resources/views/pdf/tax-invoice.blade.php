@@ -35,7 +35,7 @@
     <div class="container">
         <div class="header">
             <div class="header-left">
-                <h1>{{ config('app.name') }}</h1>
+                <h1>{{ \App\Services\BrandService::name() }}</h1>
                 <p>FAKTUR PAJAK</p>
             </div>
             <div class="header-right">
@@ -85,7 +85,7 @@
         </div>
 
         <div class="footer">
-            <p>Dokumen ini diterbitkan secara elektronik oleh {{ config('app.name') }} · {{ $taxInvoice->created_at?->format('d F Y H:i') }}</p>
+            <p>Dokumen ini diterbitkan secara elektronik oleh {{ \App\Services\BrandService::name() }} · {{ $taxInvoice->created_at?->format('d F Y H:i') }}</p>
         </div>
     </div>
 </body>

@@ -1,8 +1,8 @@
     <div class="offcanvas offcanvas-start mobile-nav" tabindex="-1" id="mobileNav" aria-labelledby="mobileNavLabel">
         <div class="offcanvas-header">
             <a class="topbar-brand" href="/app" id="mobileNavLabel">
-                <span class="brand-mark"><img src="/app-assets/images/logo-mark.svg" alt="" width="32" height="32"></span>
-                <span class="brand-text"><span class="brand-name">POS Retail</span><span class="brand-sub">Retail OS</span></span>
+                <span class="brand-mark"><img src="{{ \App\Services\BrandService::logoUrl() ?: '/app-assets/images/logo-mark.svg' }}" alt="" width="32" height="32"></span>
+                <span class="brand-text"><span class="brand-name">{{ \App\Services\BrandService::name() }}</span><span class="brand-sub">Retail OS</span></span>
             </a>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
         </div>

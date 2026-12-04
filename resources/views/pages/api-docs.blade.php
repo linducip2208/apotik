@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>API Documentation — {{ config('app.name') }}</title>
+    <title>API Documentation — {{ \App\Services\BrandService::name() }}</title>
     @fonts
     @vite('resources/css/portal.css')
     <style>
@@ -14,7 +14,7 @@
 <body class="bg-slate-50 min-h-screen">
     <div class="max-w-5xl mx-auto px-4 py-8">
         <div class="text-center mb-10">
-            <h1 class="text-4xl font-extrabold text-slate-900">{{ config('app.name') }} — API</h1>
+            <h1 class="text-4xl font-extrabold text-slate-900">{{ \App\Services\BrandService::name() }} — API</h1>
             <p class="text-slate-500 mt-2">Base URL: <code class="bg-slate-200 px-2 py-0.5 rounded text-sm">{{ config('app.url') }}/api/v1</code></p>
         </div>
 

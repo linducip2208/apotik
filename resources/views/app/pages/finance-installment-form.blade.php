@@ -76,9 +76,10 @@
 @endsection
 
 @push('scripts')
+@php($__schOld = old('schedules', [['due_date' => '', 'amount' => '']]))
 <script>
 (function(){
-  var old = @json(old('schedules', [['due_date' => '', 'amount' => '']]));
+  var old = @json($__schOld);
   var tbody = document.getElementById('schRows');
   function add(d){
     d = d || {};

@@ -62,10 +62,12 @@
 @endsection
 
 @push('scripts')
+@php($__trProducts = $products->map(fn($p) => ['id' => $p->id, 'label' => $p->name, 'stock' => $p->current_stock]))
+@php($__trOld = old('items', [['product_id' => '', 'quantity' => '']]))
 <script>
 (function(){
-  var products = @json($products->map(fn($p) => ['id' => $p->id, 'label' => $p->name, 'stock' => $p->current_stock]));
-  var old = @json(old('items', [['product_id' => '', 'quantity' => '']]));
+  var products = @json($__trProducts);
+  var old = @json($__trOld);
   var tbody = document.getElementById('trfRows');
   function opts(sel){
     var h = '<option value="">— Pilih produk —</option>';

@@ -27,7 +27,7 @@
                         <div class="card">
                             <div class="card-body">
                                 <div class="text-center mb-3">
-                                    <h5 class="mb-0">{{ optional($order->outlet)->name ?? config('app.name','POS Retail') }}</h5>
+                                    <h5 class="mb-0">{{ optional($order->outlet)->name ?? \App\Services\BrandService::name() }}</h5>
                                     <small class="text-muted">{{ $order->order_number }} · {{ $order->created_at->format('d M Y H:i') }}</small><br>
                                     <small class="text-muted">Kasir: {{ optional($order->user)->name ?? '—' }} · Customer: {{ optional($order->customer)->name ?? 'Walk-in' }}</small>
                                 </div>

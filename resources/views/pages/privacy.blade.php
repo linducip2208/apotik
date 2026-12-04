@@ -3,17 +3,17 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kebijakan Privasi — {{ config('app.name') }}</title>
-    <meta name="description" content="Kebijakan privasi {{ config('app.name') }} oleh {{ config('app.developer') }}: data yang kami kumpulkan, cara penggunaan, keamanan, dan hak Anda sesuai UU Pelindungan Data Pribadi.">
+    <title>Kebijakan Privasi — {{ \App\Services\BrandService::name() }}</title>
+    <meta name="description" content="Kebijakan privasi {{ \App\Services\BrandService::name() }} oleh {{ config('app.developer') }}: data yang kami kumpulkan, cara penggunaan, keamanan, dan hak Anda sesuai UU Pelindungan Data Pribadi.">
     <link rel="canonical" href="{{ config('app.url') }}/privacy">
-    <meta property="og:title" content="Kebijakan Privasi — {{ config('app.name') }}">
-    <meta property="og:description" content="{{ config('app.name') }} oleh {{ config('app.developer') }} tunduk pada UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.">
+    <meta property="og:title" content="Kebijakan Privasi — {{ \App\Services\BrandService::name() }}">
+    <meta property="og:description" content="{{ \App\Services\BrandService::name() }} oleh {{ config('app.developer') }} tunduk pada UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ config('app.url') }}/privacy">
     <meta property="og:image" content="{{ config('app.url') }}/brand/logo-posretail.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Kebijakan Privasi — {{ config('app.name') }}">
-    <meta name="twitter:description" content="{{ config('app.name') }} oleh {{ config('app.developer') }} tunduk pada UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.">
+    <meta name="twitter:title" content="Kebijakan Privasi — {{ \App\Services\BrandService::name() }}">
+    <meta name="twitter:description" content="{{ \App\Services\BrandService::name() }} oleh {{ config('app.developer') }} tunduk pada UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.">
     <meta name="twitter:image" content="{{ config('app.url') }}/brand/logo-posretail.png">
     @fonts
     @vite('resources/css/portal.css')
@@ -21,7 +21,7 @@
 <body class="font-sans bg-stone-50 text-slate-800 antialiased">
     <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-slate-200">
         <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-            <a href="{{ route('home') }}" class="flex items-center gap-2 font-bold text-xl text-slate-900"><span><x-ti name="building-store" class="w-6 h-6" /></span> {{ config('app.name') }}</a>
+            <a href="{{ route('home') }}" class="flex items-center gap-2 font-bold text-xl text-slate-900"><span><x-ti name="building-store" class="w-6 h-6" /></span> {{ \App\Services\BrandService::name() }}</a>
             <div class="flex items-center gap-4">
                 <a href="{{ route('home') }}" class="text-sm text-slate-600 hover:text-blue-600 transition">Beranda</a>
                 <a href="{{ route('blog.index') }}" class="text-sm text-slate-600 hover:text-blue-600 transition">Blog</a>
@@ -45,7 +45,7 @@
                 <p class="mb-3">Kebijakan Privasi ini berlaku untuk aplikasi berikut yang tercantum di Google Play. Pastikan nama aplikasi dan nama pengembang di bawah ini <strong>sama persis</strong> dengan yang tercantum pada listing Google Play Anda:</p>
                 <dl class="grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-x-4 gap-y-2 text-sm">
                     <dt class="font-semibold text-slate-900">Nama aplikasi</dt>
-                    <dd>{{ config('app.name') }} (POS Retail — Sistem Kasir Modern)</dd>
+                    <dd>{{ \App\Services\BrandService::name() }} (POS Retail — Sistem Kasir Modern)</dd>
                     <dt class="font-semibold text-slate-900">Paket Android</dt>
                     <dd><code class="bg-slate-100 px-1.5 py-0.5 rounded">{{ config('app.android_package') }}</code></dd>
                     <dt class="font-semibold text-slate-900">Pengembang</dt>
@@ -57,7 +57,7 @@
                     <dt class="font-semibold text-slate-900">Situs / kebijakan ini</dt>
                     <dd><a href="{{ config('app.url') }}/privacy" class="text-blue-600 hover:underline font-medium break-all">{{ config('app.url') }}/privacy</a></dd>
                 </dl>
-                <p class="mt-3 text-sm italic border-t border-slate-200 pt-3">This Privacy Policy applies to the app “{{ config('app.name') }}” (Android package <code>{{ config('app.android_package') }}</code>) published by “{{ config('app.developer') }}” on Google Play. Privacy contact: {{ config('app.support_email') }}.</p>
+                <p class="mt-3 text-sm italic border-t border-slate-200 pt-3">This Privacy Policy applies to the app “{{ \App\Services\BrandService::name() }}” (Android package <code>{{ config('app.android_package') }}</code>) published by “{{ config('app.developer') }}” on Google Play. Privacy contact: {{ config('app.support_email') }}.</p>
             </section>
             <section>
                 <h2 class="text-xl font-bold text-slate-900 mb-3">1. Data yang kami kumpulkan</h2>
@@ -92,7 +92,7 @@
             </section>
             <section>
                 <h2 class="text-xl font-bold text-slate-900 mb-3">6. Hak Anda &amp; penghapusan data</h2>
-                <p>Sesuai UU Pelindungan Data Pribadi, Anda berhak meminta akses, koreksi, pembatasan, penghapusan, dan penarikan persetujuan atas data pribadi Anda. Ajukan permintaan melalui halaman <a href="{{ route('contact') }}" class="text-blue-600 hover:underline font-medium">Kontak</a> atau email ke <a href="mailto:{{ config('app.support_email') }}" class="text-blue-600 hover:underline font-medium">{{ config('app.support_email') }}</a> dan kami akan menindaklanjuti maksimal 14 hari kerja. Permintaan penghapusan akun beserta datanya dapat diajukan melalui email yang sama dengan subjek “Hapus Akun {{ config('app.name') }}”.</p>
+                <p>Sesuai UU Pelindungan Data Pribadi, Anda berhak meminta akses, koreksi, pembatasan, penghapusan, dan penarikan persetujuan atas data pribadi Anda. Ajukan permintaan melalui halaman <a href="{{ route('contact') }}" class="text-blue-600 hover:underline font-medium">Kontak</a> atau email ke <a href="mailto:{{ config('app.support_email') }}" class="text-blue-600 hover:underline font-medium">{{ config('app.support_email') }}</a> dan kami akan menindaklanjuti maksimal 14 hari kerja. Permintaan penghapusan akun beserta datanya dapat diajukan melalui email yang sama dengan subjek “Hapus Akun {{ \App\Services\BrandService::name() }}”.</p>
             </section>
             <section>
                 <h2 class="text-xl font-bold text-slate-900 mb-3">7. Retensi data</h2>
@@ -100,7 +100,7 @@
             </section>
             <section>
                 <h2 class="text-xl font-bold text-slate-900 mb-3">8. Anak di bawah umur</h2>
-                <p>Aplikasi {{ config('app.name') }} ditujukan untuk pelaku usaha dan tidak ditujukan untuk anak di bawah umur 13 tahun. Kami tidak secara sadar mengumpulkan data anak.</p>
+                <p>Aplikasi {{ \App\Services\BrandService::name() }} ditujukan untuk pelaku usaha dan tidak ditujukan untuk anak di bawah umur 13 tahun. Kami tidak secara sadar mengumpulkan data anak.</p>
             </section>
             <section>
                 <h2 class="text-xl font-bold text-slate-900 mb-3">9. Perubahan kebijakan</h2>
@@ -108,7 +108,7 @@
             </section>
             <section class="bg-slate-50 border border-slate-200 rounded-xl p-5 text-sm">
                 <h2 class="text-base font-bold text-slate-900 mb-2">Kontak pengembang</h2>
-                <p>{{ config('app.developer') }} — aplikasi {{ config('app.name') }} ({{ config('app.android_package') }}). Email privasi &amp; dukungan: <a href="mailto:{{ config('app.support_email') }}" class="text-blue-600 hover:underline font-medium">{{ config('app.support_email') }}</a>. Kebijakan ini tersedia di <a href="{{ config('app.url') }}/privacy" class="text-blue-600 hover:underline font-medium">{{ config('app.url') }}/privacy</a> dan tautan yang sama dicantumkan pada kolom Privacy Policy di Play Console serta di dalam aplikasi.</p>
+                <p>{{ config('app.developer') }} — aplikasi {{ \App\Services\BrandService::name() }} ({{ config('app.android_package') }}). Email privasi &amp; dukungan: <a href="mailto:{{ config('app.support_email') }}" class="text-blue-600 hover:underline font-medium">{{ config('app.support_email') }}</a>. Kebijakan ini tersedia di <a href="{{ config('app.url') }}/privacy" class="text-blue-600 hover:underline font-medium">{{ config('app.url') }}/privacy</a> dan tautan yang sama dicantumkan pada kolom Privacy Policy di Play Console serta di dalam aplikasi.</p>
             </section>
         </div>
     </div>
@@ -124,7 +124,7 @@
                 <span class="mx-2">&middot;</span>
                 <a href="{{ route('faq') }}" class="hover:text-white transition">FAQ</a>
             </p>
-            <p>&copy; {{ date('Y') }} {{ config('app.name') }} &middot; {{ config('app.developer') }}</p>
+            <p>&copy; {{ date('Y') }} {{ \App\Services\BrandService::name() }} &middot; {{ config('app.developer') }}</p>
         </div>
     </footer>
 </body>

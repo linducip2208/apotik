@@ -3,16 +3,16 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kontak — {{ config('app.name') }}</title>
+    <title>Kontak — {{ \App\Services\BrandService::name() }}</title>
     <meta name="description" content="Hubungi kami untuk informasi lebih lanjut tentang aplikasi POS Retail.">
     <link rel="canonical" href="{{ config('app.url') }}/contact">
-    <meta property="og:title" content="Kontak — {{ config('app.name') }}">
+    <meta property="og:title" content="Kontak — {{ \App\Services\BrandService::name() }}">
     <meta property="og:description" content="Hubungi kami untuk informasi lebih lanjut tentang aplikasi POS Retail.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ config('app.url') }}/contact">
     <meta property="og:image" content="{{ config('app.url') }}/brand/logo-posretail.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Kontak — {{ config('app.name') }}">
+    <meta name="twitter:title" content="Kontak — {{ \App\Services\BrandService::name() }}">
     <meta name="twitter:description" content="Hubungi kami untuk informasi lebih lanjut tentang aplikasi POS Retail.">
     <meta name="twitter:image" content="{{ config('app.url') }}/brand/logo-posretail.png">
     @fonts
@@ -21,7 +21,7 @@
 <body class="font-sans bg-stone-50 text-slate-800 antialiased">
     <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-slate-200">
         <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-            <a href="{{ route('home') }}" class="flex items-center gap-2 font-bold text-xl text-slate-900"><span><x-ti name="building-store" class="w-6 h-6" /></span> {{ config('app.name') }}</a>
+            <a href="{{ route('home') }}" class="flex items-center gap-2 font-bold text-xl text-slate-900"><span><x-ti name="building-store" class="w-6 h-6" /></span> {{ \App\Services\BrandService::name() }}</a>
             <div class="flex items-center gap-4">
                 <a href="{{ route('home') }}" class="text-sm text-slate-600 hover:text-blue-600 transition">Beranda</a>
                 <a href="{{ route('blog.index') }}" class="text-sm text-slate-600 hover:text-blue-600 transition">Blog</a>
@@ -80,7 +80,7 @@
                 <span class="mx-2">&middot;</span>
                 <a href="/faq" class="hover:text-white transition">FAQ</a>
             </p>
-            <p>&copy; {{ date('Y') }} {{ config('app.name') }} &middot; Powered by Laravel</p>
+            <p>&copy; {{ date('Y') }} {{ \App\Services\BrandService::name() }} &middot; Powered by Laravel</p>
         </div>
     </footer>
 </body>

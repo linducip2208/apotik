@@ -66,10 +66,12 @@
 @endsection
 
 @push('scripts')
+@php($__asmMats = $materials->map(fn($m) => ['id' => $m->id, 'label' => $m->name]))
+@php($__asmOld = old('items', [['raw_material_id' => '', 'quantity' => '']]))
 <script>
 (function(){
-  var mats = @json($materials->map(fn($m) => ['id' => $m->id, 'label' => $m->name]));
-  var old = @json(old('items', [['raw_material_id' => '', 'quantity' => '']]));
+  var mats = @json($__asmMats);
+  var old = @json($__asmOld);
   var tbody = document.getElementById('asmRows');
   function opts(sel){
     var h = '<option value="">— Pilih bahan —</option>';
