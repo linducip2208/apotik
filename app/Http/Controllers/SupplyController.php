@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Account;
 use App\Models\AssemblyOrder;
 use App\Models\BinLocation;
 use App\Models\Consignment;
+use App\Models\JournalEntry;
 use App\Models\Outlet;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequisition;
 use App\Models\RawMaterial;
@@ -19,6 +22,7 @@ use App\Models\SupplierRating;
 use App\Models\Unit;
 use App\Models\UnitConversion;
 use App\Models\User;
+use App\Models\WriteOff;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -627,6 +631,94 @@ class SupplyController extends Controller
         });
 
         return redirect('/app/stock-transfers')->with('success', 'Transfer draft dihapus.');
+    }
+
+    public const WRITEOFF_REASONS = ['expired', 'damaged', 'loss', 'other'];
+
+    // ── Write-off: barang rusak/hilang/kadaluarsa ─────────────────
+    // Paritas Filament: kurangi stok + mutasi + jurnal beban otomatis.
+
+    public function writeoffCreate()
+    {
+        $this->need('create-inventori');
+
+        return view('app.pages.supply-writeoff-form', [
+            'outlets' => $this->outlets(),
+            'products' => Product::where('active', true)->orderBy('name')->limit(500)->get(['id', 'name', 'current_stock', 'cost_price']),
+        ]);
+    }
+
+    public function writeoffStore(Request $request)
+    {
+        $this->need('create-inventori');
+
+        $data = $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'product_variant_id' => 'nullable|exists:product_variants,id',
+            'outlet_id' => 'required|exists:outlets,id',
+            'quantity' => 'required|integer|min:1|max:100000',
+            'unit_cost' => 'required|numeric|min:0',
+            'reason' => 'required|in:' . implode(',', self::WRITEOFF_REASONS),
+            'notes' => 'nullable|string|max:1000',
+        ]);
+
+        DB::transaction(function () use ($data) {
+            $prefix = 'WO-' . now()->format('Ymd') . '-';
+            $last = WriteOff::where('writeoff_number', 'like', $prefix . '%')->orderByDesc('writeoff_number')->value('writeoff_number');
+            $seq = $last ? ((int) substr($last, -4) + 1) : 1;
+
+            $record = WriteOff::create($data + [
+                'writeoff_number' => $prefix . str_pad((string) $seq, 4, '0', STR_PAD_LEFT),
+                'user_id' => auth()->id(),
+                'total_loss' => (float) $data['unit_cost'] * (int) $data['quantity'],
+            ]);
+
+            if ($record->product_variant_id) {
+                ProductVariant::whereKey($record->product_variant_id)->decrement('current_stock', $record->quantity);
+            } else {
+                Product::whereKey($record->product_id)->decrement('current_stock', $record->quantity);
+            }
+
+            StockMovement::create([
+                'product_id' => $record->product_id,
+                'product_variant_id' => $record->product_variant_id,
+                'outlet_id' => $record->outlet_id,
+                'type' => 'adjustment',
+                'quantity' => -$record->quantity,
+                'reference_type' => 'writeoff',
+                'reference_id' => $record->id,
+                'notes' => 'Write-off: ' . $record->writeoff_number,
+            ]);
+
+            $expenseAccount = Account::firstOrCreate(
+                ['code' => '5-9000'],
+                ['name' => 'Beban Write-Off', 'type' => 'expense', 'normal_balance' => 'debit', 'active' => true]
+            );
+            $inventoryAccount = Account::firstOrCreate(
+                ['code' => '1-1300'],
+                ['name' => 'Persediaan', 'type' => 'asset', 'normal_balance' => 'debit', 'active' => true]
+            );
+
+            $journal = JournalEntry::create([
+                'journal_number' => JournalEntry::generateNextNumber(true),
+                'journal_date' => today(),
+                'reference_type' => 'writeoff',
+                'reference_id' => $record->id,
+                'description' => 'Write-Off: ' . $record->writeoff_number,
+                'status' => 'posted',
+                'posted_at' => now(),
+            ]);
+            $journal->items()->create([
+                'account_id' => $expenseAccount->id, 'debit' => $record->total_loss,
+                'credit' => 0, 'description' => 'Beban write-off barang',
+            ]);
+            $journal->items()->create([
+                'account_id' => $inventoryAccount->id, 'debit' => 0,
+                'credit' => $record->total_loss, 'description' => 'Pengurangan persediaan',
+            ]);
+        });
+
+        return redirect('/app/stock-adjustments')->with('success', 'Write-off dicatat (stok, mutasi, dan jurnal terposting).');
     }
 
     public const BIN_ZONES = ['Depan', 'Belakang', 'Atas', 'Gudang'];

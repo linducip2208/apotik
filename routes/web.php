@@ -497,6 +497,9 @@ Route::prefix('/app/supply')->middleware('auth')->name('supply.')->group(functio
     Route::post('/transfers/{transfer}/receive', [App\Http\Controllers\SupplyController::class, 'transferReceive'])->name('transfers.receive');
     Route::post('/transfers/{transfer}/cancel', [App\Http\Controllers\SupplyController::class, 'transferCancel'])->name('transfers.cancel');
     Route::delete('/transfers/{transfer}', [App\Http\Controllers\SupplyController::class, 'transferDestroy'])->name('transfers.destroy');
+
+    Route::get('/writeoffs/baru', [App\Http\Controllers\SupplyController::class, 'writeoffCreate'])->name('writeoffs.create');
+    Route::post('/writeoffs', [App\Http\Controllers\SupplyController::class, 'writeoffStore'])->name('writeoffs.store');
 });
 
 // Master data di UI Tillora (kategori, brand, satuan, pembayaran).

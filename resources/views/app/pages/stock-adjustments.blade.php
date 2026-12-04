@@ -18,6 +18,7 @@
                     </div>
                     <div class="page-actions">
                         <a class="btn btn-light" href="/app/inventory-history"><i class="bi bi-clock-history"></i>History</a>
+                        <a class="btn btn-primary" href="/app/supply/writeoffs/baru"><i class="bi bi-plus-lg"></i>Write-off</a>
                     </div>
                 </div>
 

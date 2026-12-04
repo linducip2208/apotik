@@ -62,6 +62,7 @@ class RedirectAdminToTillora
             'bin-locations' => '/app/bin-locations',
             'serial-numbers' => '/app/serial-numbers',
             'unit-conversions' => '/app/unit-conversions',
+            'write-offs' => '/app/stock-adjustments',
             // Promo & loyalitas (CRUD Tillora di /app/promo/*)
             'discount-templates' => '/app/discounts',
             'volume-pricings' => '/app/discounts',

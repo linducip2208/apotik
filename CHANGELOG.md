@@ -3,6 +3,14 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.2.0] - 2026-12-04
+
+### Fitur
+
+- Write-off di Tillora (`/app/supply/writeoffs/baru`): paritas Filament —
+  kurangi stok, mutasi adjustment, akun + jurnal beban otomatis terposting.
+- Peta redirect `/admin/*` +1 slug (write-offs).
+
 ## [2.1.0] - 2026-12-04
 
 ### Fitur
