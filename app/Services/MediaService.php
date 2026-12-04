@@ -10,6 +10,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Media library storage with guardrails:
@@ -152,7 +153,11 @@ class MediaService
     public static function delete(CmsMedia $media): void
     {
         $refs = self::references($media->path);
-        abort_if($refs !== [], 422, 'File dipakai oleh: '.implode(', ', $refs).'.');
+        if ($refs !== []) {
+            throw ValidationException::withMessages([
+                'file' => 'File dipakai oleh: '.implode(', ', $refs).'.',
+            ]);
+        }
 
         DB::transaction(function () use ($media) {
             Storage::disk($media->disk)->delete($media->path);

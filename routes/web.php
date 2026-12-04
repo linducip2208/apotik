@@ -297,6 +297,52 @@ Route::get('/app', [App\Http\Controllers\RetailDashboardController::class, 'inde
 Route::get('/app/{page}', [App\Http\Controllers\RetailPageController::class, 'show'])->name('tillora.page')->middleware('auth');
 Route::get('/tillora/{any}', fn ($any) => redirect('/app/'.$any))->where('any', '.*');
 
+// Website & Brand di UI Tillora (cerminan panel Filament, satu antarmuka)
+Route::prefix('/app/website')->middleware('auth')->name('website.')->group(function () {
+    Route::get('/brand', [App\Http\Controllers\WebsiteController::class, 'brand'])->name('brand');
+    Route::put('/brand', [App\Http\Controllers\WebsiteController::class, 'brandUpdate'])->name('brand.update');
+    Route::get('/site', [App\Http\Controllers\WebsiteController::class, 'site'])->name('site');
+    Route::put('/site', [App\Http\Controllers\WebsiteController::class, 'siteUpdate'])->name('site.update');
+
+    Route::get('/pages', [App\Http\Controllers\WebsiteController::class, 'pages'])->name('pages');
+    Route::get('/pages/baru', [App\Http\Controllers\WebsiteController::class, 'pageCreate'])->name('pages.create');
+    Route::post('/pages', [App\Http\Controllers\WebsiteController::class, 'pageStore'])->name('pages.store');
+    Route::get('/pages/{page}/ubah', [App\Http\Controllers\WebsiteController::class, 'pageEdit'])->name('pages.edit');
+    Route::put('/pages/{page}', [App\Http\Controllers\WebsiteController::class, 'pageUpdate'])->name('pages.update');
+    Route::delete('/pages/{page}', [App\Http\Controllers\WebsiteController::class, 'pageDestroy'])->name('pages.destroy');
+
+    Route::get('/articles', [App\Http\Controllers\WebsiteController::class, 'articles'])->name('articles');
+    Route::post('/articles/kategori', [App\Http\Controllers\WebsiteController::class, 'categoryStore'])->name('categories.store');
+    Route::delete('/articles/kategori/{category}', [App\Http\Controllers\WebsiteController::class, 'categoryDestroy'])->name('categories.destroy');
+    Route::get('/articles/baru', [App\Http\Controllers\WebsiteController::class, 'articleCreate'])->name('articles.create');
+    Route::post('/articles', [App\Http\Controllers\WebsiteController::class, 'articleStore'])->name('articles.store');
+    Route::get('/articles/{article}/ubah', [App\Http\Controllers\WebsiteController::class, 'articleEdit'])->name('articles.edit');
+    Route::put('/articles/{article}', [App\Http\Controllers\WebsiteController::class, 'articleUpdate'])->name('articles.update');
+    Route::delete('/articles/{article}', [App\Http\Controllers\WebsiteController::class, 'articleDestroy'])->name('articles.destroy');
+
+    Route::get('/banners', [App\Http\Controllers\WebsiteController::class, 'banners'])->name('banners');
+    Route::get('/banners/baru', [App\Http\Controllers\WebsiteController::class, 'bannerCreate'])->name('banners.create');
+    Route::post('/banners', [App\Http\Controllers\WebsiteController::class, 'bannerStore'])->name('banners.store');
+    Route::get('/banners/{banner}/ubah', [App\Http\Controllers\WebsiteController::class, 'bannerEdit'])->name('banners.edit');
+    Route::put('/banners/{banner}', [App\Http\Controllers\WebsiteController::class, 'bannerUpdate'])->name('banners.update');
+    Route::delete('/banners/{banner}', [App\Http\Controllers\WebsiteController::class, 'bannerDestroy'])->name('banners.destroy');
+
+    Route::get('/menus', [App\Http\Controllers\WebsiteController::class, 'menus'])->name('menus');
+    Route::post('/menus', [App\Http\Controllers\WebsiteController::class, 'menuStore'])->name('menus.store');
+    Route::get('/menus/{menu}/ubah', [App\Http\Controllers\WebsiteController::class, 'menuEdit'])->name('menus.edit');
+    Route::put('/menus/{menu}', [App\Http\Controllers\WebsiteController::class, 'menuUpdate'])->name('menus.update');
+    Route::delete('/menus/{menu}', [App\Http\Controllers\WebsiteController::class, 'menuDestroy'])->name('menus.destroy');
+    Route::post('/menus/{menu}/item', [App\Http\Controllers\WebsiteController::class, 'menuItemStore'])->name('menu-items.store');
+    Route::delete('/menus/{menu}/item/{item}', [App\Http\Controllers\WebsiteController::class, 'menuItemDestroy'])->name('menu-items.destroy');
+
+    Route::get('/media', [App\Http\Controllers\WebsiteController::class, 'media'])->name('media');
+    Route::post('/media', [App\Http\Controllers\WebsiteController::class, 'mediaUpload'])->name('media.upload');
+    Route::delete('/media/{media}', [App\Http\Controllers\WebsiteController::class, 'mediaDestroy'])->name('media.destroy');
+
+    Route::get('/license', [App\Http\Controllers\WebsiteController::class, 'license'])->name('license');
+    Route::post('/license/nonaktif', [App\Http\Controllers\WebsiteController::class, 'licenseDeactivate'])->name('license.deactivate');
+});
+
 Route::post('/app/store/product', [App\Http\Controllers\RetailStoreController::class, 'storeProduct'])->name('tillora.store.product')->middleware('auth');
 Route::post('/app/store/customer', [App\Http\Controllers\RetailStoreController::class, 'storeCustomer'])->name('tillora.store.customer')->middleware('auth');
 Route::post('/app/store/purchase-order', [App\Http\Controllers\RetailStoreController::class, 'storePurchaseOrder'])->name('tillora.store.po')->middleware('auth');

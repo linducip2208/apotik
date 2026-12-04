@@ -175,6 +175,29 @@
                         </div>
                     </div>
                 </div>
+                @if(auth()->user() && (auth()->user()->hasPermission('brand-manage') || auth()->user()->hasPermission('view-website')))
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-website" aria-expanded="false" aria-controls="mnav-website">
+                            <span class="dd-icon"><i class="bi bi-globe"></i></span>Website
+                        </button>
+                    </h2>
+                    <div id="mnav-website" class="accordion-collapse collapse" data-bs-parent="#mobileNavAccordion">
+                        <div class="accordion-body">
+                            <div class="mega-title">Brand &amp; Website</div>
+                            <a class="mobile-nav-link" href="/app/website/brand"><i class="bi bi-palette"></i>Identitas brand</a>
+                            <a class="mobile-nav-link" href="/app/website/site"><i class="bi bi-sliders"></i>Pengaturan website</a>
+                            <a class="mobile-nav-link" href="/app/website/license"><i class="bi bi-key"></i>Status lisensi</a>
+                            <div class="mega-title">Konten</div>
+                            <a class="mobile-nav-link" href="/app/website/pages"><i class="bi bi-file-earmark-text"></i>Halaman</a>
+                            <a class="mobile-nav-link" href="/app/website/articles"><i class="bi bi-newspaper"></i>Artikel CMS</a>
+                            <a class="mobile-nav-link" href="/app/website/banners"><i class="bi bi-image"></i>Banner</a>
+                            <a class="mobile-nav-link" href="/app/website/menus"><i class="bi bi-menu-button"></i>Menu navigasi</a>
+                            <a class="mobile-nav-link" href="/app/website/media"><i class="bi bi-images"></i>Pustaka media</a>
+                        </div>
+                    </div>
+                </div>
+                @endif
                 <div class="accordion-item">
                     <h2 class="accordion-header">
                         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-tools" aria-expanded="false" aria-controls="mnav-tools">

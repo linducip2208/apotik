@@ -296,6 +296,29 @@
                                 <li><a class="dropdown-item nav-dd-item" href="/app/promotions"><span class="dd-icon"><i class="bi bi-megaphone"></i></span><span><strong>Campaigns</strong><small>Seasonal promotions</small></span></a></li>
                             </ul>
                         </li>
+                        @if(auth()->user() && (auth()->user()->hasPermission('brand-manage') || auth()->user()->hasPermission('view-website')))
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-globe"></i><span>Website</span></a>
+                            <div class="dropdown-menu mega-menu">
+                                <div class="mega-grid" style="--mega-cols: 2;">
+                                <div class="mega-col">
+                                    <div class="mega-title">Brand &amp; Website</div>
+                                    <a class="mega-link" href="/app/website/brand"><span class="mega-icon"><i class="bi bi-palette"></i></span><span class="mega-text"><strong>Identitas brand</strong><span>Logo, warna, kontak</span></span></a>
+                                    <a class="mega-link" href="/app/website/site"><span class="mega-icon"><i class="bi bi-sliders"></i></span><span class="mega-text"><strong>Pengaturan website</strong><span>CMS &amp; konten landing</span></span></a>
+                                    <a class="mega-link" href="/app/website/license"><span class="mega-icon"><i class="bi bi-key"></i></span><span class="mega-text"><strong>Status lisensi</strong><span>Aktivasi &amp; domain</span></span></a>
+                                </div>
+                                <div class="mega-col">
+                                    <div class="mega-title">Konten</div>
+                                    <a class="mega-link" href="/app/website/pages"><span class="mega-icon"><i class="bi bi-file-earmark-text"></i></span><span class="mega-text"><strong>Halaman</strong><span>Halaman statis</span></span></a>
+                                    <a class="mega-link" href="/app/website/articles"><span class="mega-icon"><i class="bi bi-newspaper"></i></span><span class="mega-text"><strong>Artikel CMS</strong><span>Berita &amp; promo</span></span></a>
+                                    <a class="mega-link" href="/app/website/banners"><span class="mega-icon"><i class="bi bi-image"></i></span><span class="mega-text"><strong>Banner</strong><span>Hero &amp; promo</span></span></a>
+                                    <a class="mega-link" href="/app/website/menus"><span class="mega-icon"><i class="bi bi-menu-button-wide"></i></span><span class="mega-text"><strong>Menu navigasi</strong><span>Header &amp; footer</span></span></a>
+                                    <a class="mega-link" href="/app/website/media"><span class="mega-icon"><i class="bi bi-images"></i></span><span class="mega-text"><strong>Pustaka media</strong><span>Upload &amp; kelola</span></span></a>
+                                </div>
+                                </div>
+                            </div>
+                        </li>
+                        @endif
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-tools"></i><span>Tools</span></a>
                             <div class="dropdown-menu mega-menu">

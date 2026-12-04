@@ -83,6 +83,12 @@ class AdminPanelProvider extends PanelProvider
                 Authenticate::class,
             ])
             ->navigationItems([
+                NavigationItem::make('Retail Dashboard')
+                    ->url('/app')
+                    ->icon('tabler-layout-dashboard')
+                    ->group('POS')
+                    ->sort(0)
+                    ->visible(fn (): bool => auth()->check()),
                 NavigationItem::make('POS Kasir')
                     ->url('/pos')
                     ->icon('tabler-shopping-cart')

@@ -3,6 +3,17 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.3.0] - 2026-12-04
+
+### Fitur
+
+- Seluruh kelola Website & Brand tersedia di UI Tillora (`/app/website/*`):
+  Identitas brand, Pengaturan website + Konten landing, Halaman, Artikel +
+  Kategori, Banner, Menu navigasi + item, Pustaka media, Status lisensi.
+  Otorisasi sama dengan panel Filament (permission website/brand/license).
+- Menu topbar & mobile **Website** (+ tombol Panel Admin tetap ada).
+- Samakan hak manager: lihat/buat/edit konten (tanpa hapus/brand/lisensi).
+
 ## [1.2.0] - 2026-12-04
 
 ### Fitur
