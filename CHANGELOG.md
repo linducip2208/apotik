@@ -3,6 +3,23 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.12.0] - 2026-12-05
+
+### Notifikasi & Dead Code
+- Penerima notifikasi operasional kini memakai `User::notifyTargets()`
+  (owner string + pemegang permission pivot, hanya user aktif) — user
+  dengan hak via pivot tidak lagi terlewat; user tanpa hak tidak lagi
+  menerima notif modul lain. Berlaku untuk pending payment, stok menular,
+  expiry, birthday, reminder, auto-PO, daily report.
+- Hapus kode mati: `TablerFilamentIcons` (boot + file) pasca penghapusan
+  panel; helper `heroiconMap`/`filamentSvg` di `TablerIcons`; komentar
+  "Filament" basi di middleware/controllers/support.
+- Tes `NotificationRecipientsTest` (2): pivot vs string vs nonaktif.
+
+### QA
+- Skrip browser QA mendukung `QA_VIEWPORT=tablet` (768×1024) + prefix
+  screenshot `t-`; sentuhan (`hasTouch`) aktif untuk mobile/tablet.
+
 ## [2.11.0] - 2026-12-05
 
 ### Keamanan

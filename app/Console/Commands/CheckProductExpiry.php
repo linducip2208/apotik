@@ -63,7 +63,7 @@ class CheckProductExpiry extends Command
                 $body .= "\n... dan " . (count($alerts) - 5) . " lainnya.";
             }
 
-            $recipients = User::whereIn('role', ['owner', 'manager', 'admin', 'gudang'])->get();
+            $recipients = User::notifyTargets(['*', 'view-inventori'])->get();
             foreach ($recipients as $user) {
                 Notification::make()
                     ->title('Peringatan Expired Produk')

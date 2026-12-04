@@ -132,7 +132,7 @@ class AutoGeneratePurchaseOrder extends Command
         }
 
         if ($poCount > 0) {
-            foreach (User::whereIn('role', ['owner', 'manager', 'admin', 'gudang'])->where('active', true)->get() as $user) {
+            foreach (User::notifyTargets(['*', 'view-pembelian'])->where('active', true)->get() as $user) {
                 Notification::make()
                     ->title('PO Otomatis Dibuat')
                     ->body("{$poCount} draft PO otomatis untuk {$itemCount} produk stok rendah. Periksa sebelum dikirim ke supplier.")

@@ -23,9 +23,8 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Kelola Website & Brand dari UI Tillora (/app) — cerminan dari
- * halaman Filament grup "Website & Brand", untuk buyer yang hanya
- * mau bekerja di satu antarmuka.
+ * Kelola Website & Brand dari UI Tillora (/app) — satu-satunya antarmuka
+ * admin, untuk buyer yang hanya mau bekerja di satu tempat.
  *
  * Otorisasi mengikuti permission yang sama (brand-manage,
  * license-manage, view/create/edit/delete-website).
@@ -679,7 +678,7 @@ class WebsiteController extends Controller
         return redirect('/__pair')->with('pair_notice', 'Lisensi dinonaktifkan. Silakan pairing ulang.');
     }
 
-    // ── Blog (gantikan tombol Filament di /app/blog-posts) ───────
+    // ── Blog ─────────────────────────────────────────────────────
 
     private function blogSlug(string $title, mixed $ignoreId = null): string
     {

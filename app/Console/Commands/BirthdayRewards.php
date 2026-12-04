@@ -66,7 +66,7 @@ class BirthdayRewards extends Command
             $this->info('Tidak ada customer yang berulang tahun hari ini.');
         } else {
             $body = "{$count} customer menerima +{$bonusPoints} poin loyalty ulang tahun.";
-            $recipients = User::whereIn('role', ['owner', 'manager', 'admin'])->get();
+            $recipients = User::notifyTargets(['*', 'view-loyalitas'])->get();
             foreach ($recipients as $user) {
                 Notification::make()
                     ->title('Bonus Ulang Tahun')

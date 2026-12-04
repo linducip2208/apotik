@@ -21,7 +21,7 @@ class SendPendingNotifications extends Command
             ->get();
 
         if ($pendingPayments->isNotEmpty()) {
-            $recipients = User::whereIn('role', ['owner', 'manager', 'admin'])->get();
+            $recipients = User::notifyTargets(['*', 'view-finance'])->get();
             foreach ($recipients as $user) {
                 Notification::make()
                     ->title('Pembayaran Pending')

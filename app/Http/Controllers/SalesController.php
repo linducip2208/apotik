@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * CRUD Tillora untuk retur: penjualan (gate transaksi) dan supplier
  * (gate pembelian). Memakai logika domain model (kumulatif, applyReturn,
- * markReceived) — sama persis dengan API/Filament.
+ * markReceived) — sama persis dengan API.
  */
 class SalesController extends Controller
 {

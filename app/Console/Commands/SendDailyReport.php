@@ -40,7 +40,7 @@ class SendDailyReport extends Command
         $message = implode("\n", $lines);
 
         // 1. Notifikasi database ke owner/manager.
-        $recipients = User::whereIn('role', ['owner', 'manager', 'admin'])->get();
+        $recipients = User::notifyTargets(['*', 'view-laporan'])->get();
         foreach ($recipients as $user) {
             Notification::make()->title("Laporan Harian {$summary['date']}")->body($message)->success()->sendToDatabase($user);
         }

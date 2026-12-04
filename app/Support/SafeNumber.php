@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
  * Latar belakang: input angka tanpa batas (mis. stok "1.0E+22") lolos
  * validasi form lalu meledak di MySQL (SQLSTATE 22003/1264) menjadi
  * halaman 500. Helper ini dipakai di tiga lapis:
- *  1. Aturan validasi form Filament (via ::stockRules() / ::moneyRules()),
+ *  1. Aturan validasi form Tillora (via ::stockRules() / ::moneyRules()),
  *  2. Guard event `saving` pada model (jalur import & API ikut aman),
  *  3. Pesan error Bahasa Indonesia yang ramah untuk user.
  */
@@ -51,7 +51,7 @@ class SafeNumber
     /**
      * Guard atribut mentah produk. Dipanggil paling awal di event `saving`
      * (sebelum query apa pun) agar pelanggaran menjadi ValidationException
-     * — tampil sebagai error field di Filament, 422 di API, baris gagal
+     * — tampil sebagai error field di form, 422 di API, baris gagal
      * di importer — bukan halaman 500.
      */
     public static function guardProductAttributes(array $attributes): void

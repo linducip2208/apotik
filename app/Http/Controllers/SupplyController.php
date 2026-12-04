@@ -646,7 +646,7 @@ class SupplyController extends Controller
     public const WRITEOFF_REASONS = ['expired', 'damaged', 'loss', 'other'];
 
     // ── Write-off: barang rusak/hilang/kadaluarsa ─────────────────
-    // Paritas Filament: kurangi stok + mutasi + jurnal beban otomatis.
+    // Write-off: kurangi stok + mutasi + jurnal beban otomatis.
 
     public function writeoffCreate()
     {

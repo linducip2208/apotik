@@ -8,12 +8,12 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Single UI Tillora: semua halaman GET /admin/* diarahkan ke padanan
- * Tillora di /app/*. Panel Filament tidak lagi menjadi navigasi pengguna.
+ * Tillora di /app/*. Panel admin lama tidak lagi menjadi navigasi pengguna.
  *
  * - Hanya GET/HEAD yang dialihkan (halaman). Aksi POST/PUT/DELETE
- *   (logout, unduhan, Livewire) tetap lolos agar tidak merusak aksi
+ *   (logout, unduhan) tetap lolos agar tidak merusak aksi
  *   yang sudah berjalan.
- * - Akun nonaktif tetap ditolak 403 (paritas dengan gate panel sebelumnya).
+ * - Akun nonaktif tetap ditolak 403 (paritas dengan gate sebelumnya).
  * - Query string tidak diteruskan; target Tillora memuat ulang datanya
  *   sendiri dari database.
  */

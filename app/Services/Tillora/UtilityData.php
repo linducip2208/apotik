@@ -695,7 +695,7 @@ class UtilityData
     }
     public static function supplierRatings(Request $r): array
     {
-        // Isolasi outlet (paritas gate Filament): non-owner hanya melihat
+        // Isolasi outlet: non-owner hanya melihat
         // rating dari PO outlet yang bisa diaksesnya.
         $outletIds = auth()->user()?->getAccessibleOutletIds();
         $outletIds = is_array($outletIds) ? array_map('intval', $outletIds) : null;

@@ -10,7 +10,6 @@ use Illuminate\Http\Request;
 
 /**
  * Kelola pengguna & hak akses role dari UI Tillora (/app).
- * Cerminan ringkas dari Filament Users/Roles/Permissions.
  * Satu-satunya sumber kebenaran tetap pivot role_user + role_permission;
  * kolom `users.role` disinkronkan otomatis oleh hook model.
  */

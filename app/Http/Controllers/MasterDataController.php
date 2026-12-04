@@ -12,7 +12,6 @@ use Illuminate\Support\Str;
 
 /**
  * Master data di UI Tillora: kategori, brand, satuan, metode pembayaran.
- * Cerminan Filament Brands/Categories/Units/PaymentMethods.
  */
 class MasterDataController extends Controller
 {

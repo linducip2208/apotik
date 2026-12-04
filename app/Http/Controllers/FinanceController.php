@@ -540,7 +540,7 @@ class FinanceController extends Controller
 
     public const DEPOSIT_TYPES = ['topup', 'deduct', 'refund'];
 
-    // ── Deposit pelanggan (saldo ikut terkoreksi seperti Filament) ─
+    // ── Deposit pelanggan (saldo ikut terkoreksi) ─
 
     public function depositCreate()
     {

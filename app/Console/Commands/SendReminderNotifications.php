@@ -27,7 +27,7 @@ class SendReminderNotifications extends Command
             ->get();
 
         if ($lowStockProducts->isNotEmpty()) {
-            $recipients = User::whereIn('role', ['owner', 'manager', 'admin', 'gudang'])
+            $recipients = User::notifyTargets(['*', 'view-inventori'])
                 ->get()
                 ->filter(fn ($u) => NotificationPreference::isEnabled($u->id, 'low_stock'));
             foreach ($recipients as $user) {
@@ -47,7 +47,7 @@ class SendReminderNotifications extends Command
             ->get();
 
         if ($overdueOrders->isNotEmpty()) {
-            $recipients = User::whereIn('role', ['owner', 'manager', 'admin'])
+            $recipients = User::notifyTargets(['*', 'view-finance'])
                 ->get()
                 ->filter(fn ($u) => NotificationPreference::isEnabled($u->id, 'overdue_order'));
             foreach ($recipients as $user) {
@@ -66,7 +66,7 @@ class SendReminderNotifications extends Command
             ->get();
 
         if ($overduePayables->isNotEmpty()) {
-            $recipients = User::whereIn('role', ['owner', 'manager', 'admin'])
+            $recipients = User::notifyTargets(['*', 'view-pembelian', 'view-finance'])
                 ->get()
                 ->filter(fn ($u) => NotificationPreference::isEnabled($u->id, 'overdue_payable'));
             foreach ($recipients as $user) {

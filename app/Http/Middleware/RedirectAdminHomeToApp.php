@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
  * Single UI Tillora: TIDAK ada pengecualian ?panel=1. Semua /admin
  * diarahkan ke /app (lapisan global RedirectAdminToTillora menangani
  * path bersarang). Middleware ini bertahan sebagai jaring pengaman
- * di dalam stack panel Filament.
+ * untuk rute admin lama.
  */
 class RedirectAdminHomeToApp
 {

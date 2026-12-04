@@ -9,12 +9,16 @@ import puppeteer from 'puppeteer-core';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const shot = (name) => fileURLToPath(new URL(`./shots/${MOBILE ? 'm-' : ''}${name}`, import.meta.url));
+const shot = (name) => fileURLToPath(new URL(`./shots/${MOBILE ? 'm-' : (VIEWPORT === 'tablet' ? 't-' : '')}${name}`, import.meta.url));
 
 const BASE = process.env.QA_BASE || 'http://127.0.0.1:8765';
 const SHOTS = new URL('./shots/', import.meta.url);
-const MOBILE = process.env.QA_VIEWPORT === 'mobile';
-const VP = MOBILE ? { width: 390, height: 844 } : { width: 1366, height: 900 };
+const VIEWPORT = process.env.QA_VIEWPORT || 'desktop';
+const MOBILE = VIEWPORT === 'mobile';
+const VP = MOBILE ? { width: 390, height: 844 }
+    : VIEWPORT === 'tablet' ? { width: 768, height: 1024 }
+    : { width: 1366, height: 900 };
+const IS_TOUCH = VIEWPORT !== 'desktop';
 fs.mkdirSync(SHOTS, { recursive: true });
 
 const results = [];
@@ -60,7 +64,7 @@ const browser = await puppeteer.launch({
   args: ['--no-sandbox', '--disable-dev-shm-usage', `--window-size=${VP.width},${VP.height}`],
 });
 const page = await browser.newPage();
-await page.setViewport({ ...VP, isMobile: MOBILE, hasTouch: MOBILE });
+await page.setViewport({ ...VP, isMobile: MOBILE, hasTouch: IS_TOUCH });
 page.on('pageerror', (e) => errors.push('pageerror: ' + String((e && e.message) || e).slice(0, 200)));
 page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 200)); });
 page.on('requestfailed', (r) => errors.push('reqfail: ' + r.url().slice(0, 120)));

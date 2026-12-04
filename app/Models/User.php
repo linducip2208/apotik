@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Traits\HasRoles;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -61,6 +62,22 @@ class User extends Authenticatable implements CanResetPasswordContract
     public function outlets(): BelongsToMany
     {
         return $this->belongsToMany(Outlet::class, 'user_outlet')->withTimestamps();
+    }
+
+    /**
+     * Target notifikasi operasional: owner (string lawas, selalu superadmin)
+     * ATAU user aktif yang memegang salah satu permission pivot.
+     * Menggantikan whereIn('role', [...]) agar user dengan hak via pivot
+     * tetap menerima notifikasi sesuai modulnya.
+     *
+     * @param string[] $slugs mis. ['*', 'view-finance']
+     */
+    public function scopeNotifyTargets(Builder $query, array $slugs = ['*']): void
+    {
+        $query->where('active', true)->where(function ($w) use ($slugs) {
+            $w->where('role', 'owner')
+                ->orWhereHas('roles.permissions', fn ($p) => $p->whereIn('permissions.slug', $slugs));
+        });
     }
 
     /**
