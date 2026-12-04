@@ -76,7 +76,7 @@
         @auth
         <span class="text-xs flex items-center gap-1.5" style="color:rgba(255,255,255,.7)"><x-ti name="user" class="w-4 h-4" />{{ auth()->user()->name }}</span>
         @else
-        <a href="/admin/login" class="bg-[#d63939] hover:bg-[#c22f2f] text-white px-3 py-1.5 rounded-lg text-sm font-bold">LOGIN DULU</a>
+        <a href="/login" class="bg-[#d63939] hover:bg-[#c22f2f] text-white px-3 py-1.5 rounded-lg text-sm font-bold">LOGIN DULU</a>
         @endauth
         <button onclick="toggleScanner()" aria-label="Scan barcode kamera" class="px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 border min-h-[40px]" style="background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.14)">
             <x-ti name="barcode" class="w-4 h-4" />
@@ -822,7 +822,7 @@
 
                 if (res.status === 401 || res.status === 419) {
                     alert('Sesi habis. Silakan login dulu.');
-                    window.location.href = '/admin/login';
+                    window.location.href = '/login';
                     return;
                 }
 

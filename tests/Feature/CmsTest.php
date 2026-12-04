@@ -125,13 +125,14 @@ class CmsTest extends TestCase
             ->assertSee('/halaman/tentang', false);
     }
 
-    public function test_grup_website_brand_muncul_di_sidebar(): void
+    public function test_grup_website_brand_ada_di_tillora(): void
     {
         $this->actingAs($this->owner());
 
-        $response = $this->get('/admin/cms-pages')->assertOk();
-        $response->assertSee('Website & Brand');
-        $response->assertSee('Halaman');
-        $response->assertSee('Identitas Brand');
+        // Single UI: /admin/cms-pages dialihkan ke CMS Tillora.
+        $this->get('/admin/cms-pages')->assertRedirect('/app/website/pages');
+
+        $response = $this->get('/app/website/pages')->assertOk();
+        $response->assertSee('Halaman', false);
     }
 }

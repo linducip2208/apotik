@@ -15,7 +15,7 @@
                         <p class="page-subtitle">{{ number_format($totalCount) }} aturan konversi satuan antar unit.</p>
                     </div>
                     <div class="page-actions">
-                        <a class="btn btn-primary" href="/admin/unit-conversions/create"><i class="bi bi-plus-lg"></i>Tambah</a>
+                        <a class="btn btn-primary" href="/app/unit-conversions"><i class="bi bi-plus-lg"></i>Tambah</a>
                     </div>
                 </div>
 

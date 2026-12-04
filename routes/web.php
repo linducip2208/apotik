@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () {
     if (auth()->check()) {
-        return redirect('/admin');
+        return redirect('/app');
     }
 
     return view('marketing');
@@ -45,7 +45,13 @@ Route::get('/api/pos/barcode/{barcode}', [PosController::class, 'barcode'])->mid
 Route::get('/api/pos/display', [PosController::class, 'display'])->middleware(['auth', 'throttle:120,1']);
 Route::post('/api/pos/validate-voucher', [PosController::class, 'validateVoucher'])->name('pos.validate-voucher')->middleware('auth');
 Route::post('/pos/checkout', [PosController::class, 'checkout'])->name('pos.checkout')->middleware('auth');
-Route::get('/admin/orders/{id}/receipt', [PosController::class, 'receipt'])->name('orders.receipt')->middleware('auth');
+Route::get('/app/orders/{id}/receipt', [PosController::class, 'receipt'])->name('orders.receipt')->middleware('auth');
+// Kompatibilitas: URL struk lama di bawah /admin dialihkan ke kanonis /app.
+Route::get('/admin/orders/{id}/receipt', function (\Illuminate\Http\Request $request, $id) {
+    $qs = $request->getQueryString();
+
+    return redirect()->to('/app/orders/'.$id.'/receipt'.($qs ? '?'.$qs : ''));
+})->middleware('auth');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/sitemap-static.xml', [SitemapController::class, 'staticSitemap'])->name('sitemap.static');
@@ -81,7 +87,7 @@ Route::get('/export/laporan/promo', [ReportExportController::class, 'promo'])->n
 Route::get('/export/laporan/komprehensif/xlsx', [ReportExportController::class, 'comprehensiveXlsx'])->name('export.comprehensive.xlsx')->middleware('auth');
 
 // Progress generate foto produk ComfyUI (proteksi auth, auto-refresh 5 detik)
-Route::get('/admin/image-progress', function () {
+Route::get('/app/image-progress', function () {
     $dir = storage_path('app/public/products');
     $files = glob($dir . '/*.jpg') ?: [];
     usort($files, fn ($a, $b) => filemtime($b) <=> filemtime($a));
@@ -104,6 +110,9 @@ Route::get('/admin/image-progress', function () {
 
     return view('image-progress', compact('done', 'total', 'fail', 'pct', 'latest', 'lastFile', 'lastTime', 'remaining', 'eta'));
 })->middleware('auth')->name('image.progress');
+
+// Kompatibilitas: URL progres lama di bawah /admin.
+Route::redirect('/admin/image-progress', '/app/image-progress', 302);
 
 Route::prefix('portal')->name('portal.')->group(function () {
     Route::middleware('guest:customer')->group(function () {
@@ -275,7 +284,7 @@ Route::get('/tax-invoice/{taxInvoice}/pdf', function (TaxInvoice $taxInvoice) {
 })->name('tax-invoice.pdf')->middleware('auth');
 
 Route::get('/login', function () {
-    return auth()->check() ? redirect('/admin') : view('auth.login');
+    return auth()->check() ? redirect('/app') : view('auth.login');
 })->name('login');
 
 Route::post('/login', function (\Illuminate\Http\Request $request) {
@@ -290,8 +299,17 @@ Route::post('/login', function (\Illuminate\Http\Request $request) {
     }
 
     $request->session()->regenerate();
-    return redirect()->intended('/admin');
+    return redirect()->intended('/app');
 });
+
+// Single UI Tillora: satu mekanisme logout untuk guard web.
+Route::post('/logout', function (\Illuminate\Http\Request $request) {
+    Auth::logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    return redirect('/login');
+})->name('logout')->middleware('auth');
 
 Route::get('/app', [App\Http\Controllers\RetailDashboardController::class, 'index'])->name('tillora.dashboard')->middleware('auth');
 Route::get('/app/{page}', [App\Http\Controllers\RetailPageController::class, 'show'])->name('tillora.page')->middleware('auth');
@@ -375,6 +393,14 @@ Route::prefix('/app/website')->middleware('auth')->name('website.')->group(funct
     Route::post('/media', [App\Http\Controllers\WebsiteController::class, 'mediaUpload'])->name('media.upload');
     Route::delete('/media/{media}', [App\Http\Controllers\WebsiteController::class, 'mediaDestroy'])->name('media.destroy');
 
+    Route::get('/blog/baru', [App\Http\Controllers\WebsiteController::class, 'blogCreate'])->name('blog.create');
+    Route::post('/blog', [App\Http\Controllers\WebsiteController::class, 'blogStore'])->name('blog.store');
+    Route::get('/blog/{post}/ubah', [App\Http\Controllers\WebsiteController::class, 'blogEdit'])->name('blog.edit');
+    Route::put('/blog/{post}', [App\Http\Controllers\WebsiteController::class, 'blogUpdate'])->name('blog.update');
+    Route::delete('/blog/{post}', [App\Http\Controllers\WebsiteController::class, 'blogDestroy'])->name('blog.destroy');
+    Route::post('/blog-kategori', [App\Http\Controllers\WebsiteController::class, 'blogCategoryStore'])->name('blog-categories.store');
+    Route::delete('/blog-kategori/{category}', [App\Http\Controllers\WebsiteController::class, 'blogCategoryDestroy'])->name('blog-categories.destroy');
+
     Route::get('/license', [App\Http\Controllers\WebsiteController::class, 'license'])->name('license');
     Route::post('/license/nonaktif', [App\Http\Controllers\WebsiteController::class, 'licenseDeactivate'])->name('license.deactivate');
 });
@@ -382,6 +408,11 @@ Route::prefix('/app/website')->middleware('auth')->name('website.')->group(funct
 Route::post('/app/store/product', [App\Http\Controllers\RetailStoreController::class, 'storeProduct'])->name('tillora.store.product')->middleware('auth');
 Route::put('/app/store/product/{product}', [App\Http\Controllers\RetailStoreController::class, 'updateProduct'])->name('tillora.store.product.update')->middleware('auth');
 Route::post('/app/store/customer', [App\Http\Controllers\RetailStoreController::class, 'storeCustomer'])->name('tillora.store.customer')->middleware('auth');
+Route::put('/app/store/customer/{customer}', [App\Http\Controllers\RetailStoreController::class, 'customerUpdate'])->name('tillora.store.customer.update')->middleware('auth');
+Route::delete('/app/store/customer/{customer}', [App\Http\Controllers\RetailStoreController::class, 'customerDestroy'])->name('tillora.store.customer.destroy')->middleware('auth');
+Route::post('/app/store/supplier', [App\Http\Controllers\RetailStoreController::class, 'supplierStore'])->name('tillora.store.supplier')->middleware('auth');
+Route::put('/app/store/supplier/{supplier}', [App\Http\Controllers\RetailStoreController::class, 'supplierUpdate'])->name('tillora.store.supplier.update')->middleware('auth');
+Route::delete('/app/store/supplier/{supplier}', [App\Http\Controllers\RetailStoreController::class, 'supplierDestroy'])->name('tillora.store.supplier.destroy')->middleware('auth');
 Route::post('/app/store/purchase-order', [App\Http\Controllers\RetailStoreController::class, 'storePurchaseOrder'])->name('tillora.store.po')->middleware('auth');
 Route::post('/app/broadcast-wa', [App\Http\Controllers\RetailStoreController::class, 'storeBroadcast'])->name('tillora.broadcast.send')->middleware('auth');
 Route::post('/app/stock-take', [App\Http\Controllers\RetailStoreController::class, 'storeStockTake'])->name('tillora.stocktake.store')->middleware('auth');
@@ -389,7 +420,10 @@ Route::post('/app/hold-orders', [App\Http\Controllers\RetailStoreController::cla
 Route::put('/app/profile', [App\Http\Controllers\RetailStoreController::class, 'profileUpdate'])->name('tillora.profile.update')->middleware('auth');
 Route::put('/app/settings', [App\Http\Controllers\RetailStoreController::class, 'settingsUpdate'])->name('tillora.settings.update')->middleware('auth');
 
-Route::redirect('/register', '/admin/login')->name('register');
-Route::redirect('/forgot-password', '/admin/login')->name('password.request');
+Route::redirect('/register', '/login')->name('register');
+Route::redirect('/forgot-password', '/login')->name('password.request');
+
+// Single UI Tillora: /admin/login tidak lagi membuka panel Filament.
+Route::redirect('/admin/login', '/login', 302);
 
 require base_path('routes/pair-routes.php');

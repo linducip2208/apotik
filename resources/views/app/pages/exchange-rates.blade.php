@@ -14,7 +14,7 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-light" href="/app/bank-statements"><i class="bi bi-bank"></i> Mutasi bank</a>
-        <a class="btn btn-primary" href="/admin/exchange-rates/create"><i class="bi bi-plus-lg"></i> Tambah kurs</a>
+        <a class="btn btn-primary" href="/app/exchange-rates"><i class="bi bi-plus-lg"></i> Tambah kurs</a>
     </div>
 </div>
 

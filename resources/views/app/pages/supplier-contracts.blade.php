@@ -15,7 +15,7 @@
         <p class="page-subtitle">Kontrak kerja sama supplier beserta nilai, masa berlaku, dan yang segera kedaluwarsa.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" href="/admin/supplier-contracts/create"><i class="bi bi-plus-lg"></i>Tambah</a>
+        <a class="btn btn-primary" href="/app/supplier-contracts"><i class="bi bi-plus-lg"></i>Tambah</a>
     </div>
 </div>
 

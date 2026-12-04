@@ -15,7 +15,7 @@
         <p class="page-subtitle">Perintah perakitan produk beserta bahan yang dipakai dan status pengerjaan.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" href="/admin/assembly-orders/create"><i class="bi bi-plus-lg"></i>Buat baru</a>
+        <a class="btn btn-primary" href="/app/assembly-orders"><i class="bi bi-plus-lg"></i>Buat baru</a>
     </div>
 </div>
 

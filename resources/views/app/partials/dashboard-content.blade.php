@@ -138,7 +138,7 @@
                             <div class="sa-meta">{{ $p->sku }} · {{ $p->category?->name ?? 'Tanpa kategori' }}</div>
                             <div class="sa-level"><span class="sev-pill">{{ $p->current_stock<=0?'Habis':($p->current_stock <= ($p->min_stock/2)?'Kritis':'Rendah') }}</span><span><strong>{{ $p->current_stock }}</strong> / {{ $p->min_stock }} min</span></div>
                         </div>
-                        <a class="btn btn-reorder btn-sm" href="{{ url('/admin/purchase-orders/create') }}"><i class="bi bi-cart-plus"></i>Reorder</a>
+                        <a class="btn btn-reorder btn-sm" href="{{ url('/app/purchase-create') }}"><i class="bi bi-cart-plus"></i>Reorder</a>
                     </li>
                     @empty
                     <li class="text-muted">Stok aman.</li>

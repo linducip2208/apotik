@@ -14,7 +14,7 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-light" href="/app/budgets"><i class="bi bi-piggy-bank"></i> Anggaran</a>
-        <a class="btn btn-primary" href="/admin/expenses/create"><i class="bi bi-plus-lg"></i> Tambah biaya</a>
+        <a class="btn btn-primary" href="/app/expenses"><i class="bi bi-plus-lg"></i> Tambah biaya</a>
     </div>
 </div>
 

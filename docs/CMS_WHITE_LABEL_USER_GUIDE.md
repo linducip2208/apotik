@@ -18,13 +18,10 @@ struk (nama), situs publik, dan aplikasi Flutter (via `/api/v1/brand`).
 
 ## 2. Website & konten (CMS)
 
-> **Dua jalan masuk** (isi & aturan sama persis):
-> - **Dari `/app`**: topbar → menu **Website** (Identitas brand, Pengaturan
->   website, Status lisensi, Halaman, Artikel CMS, Banner, Menu navigasi,
->   Pustaka media). Ini jalan utama — tidak perlu pindah panel.
-> - **Dari `/admin`**: grup sidebar **Website & Brand** (panel Filament).
->   Buka via dropdown **Admin → Panel admin (lengkap)**, `/admin?panel=1`,
->   atau URL langsung mis. `/admin/brand-identity`.
+> **Satu jalan masuk (Tillora)**: topbar → menu **Website** (Identitas
+>   brand, Pengaturan website, Status lisensi, Halaman, Artikel CMS,
+>   Banner, Menu navigasi, Pustaka media). Seluruh `/admin/*` otomatis
+>   dialihkan ke padanannya di `/app` — tidak ada panel ganda.
 
 - **Website & Brand → Pengaturan Website**: saklar `Aktifkan halaman CMS`.
   Matikan bila hanya butuh POS — kasir/transaksi tidak terpengaruh.
@@ -34,6 +31,8 @@ struk (nama), situs publik, dan aplikasi Flutter (via `/api/v1/brand`).
   tagline hero, saklar tampil section (statistik, testimoni, liputan media,
   FAQ, harga), dan 4 angka statistik. Judul boleh pakai `<br>`/`<span>`
   (skrip & atribut berbahaya otomatis dibuang).
+- **Blog** (`/app/blog-posts`): tulis, ubah, hapus artikel + kelola kategori.
+  Tidak perlu lagi buka Filament untuk konten blog.
 - **Kategori Artikel** + **Artikel CMS** (`/artikel/{slug}`): berita/promo.
 - **Banner**: hero/sidebar/promo/popup, dengan jadwal tayang opsional.
 - **Menu Navigasi**: lokasi `header`/`footer`/`sidebar`, item bisa bertingkat

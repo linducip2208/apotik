@@ -16,7 +16,7 @@
         <p class="page-subtitle">Konten publikasi toko dari database — kelola lewat Filament.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" href="/admin/blog-posts/create"><i class="bi bi-plus-lg"></i>Tulis baru</a>
+        <a class="btn btn-primary" href="/app/website/blog/baru"><i class="bi bi-plus-lg"></i>Tulis baru</a>
     </div>
 </div>
 
@@ -76,11 +76,20 @@
                 <span class="legend-dot"></span>
                 <span class="legend-label">{{ $cat->name }}</span>
                 <span class="legend-value">{{ number_format($cat->posts_count) }} artikel</span>
+                <form method="POST" action="{{ route('website.blog-categories.destroy', $cat) }}" class="d-inline ms-2" onsubmit="return confirm('Hapus kategori ini? Artikel tidak ikut terhapus.')">
+                    @csrf @method('DELETE')
+                    <button class="btn btn-ghost btn-icon btn-sm text-danger" title="Hapus"><i class="bi bi-trash"></i></button>
+                </form>
             </div>
             @empty
             <p class="text-muted mb-0">Belum ada kategori blog.</p>
             @endforelse
         </div>
+        <form method="POST" action="{{ route('website.blog-categories.store') }}" class="d-flex gap-2 mt-3">
+            @csrf
+            <input name="name" class="form-control" placeholder="Kategori baru..." maxlength="255" required>
+            <button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg"></i></button>
+        </form>
     </div>
 </div>
 
@@ -91,7 +100,7 @@
             <input type="search" class="form-control" placeholder="Cari judul, kategori…" data-table-search aria-label="Cari artikel">
         </div>
         <div class="toolbar-end">
-            <a class="btn btn-primary" href="/admin/blog-posts/create"><i class="bi bi-plus-lg"></i>Tulis baru</a>
+            <a class="btn btn-primary" href="/app/website/blog/baru"><i class="bi bi-plus-lg"></i>Tulis baru</a>
         </div>
     </div>
     <div class="card-body">
@@ -112,13 +121,18 @@
                         <p class="cell-sub mb-2">{{ $p->excerpt ?: '—' }}</p>
                         <small class="d-block text-muted">Oleh {{ optional($p->author)->name ?: '—' }} · {{ $p->published_at ? $p->published_at->format('d M Y') : ($p->created_at ? $p->created_at->format('d M Y') : '—') }}</small>
                         <div class="mt-3 d-flex gap-2">
-                            <a class="btn btn-ghost btn-sm" href="/admin/blog-posts/{{ $p->id }}/edit"><i class="bi bi-pencil"></i>Edit</a>
+                            <a class="btn btn-ghost btn-sm" href="/app/blog/{{ $p->slug }}" target="_blank"><i class="bi bi-eye"></i>Lihat</a>
+                            <a class="btn btn-ghost btn-sm" href="{{ route('website.blog.edit', $p) }}"><i class="bi bi-pencil"></i>Edit</a>
+                            <form method="POST" action="{{ route('website.blog.destroy', $p) }}" class="d-inline" onsubmit="return confirm('Hapus artikel ini?')">
+                                @csrf @method('DELETE')
+                                <button class="btn btn-ghost btn-sm text-danger" type="submit"><i class="bi bi-trash"></i></button>
+                            </form>
                         </div>
                     </div>
                 </div>
             </div>
             @empty
-            <div class="col-12"><p class="text-center text-muted py-4 mb-0">Belum ada artikel blog. Tulis artikel pertama lewat Filament.</p></div>
+            <div class="col-12"><p class="text-center text-muted py-4 mb-0">Belum ada artikel blog. <a href="/app/website/blog/baru">Tulis artikel pertama</a>.</p></div>
             @endforelse
         </div>
     </div>

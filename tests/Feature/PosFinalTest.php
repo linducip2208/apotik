@@ -93,9 +93,12 @@ class PosFinalTest extends TestCase
             'use_tax' => false, 'skip_promo' => true,
         ], $u->id);
 
-        $this->actingAs($u)->get("/admin/orders/{$order->id}/receipt?size=58")->assertOk();
-        $this->actingAs($u)->get("/admin/orders/{$order->id}/receipt?size=80&reprint=1")
+        $this->actingAs($u)->get("/app/orders/{$order->id}/receipt?size=58")->assertOk();
+        $this->actingAs($u)->get("/app/orders/{$order->id}/receipt?size=80&reprint=1")
             ->assertOk()->assertSee('CETAK ULANG');
+        // Kompatibilitas: URL struk lama tetap dialihkan ke kanonis /app.
+        $this->actingAs($u)->get("/admin/orders/{$order->id}/receipt?size=58")
+            ->assertRedirect("/app/orders/{$order->id}/receipt?size=58");
     }
 
     public function test_cloud_backup_skips_gracefully_without_s3(): void

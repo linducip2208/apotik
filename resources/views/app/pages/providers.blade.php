@@ -15,7 +15,7 @@
                         <p class="page-subtitle">{{ number_format($totalCount) }} provider pembayaran terdaftar.</p>
                     </div>
                     <div class="page-actions">
-                        <a class="btn btn-primary" href="/admin/providers/create"><i class="bi bi-plus-lg"></i>Tambah</a>
+                        <a class="btn btn-primary" href="/app/providers"><i class="bi bi-plus-lg"></i>Tambah</a>
                     </div>
                 </div>
 

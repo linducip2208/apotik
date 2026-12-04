@@ -16,7 +16,7 @@
         <p class="page-subtitle">Rekap kehadiran hari ini {{ $todayDate }} dan riwayat 60 catatan terakhir.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" href="/admin/attendances/create"><i class="bi bi-plus-lg"></i>Tambah</a>
+        <a class="btn btn-primary" href="/app/attendances"><i class="bi bi-plus-lg"></i>Tambah</a>
     </div>
 </div>
 

@@ -32,6 +32,12 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\RequirePairApi::class,
         ]);
 
+        // Single UI Tillora: halaman /admin/* (GET) dialihkan ke /app/*.
+        // Didaftarkan global (append) agar berjalan SETELAH RequirePair,
+        // sehingga instalasi belum pairing tetap ke /__pair dulu.
+        // Hanya GET/HEAD yang dialihkan; aksi POST (logout) tetap lolos.
+        $middleware->append(\App\Http\Middleware\RedirectAdminToTillora::class);
+
         // Catatan: /pos/checkout tidak lagi di-exempt dari CSRF. Kedua pemanggil
         // (checkout langsung & PosOffline.syncQueue) sudah mengirim X-CSRF-TOKEN.
     })

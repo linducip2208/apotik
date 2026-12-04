@@ -11,14 +11,17 @@ use Symfony\Component\HttpFoundation\Response;
  * Redirect HTTP biasa (bukan Livewire navigate) supaya <script> vendor
  * (Bootstrap dropdown, Chart.js) selalu dieksekusi browser.
  *
- * Pengecualian: /admin?panel=1 lolos ke panel Filament (untuk admin yang
- * memang butuh sidebar Filament, mis. menu Website & Brand).
+ * Single UI Tillora: TIDAK ada pengecualian ?panel=1. Semua /admin
+ * diarahkan ke /app (lapisan global RedirectAdminToTillora menangani
+ * path bersarang). Middleware ini bertahan sebagai jaring pengaman
+ * di dalam stack panel Filament.
  */
 class RedirectAdminHomeToApp
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->is('admin') && $request->query('panel') != '1') {
+        // Single UI: tanpa pengecualian ?panel=1.
+        if ($request->is('admin')) {
             return redirect('/app');
         }
 

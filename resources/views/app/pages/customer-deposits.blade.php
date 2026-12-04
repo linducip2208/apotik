@@ -16,7 +16,7 @@
         <p class="page-subtitle">Mutasi dan saldo deposit pelanggan dari database.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" href="/admin/customer-deposits/create"><i class="bi bi-plus-lg"></i>Tambah</a>
+        <a class="btn btn-primary" href="/app/customer-deposits"><i class="bi bi-plus-lg"></i>Tambah</a>
     </div>
 </div>
 

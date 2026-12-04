@@ -16,7 +16,7 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-light" href="/app/suppliers-list"><i class="bi bi-truck"></i>Suppliers</a>
-        <a class="btn btn-primary" href="/admin/supplier-ratings/create"><i class="bi bi-plus-lg"></i>Tambah</a>
+        <a class="btn btn-primary" href="/app/supplier-ratings"><i class="bi bi-plus-lg"></i>Tambah</a>
     </div>
 </div>
 

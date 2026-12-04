@@ -15,7 +15,7 @@
         <p class="page-subtitle">Barang titipan supplier terbaru beserta ringkasan status dan nilai.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" href="/admin/consignments/create"><i class="bi bi-plus-lg"></i>Buat baru</a>
+        <a class="btn btn-primary" href="/app/consignments"><i class="bi bi-plus-lg"></i>Buat baru</a>
     </div>
 </div>
 

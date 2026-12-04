@@ -15,7 +15,7 @@
         <p class="page-subtitle">Stok dan nilai bahan baku produksi beserta yang perlu restock.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" href="/admin/raw-materials/create"><i class="bi bi-plus-lg"></i>Tambah</a>
+        <a class="btn btn-primary" href="/app/raw-materials"><i class="bi bi-plus-lg"></i>Tambah</a>
     </div>
 </div>
 

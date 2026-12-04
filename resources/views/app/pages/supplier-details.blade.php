@@ -17,6 +17,10 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-light" href="/app/suppliers-list"><i class="bi bi-arrow-left"></i>Back</a>
+        @if(auth()->user()?->hasPermission('edit-master-data'))
+        <a class="btn btn-light" href="/app/supplier-form?id={{ $supplier->id }}"><i class="bi bi-pencil"></i>Ubah</a>
+        @endif
+        <a class="btn btn-primary" href="/app/supplier-form"><i class="bi bi-plus-lg"></i>Supplier baru</a>
     </div>
 </div>
 

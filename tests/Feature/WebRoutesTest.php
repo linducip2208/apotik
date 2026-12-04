@@ -35,11 +35,11 @@ class WebRoutesTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_auth_user_redirects_to_admin(): void
+    public function test_auth_user_redirects_to_app(): void
     {
         $user = User::factory()->create(['role' => 'admin']);
         $response = $this->actingAs($user)->get('/');
-        $response->assertRedirect('/admin');
+        $response->assertRedirect('/app');
     }
 
     public function test_pseo_routes_exist(): void
@@ -48,18 +48,31 @@ class WebRoutesTest extends TestCase
         $this->assertTrue(route('pseo.alternatives-to', ['slug' => 'test']) !== null);
     }
 
-    public function test_admin_login_page_returns_200(): void
+    public function test_admin_login_mengarah_ke_login_tillora(): void
     {
+        // Single UI: /admin/login tidak membuka Filament, dialihkan ke /login.
         $response = $this->get('/admin/login');
+        $response->assertRedirect('/login');
+    }
+
+    public function test_halaman_login_tillora_merender(): void
+    {
+        $response = $this->get('/login');
         $response->assertStatus(200);
     }
 
-    public function test_admin_layout_has_boot_guard(): void
+    public function test_login_mengarahkan_ke_dashboard_tillora(): void
     {
-        // Pengaman layar putih di HP: banner pulihkan muncul bila Alpine/Livewire gagal boot.
-        $response = $this->get('/admin/login');
-        $response->assertStatus(200);
-        $response->assertSee('fi-boot-guard', false);
+        $user = User::factory()->create(['role' => 'kasir', 'active' => true]);
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect('/app');
+    }
+
+    public function test_logout_tillora(): void
+    {
+        $user = User::factory()->create(['role' => 'kasir', 'active' => true]);
+        $this->actingAs($user)->post('/logout')->assertRedirect('/login');
+        $this->assertGuest();
     }
 
     public function test_api_login_endpoint(): void

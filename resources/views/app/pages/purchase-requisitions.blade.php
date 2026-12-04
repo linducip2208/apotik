@@ -15,7 +15,7 @@
         <p class="page-subtitle">Permintaan pembelian dari outlet beserta item dan status persetujuan.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" href="/admin/purchase-requisitions/create"><i class="bi bi-plus-lg"></i>Buat baru</a>
+        <a class="btn btn-primary" href="/app/purchase-requisitions"><i class="bi bi-plus-lg"></i>Buat baru</a>
     </div>
 </div>
 

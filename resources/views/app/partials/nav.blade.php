@@ -403,7 +403,7 @@
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-gear"></i><span>Admin</span></a>
                             <div class="dropdown-menu mega-menu">
-                                <div class="mega-grid" style="--mega-cols: 2;">
+                                <div class="mega-grid" style="--mega-cols: 3;">
                                 <div class="mega-col">
                                     <div class="mega-title">Administration</div>
                                     <a class="mega-link" href="/app/stores-list">
@@ -424,11 +424,26 @@
                                     </a>
                                 </div>
                                 <div class="mega-col">
-                                    <div class="mega-title">Settings</div>
-                                    <a class="mega-link" href="/admin/products">
-                                        <span class="mega-icon"><i class="bi bi-grid-1x2"></i></span>
-                                        <span class="mega-text"><strong>Panel admin (lengkap)</strong><span>Filament: Website &amp; Brand, CMS, lisensi</span></span>
+                                    <div class="mega-title">Master data</div>
+                                    <a class="mega-link" href="/app/master/categories">
+                                        <span class="mega-icon"><i class="bi bi-tags"></i></span>
+                                        <span class="mega-text"><strong>Kategori</strong><span>Kelola kategori</span></span>
                                     </a>
+                                    <a class="mega-link" href="/app/master/brands">
+                                        <span class="mega-icon"><i class="bi bi-award"></i></span>
+                                        <span class="mega-text"><strong>Brand</strong><span>Kelola brand</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/master/units">
+                                        <span class="mega-icon"><i class="bi bi-rulers"></i></span>
+                                        <span class="mega-text"><strong>Satuan</strong><span>Kelola unit</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/master/payment-methods">
+                                        <span class="mega-icon"><i class="bi bi-credit-card"></i></span>
+                                        <span class="mega-text"><strong>Pembayaran</strong><span>Metode bayar</span></span>
+                                    </a>
+                                </div>
+                                <div class="mega-col">
+                                    <div class="mega-title">Settings</div>
                                     <a class="mega-link" href="/app/settings-general">
                                         <span class="mega-icon"><i class="bi bi-sliders2"></i></span>
                                         <span class="mega-text"><strong>General settings</strong><span>Business, tax and receipts</span></span>
@@ -441,10 +456,6 @@
                                         <span class="mega-icon"><i class="bi bi-person-circle"></i></span>
                                         <span class="mega-text"><strong>My profile</strong><span>Account and preferences</span></span>
                                     </a>
-                                    <a class="mega-link" href="/app">
-                                        <span class="mega-icon"><i class="bi bi-box-arrow-in-right"></i></span>
-                                        <span class="mega-text"><strong>Sign-in screen</strong><span>Authentication page</span></span>
-                                    </a>
                                 </div>
                                 </div>
                             </div>
@@ -452,7 +463,7 @@
                         @endif
                         @if(auth()->user() && (auth()->user()->hasPermission('brand-manage') || auth()->user()->hasPermission('view-website') || auth()->user()->hasPermission('view-sistem')))
                         <li class="nav-item">
-                            <a class="nav-link" href="/admin/products"><i class="bi bi-grid"></i><span>Panel Admin</span></a>
+                            <a class="nav-link" href="/app/master/categories"><i class="bi bi-grid"></i><span>Master Data</span></a>
                         </li>
                         @endif
                     </ul>

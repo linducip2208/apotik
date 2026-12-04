@@ -45,7 +45,7 @@
         <div class="hidden md:flex items-center gap-6 text-sm font-medium">
             <a href="/" class="text-gray-600 hover:text-blue-600">Beranda</a>
             <a href="/docs" class="text-blue-600 font-semibold">Dokumentasi</a>
-            <a href="/admin/login" class="px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700">Login Admin</a>
+            <a href="/login" class="px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700">Login Admin</a>
         </div>
     </div>
 </nav>
@@ -65,7 +65,7 @@
     <h1 class="text-3xl md:text-5xl font-extrabold mb-3">Dokumentasi POS Retail</h1>
     <p class="text-lg text-blue-200 max-w-2xl mx-auto">Panduan lengkap sistem kasir modern. Tutorial step-by-step, screenshot tiap menu, dan penjelasan semua fitur.</p>
     <div class="flex justify-center gap-4 mt-6">
-        <a href="/admin/login" class="px-6 py-2.5 bg-white text-blue-700 rounded-xl font-bold hover:bg-blue-50">Login Admin</a>
+        <a href="/login" class="px-6 py-2.5 bg-white text-blue-700 rounded-xl font-bold hover:bg-blue-50">Login Admin</a>
         <a href="/pos" class="px-6 py-2.5 border-2 border-white/30 rounded-xl font-bold hover:bg-white/10">Buka POS</a>
     </div>
 </section>
@@ -152,7 +152,7 @@
                     <div class="browser-mock">
                         <div class="browser-mock-header">
                             <div class="browser-dot red"></div><div class="browser-dot yellow"></div><div class="browser-dot green"></div>
-                            <div class="browser-url">pos-retail/admin/{{ $item['screenshot'] ?? 'dashboard' }}</div>
+                            <div class="browser-url">pos-retail/app/{{ $item['screenshot'] ?? 'dashboard' }}</div>
                         </div>
                         <img src="/marketing/screens/{{ $item['screenshot'] ?? 'dashboard' }}.png?v=20261020c" alt="{{ $item['title'] }}" class="w-full" loading="lazy" onerror="this.style.display='none'">
                     </div>
@@ -177,7 +177,7 @@
     <h2 class="text-2xl md:text-3xl font-extrabold mb-4">Siap Mencoba POS Retail?</h2>
     <p class="text-blue-200 text-lg mb-8">Login dengan akun demo dan eksplorasi semua fitur.</p>
     <div class="flex justify-center gap-4">
-        <a href="/admin/login" class="px-8 py-3.5 bg-white text-blue-700 rounded-xl font-bold text-lg hover:bg-blue-50 shadow-lg">Login Admin</a>
+        <a href="/login" class="px-8 py-3.5 bg-white text-blue-700 rounded-xl font-bold text-lg hover:bg-blue-50 shadow-lg">Login Admin</a>
         <a href="/" class="px-8 py-3.5 border-2 border-white/30 rounded-xl font-bold text-lg hover:bg-white/10">Beranda</a>
     </div>
 </section>

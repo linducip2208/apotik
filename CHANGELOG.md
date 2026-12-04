@@ -3,6 +3,35 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.9.0] - 2026-12-04
+
+### Fitur
+
+- Konsolidasi routing satu UI Tillora: semua halaman GET `/admin/*`
+  dialihkan ke padanan `/app/*` (produk, penjualan, pelanggan, supplier,
+  PO, master data, tim, CMS, lisensi); `/admin/login` → `/login`;
+  login/logout default ke `/app`; tambah `POST /logout` Tillora.
+- URL lama tetap hidup sebagai redirect kompatibel: struk
+  `/admin/orders/{id}/receipt` → `/app/orders/{id}/receipt`,
+  `/admin/image-progress` → `/app/image-progress`.
+- Seluruh tombol "Tambah/Buat" di halaman `/app` kini menunjuk target
+  Tillora (tidak ada lagi link `/admin/*/create` di UI); topbar,
+  nav desktop/mobile, dan halaman marketing/pos/pseo memakai `/login`.
+
+### Hapus
+
+- Pengecualian `?panel=1` dihapus — tidak ada lagi jalan membuka panel
+  Filament. Aksi non-GET (logout, unduh) tetap lolos agar tidak rusak.
+
+## [1.8.0] - 2026-12-04
+
+### Fitur
+
+- Pelanggan & supplier kelola penuh di Tillora: ubah + hapus (dengan
+  proteksi relasi), tambah supplier, tombol Ubah di halaman detail.
+- Navigasi desktop & mobile disaring per role; link Filament dilabeli
+  "Master Data (lengkap)" agar tidak dikira UI baru.
+
 ## [1.7.0] - 2026-12-04
 
 ### Fitur

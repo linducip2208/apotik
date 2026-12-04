@@ -15,6 +15,11 @@
         <h1 class="page-title">Suppliers</h1>
         <p class="page-subtitle">Supplier directory with orders, debt and ratings.</p>
     </div>
+    @if(auth()->user()?->hasPermission('create-master-data'))
+    <div class="page-actions">
+        <a class="btn btn-primary" href="/app/supplier-form"><i class="bi bi-plus-lg"></i>Supplier baru</a>
+    </div>
+    @endif
 </div>
 
 <div class="row g-app mb-4">

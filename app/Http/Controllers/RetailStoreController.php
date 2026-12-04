@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Outlet;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
+use App\Models\Supplier;
 use App\Models\SystemSetting;
 use Illuminate\Http\Request;
 
@@ -57,6 +58,92 @@ class RetailStoreController extends Controller
         $customer = Customer::create($v);
 
         return redirect('/app/customer-details?id='.$customer->id)->with('success', 'Pelanggan "'.$customer->name.'" berhasil didaftarkan.');
+    }
+
+    public function customerUpdate(Request $request, Customer $customer)
+    {
+        $this->need('edit-master-data');
+        $request->merge(['email' => $request->input('email') ?: null]);
+
+        $v = $request->validate([
+            'name' => 'required|string|max:255',
+            'phone' => 'nullable|string|max:30',
+            'email' => 'nullable|email|max:255|unique:customers,email,'.$customer->id,
+            'address' => 'nullable|string',
+            'customer_group_id' => 'nullable|exists:customer_groups,id',
+            'active' => 'nullable|boolean',
+        ]);
+        $v['active'] = $request->boolean('active', true);
+
+        $customer->update($v);
+
+        return redirect('/app/customer-details?id='.$customer->id)->with('success', 'Pelanggan "'.$customer->name.'" berhasil diperbarui.');
+    }
+
+    public function customerDestroy(Customer $customer)
+    {
+        $this->need('delete-master-data');
+
+        if ($customer->orders()->exists()) {
+            return back()->withErrors(['customer' => 'Pelanggan sudah punya transaksi; nonaktifkan saja.']);
+        }
+        $name = $customer->name;
+        $customer->delete();
+
+        return redirect('/app/customers-list')->with('success', 'Pelanggan "'.$name.'" dihapus.');
+    }
+
+    public function supplierStore(Request $request)
+    {
+        $this->need('create-master-data');
+        $request->merge(['email' => $request->input('email') ?: null]);
+
+        $v = $request->validate([
+            'name' => 'required|string|max:255',
+            'contact_person' => 'nullable|string|max:255',
+            'phone' => 'nullable|string|max:30',
+            'email' => 'nullable|email|max:255',
+            'address' => 'nullable|string',
+            'active' => 'nullable|boolean',
+        ]);
+        $v['active'] = $request->boolean('active', true);
+
+        $supplier = Supplier::create($v);
+
+        return redirect('/app/supplier-details?id='.$supplier->id)->with('success', 'Supplier "'.$supplier->name.'" berhasil ditambahkan.');
+    }
+
+    public function supplierUpdate(Request $request, Supplier $supplier)
+    {
+        $this->need('edit-master-data');
+        $request->merge(['email' => $request->input('email') ?: null]);
+
+        $v = $request->validate([
+            'name' => 'required|string|max:255',
+            'contact_person' => 'nullable|string|max:255',
+            'phone' => 'nullable|string|max:30',
+            'email' => 'nullable|email|max:255',
+            'address' => 'nullable|string',
+            'active' => 'nullable|boolean',
+        ]);
+        $v['active'] = $request->boolean('active', true);
+
+        $supplier->update($v);
+
+        return redirect('/app/supplier-details?id='.$supplier->id)->with('success', 'Supplier "'.$supplier->name.'" berhasil diperbarui.');
+    }
+
+    public function supplierDestroy(Supplier $supplier)
+    {
+        $this->need('delete-master-data');
+
+        if ($supplier->purchaseOrders()->exists() || $supplier->payables()->exists()) {
+            return back()->withErrors(['supplier' => 'Supplier sudah punya order/hutang; nonaktifkan saja.']);
+        }
+        $name = $supplier->name;
+        $supplier->delete();
+
+        return redirect('/app/suppliers-list')->with('success', 'Supplier "'.$name.'" dihapus.');
     }
 
     public function updateProduct(Request $request, Product $product)

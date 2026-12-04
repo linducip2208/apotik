@@ -17,6 +17,9 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-light" href="/app/customers-list"><i class="bi bi-arrow-left"></i>Back</a>
+        @if(auth()->user()?->hasPermission('edit-master-data'))
+        <a class="btn btn-light" href="/app/customer-edit?id={{ $customer->id }}"><i class="bi bi-pencil"></i>Ubah</a>
+        @endif
         <a class="btn btn-primary" href="/app/pos"><i class="bi bi-upc-scan"></i>Start sale</a>
     </div>
 </div>

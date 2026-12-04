@@ -6,6 +6,10 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * Single UI Tillora: /admin tidak lagi membuka panel Filament.
+ * Seluruh halaman GET /admin/* dialihkan ke padanan /app*.
+ */
 class AdminDashboardRenderTest extends TestCase
 {
     use RefreshDatabase;
@@ -17,20 +21,22 @@ class AdminDashboardRenderTest extends TestCase
 
         // /admin sengaja dialihkan ke dashboard retail /app.
         $this->actingAs($user)->get('/admin')->assertRedirect('/app');
-        // Pengecualian sadar: /admin?panel=1 lolos ke panel Filament.
-        $this->actingAs($user)->get('/admin?panel=1')->assertOk();
+        // Single UI: /admin?panel=1 pun TIDAK membuka Filament.
+        $this->actingAs($user)->get('/admin?panel=1')->assertRedirect('/app');
 
         $response = $this->actingAs($user)->get('/app');
         $response->assertOk();
         $response->assertSee('app-topbar', false);
     }
 
-    public function test_menu_panel_admin_hanya_untuk_berhak(): void
+    public function test_tidak_ada_dual_navigation_panel_admin(): void
     {
+        // Label "Panel Admin" sudah dihapus dari seluruh UI Tillora.
         $owner = User::factory()->create(['role' => 'owner', 'active' => true]);
         $this->actingAs($owner)->get('/app')
             ->assertOk()
-            ->assertSee('Panel Admin', false);
+            ->assertDontSee('Panel Admin', false)
+            ->assertSee('/app/team/users', false);
 
         $kasir = User::factory()->create(['role' => 'kasir', 'active' => true]);
         $this->actingAs($kasir)->get('/app')

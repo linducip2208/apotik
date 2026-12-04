@@ -77,7 +77,7 @@
                     </a></li>
                     @endforeach
                     <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item" href="{{ url('/admin/outlets') }}"><i class="bi bi-gear"></i>Kelola toko</a></li>
+                    <li><a class="dropdown-item" href="{{ url('/app/stores-list') }}"><i class="bi bi-gear"></i>Kelola toko</a></li>
                 </ul>
             </div>
             <div class="topbar-search d-none d-lg-block" role="search">
@@ -94,13 +94,13 @@
                         <div class="dd-heading">Buat baru</div>
                         <div class="create-grid">
                             <a class="create-item" href="{{ url('/pos') }}"><span class="create-icon tone-primary"><i class="bi bi-upc-scan"></i></span><strong>Jual</strong><small>Buka kasir</small></a>
-                            <a class="create-item" href="{{ url('/admin/products/create') }}"><span class="create-icon tone-cyan"><i class="bi bi-box-seam"></i></span><strong>Produk</strong><small>Tambah katalog</small></a>
-                            <a class="create-item" href="{{ url('/admin/purchase-orders/create') }}"><span class="create-icon tone-violet"><i class="bi bi-clipboard-plus"></i></span><strong>PO</strong><small>Order stok</small></a>
-                            <a class="create-item" href="{{ url('/admin/customers/create') }}"><span class="create-icon tone-success"><i class="bi bi-person-plus"></i></span><strong>Customer</strong><small>Daftar member</small></a>
+                            <a class="create-item" href="{{ url('/app/product-create') }}"><span class="create-icon tone-cyan"><i class="bi bi-box-seam"></i></span><strong>Produk</strong><small>Tambah katalog</small></a>
+                            <a class="create-item" href="{{ url('/app/purchase-create') }}"><span class="create-icon tone-violet"><i class="bi bi-clipboard-plus"></i></span><strong>PO</strong><small>Order stok</small></a>
+                            <a class="create-item" href="{{ url('/app/customer-create') }}"><span class="create-icon tone-success"><i class="bi bi-person-plus"></i></span><strong>Customer</strong><small>Daftar member</small></a>
                         </div>
                     </div>
                 </div>
-                <a class="topbar-icon-btn" href="{{ url('/admin/orders') }}" title="Panel admin"><i class="bi bi-grid-1x2"></i></a>
+                <a class="topbar-icon-btn" href="{{ url('/app') }}" title="Retail dashboard"><i class="bi bi-grid-1x2"></i></a>
                 <button class="topbar-icon-btn" type="button" data-theme-toggle title="Gelap / Terang"><i class="bi bi-moon-stars"></i></button>
                 <button class="topbar-icon-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#customizer" aria-controls="customizer" title="Customize"><i class="bi bi-palette2"></i></button>
                 <div class="dropdown topbar-profile">
@@ -114,9 +114,9 @@
                             <div class="min-w-0"><strong>{{ auth()->user()?->name }}</strong><small>{{ auth()->user()?->email }}</small></div>
                         </div>
                         <div class="profile-links">
-                            <a class="dropdown-item" href="{{ url('/admin/orders') }}"><i class="bi bi-speedometer2"></i>Panel admin</a>
+                            <a class="dropdown-item" href="{{ url('/app') }}"><i class="bi bi-speedometer2"></i>Retail dashboard</a>
                             <a class="dropdown-item" href="{{ url('/pos') }}"><i class="bi bi-upc-scan"></i>Buka POS</a>
-                            <form method="POST" action="{{ url('/admin/logout') }}" class="d-inline">@csrf<button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right"></i>Keluar</button></form>
+                            <form method="POST" action="{{ url('/logout') }}" class="d-inline">@csrf<button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right"></i>Keluar</button></form>
                         </div>
                     </div>
                 </div>

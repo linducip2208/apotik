@@ -14,7 +14,7 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-light" href="/app/journal-entries"><i class="bi bi-journal-text"></i> Jurnal</a>
-        <a class="btn btn-primary" href="/admin/accounts/create"><i class="bi bi-plus-lg"></i> Tambah akun</a>
+        <a class="btn btn-primary" href="/app/accounts"><i class="bi bi-plus-lg"></i> Tambah akun</a>
     </div>
 </div>
 

@@ -10,10 +10,13 @@ use App\Models\CmsMedia;
 use App\Models\CmsMenu;
 use App\Models\CmsMenuItem;
 use App\Models\CmsPage;
+use App\Models\BlogCategory;
+use App\Models\BlogPost;
 use App\Models\SystemSetting;
 use App\Services\BrandService;
 use App\Services\LicenseClient;
 use App\Services\MediaService;
+use Illuminate\Support\Str;
 use App\Support\HtmlSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -576,5 +579,124 @@ class WebsiteController extends Controller
         }
 
         return redirect('/__pair')->with('pair_notice', 'Lisensi dinonaktifkan. Silakan pairing ulang.');
+    }
+
+    // ── Blog (gantikan tombol Filament di /app/blog-posts) ───────
+
+    private function blogSlug(string $title, mixed $ignoreId = null): string
+    {
+        $base = Str::slug($title) ?: 'artikel';
+        $slug = $base;
+        $i = 2;
+        while (BlogPost::where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
+            $slug = $base.'-'.$i++;
+        }
+
+        return $slug;
+    }
+
+    private function blogData(Request $request, mixed $ignoreId = null): array
+    {
+        $data = $request->validate([
+            'title' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255|unique:blog_posts,slug' . ($ignoreId ? ',' . $ignoreId : ''),
+            'category_id' => 'nullable|exists:blog_categories,id',
+            'excerpt' => 'nullable|string|max:500',
+            'content' => 'required|string',
+            'featured_image' => 'nullable|image|mimes:jpeg,png,webp|max:5120',
+            'is_published' => 'nullable|boolean',
+            'published_at' => 'nullable|date',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string|max:300',
+        ]);
+
+        $slug = $data['slug'] ?? null;
+        unset($data['slug'], $data['featured_image']);
+        $data['slug'] = empty($slug) ? $this->blogSlug($data['title'], $ignoreId) : $slug;
+        $data['is_published'] = $request->boolean('is_published');
+
+        return $data;
+    }
+
+    public function blogCreate()
+    {
+        $this->need('create-website');
+
+        return view('app.pages.blog-post-form', [
+            'post' => new BlogPost(['is_published' => false]),
+            'categories' => BlogCategory::orderBy('name')->get(),
+        ]);
+    }
+
+    public function blogStore(Request $request)
+    {
+        $this->need('create-website');
+
+        $data = $this->blogData($request);
+        if ($request->hasFile('featured_image')) {
+            $data['featured_image'] = $request->file('featured_image')->store('blog', 'public');
+        }
+        $data['author_id'] = auth()->id();
+        BlogPost::create($data);
+
+        return redirect('/app/blog-posts')->with('success', 'Artikel blog dibuat.');
+    }
+
+    public function blogEdit(BlogPost $post)
+    {
+        $this->need('edit-website');
+
+        return view('app.pages.blog-post-form', [
+            'post' => $post,
+            'categories' => BlogCategory::orderBy('name')->get(),
+        ]);
+    }
+
+    public function blogUpdate(Request $request, BlogPost $post)
+    {
+        $this->need('edit-website');
+
+        $data = $this->blogData($request, $post->id);
+        if ($request->hasFile('featured_image')) {
+            if ($post->featured_image && Storage::disk('public')->exists($post->featured_image)) {
+                Storage::disk('public')->delete($post->featured_image);
+            }
+            $data['featured_image'] = $request->file('featured_image')->store('blog', 'public');
+        }
+        $post->update($data);
+
+        return redirect('/app/blog-posts')->with('success', 'Artikel blog disimpan.');
+    }
+
+    public function blogDestroy(BlogPost $post)
+    {
+        $this->need('delete-website');
+        $post->delete();
+
+        return redirect('/app/blog-posts')->with('success', 'Artikel blog dihapus.');
+    }
+
+    public function blogCategoryStore(Request $request)
+    {
+        $this->need('create-website');
+
+        $request->validate(['name' => 'required|string|max:255']);
+        $base = Str::slug($request->name) ?: 'kategori';
+        $slug = $base;
+        $i = 2;
+        while (BlogCategory::where('slug', $slug)->exists()) {
+            $slug = $base.'-'.$i++;
+        }
+        BlogCategory::create(['name' => $request->name, 'slug' => $slug]);
+
+        return back()->with('success', 'Kategori blog dibuat.');
+    }
+
+    public function blogCategoryDestroy(BlogCategory $category)
+    {
+        $this->need('delete-website');
+        $category->delete();
+
+        return back()->with('success', 'Kategori blog dihapus.');
     }
 }

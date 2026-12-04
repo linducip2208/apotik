@@ -237,7 +237,7 @@
                 <a href="#fitur" class="hover:text-[#2563eb] transition-colors">Fitur</a>
                 @if($showPricing)<a href="#harga" class="hover:text-[#2563eb] transition-colors">Harga</a>@endif
                 <a href="/docs" class="hover:text-[#2563eb] transition-colors">Dokumentasi</a>
-                <a href="/admin/login" class="px-5 py-2.5 bg-[#2563eb] text-white rounded-xl font-semibold hover:bg-[#1d4ed8] transition-all shadow-md shadow-blue-600/25">Login Admin</a>
+                <a href="/login" class="px-5 py-2.5 bg-[#2563eb] text-white rounded-xl font-semibold hover:bg-[#1d4ed8] transition-all shadow-md shadow-blue-600/25">Login Admin</a>
             </div>
             <button type="button" @click="open = !open" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl text-slate-700 hover:bg-slate-100 transition" aria-label="Menu navigasi" :aria-expanded="open">
                 <svg x-show="!open" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -248,7 +248,7 @@
             <a href="#fitur" @click="open = false" class="px-3 py-2.5 rounded-lg hover:bg-slate-100 transition">Fitur</a>
             @if($showPricing)<a href="#harga" @click="open = false" class="px-3 py-2.5 rounded-lg hover:bg-slate-100 transition">Harga</a>@endif
             <a href="/docs" class="px-3 py-2.5 rounded-lg hover:bg-slate-100 transition">Dokumentasi</a>
-            <a href="/admin/login" class="mt-1 px-5 py-2.5 bg-[#2563eb] text-white rounded-xl font-semibold text-center hover:bg-[#1d4ed8] transition">Login Admin</a>
+            <a href="/login" class="mt-1 px-5 py-2.5 bg-[#2563eb] text-white rounded-xl font-semibold text-center hover:bg-[#1d4ed8] transition">Login Admin</a>
         </div>
     </div>
 </nav>
@@ -435,7 +435,7 @@
                         <div class="browser-dot red"></div>
                         <div class="browser-dot yellow"></div>
                         <div class="browser-dot green"></div>
-                        <div class="browser-url">pos-retail/admin/products</div>
+                        <div class="browser-url">pos-retail/app/products</div>
                     </div>
                     <img src="{{ asset('marketing/screens/products.png') }}?v={{ $shotV }}" alt="Manajemen Produk POS Retail" class="w-full" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=&quot;bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm&quot;>Screenshot: Manajemen Produk</div>')">
                 </div>
@@ -465,7 +465,7 @@
                         <div class="browser-dot red"></div>
                         <div class="browser-dot yellow"></div>
                         <div class="browser-dot green"></div>
-                        <div class="browser-url">pos-retail/admin/orders/create</div>
+                        <div class="browser-url">pos-retail/app/orders/create</div>
                     </div>
                     <img src="{{ asset('marketing/screens/pos-web.png') }}?v={{ $shotV }}" alt="Point of Sale POS Retail" class="w-full" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=&quot;bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm&quot;>Screenshot: Point of Sale</div>')">
                 </div>
@@ -495,7 +495,7 @@
                         <div class="browser-dot red"></div>
                         <div class="browser-dot yellow"></div>
                         <div class="browser-dot green"></div>
-                        <div class="browser-url">pos-retail/admin/stock-opnames</div>
+                        <div class="browser-url">pos-retail/app/stock-opnames</div>
                     </div>
                     <img src="{{ asset('marketing/screens/stock-opnames.png') }}?v={{ $shotV }}" alt="Manajemen Inventori POS Retail" class="w-full" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=&quot;bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm&quot;>Screenshot: Manajemen Inventori</div>')">
                 </div>
@@ -524,7 +524,7 @@
                         <div class="browser-dot red"></div>
                         <div class="browser-dot yellow"></div>
                         <div class="browser-dot green"></div>
-                        <div class="browser-url">pos-retail/admin/purchase-orders</div>
+                        <div class="browser-url">pos-retail/app/purchase-orders</div>
                     </div>
                     <img src="{{ asset('marketing/screens/purchase-orders.png') }}?v={{ $shotV }}" alt="Purchase Order POS Retail" class="w-full" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=&quot;bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm&quot;>Screenshot: Purchase Order</div>')">
                 </div>
@@ -552,7 +552,7 @@
                         <div class="browser-dot red"></div>
                         <div class="browser-dot yellow"></div>
                         <div class="browser-dot green"></div>
-                        <div class="browser-url">pos-retail/admin/loyalty-rewards</div>
+                        <div class="browser-url">pos-retail/app/loyalty-rewards</div>
                     </div>
                     <img src="{{ asset('marketing/screens/loyalty-rewards.png') }}?v={{ $shotV }}" alt="Program Loyalitas POS Retail" class="w-full" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=&quot;bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm&quot;>Screenshot: Program Loyalitas</div>')">
                 </div>
@@ -581,7 +581,7 @@
                         <div class="browser-dot red"></div>
                         <div class="browser-dot yellow"></div>
                         <div class="browser-dot green"></div>
-                        <div class="browser-url">pos-retail/admin/reports</div>
+                        <div class="browser-url">pos-retail/app/reports</div>
                     </div>
                     <img src="{{ asset('marketing/screens/laporan-penjualan.png') }}?v={{ $shotV }}" alt="Laporan & Analisis POS Retail" class="w-full" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=&quot;bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm&quot;>Screenshot: Laporan &amp; Analisis</div>')">
                 </div>
@@ -838,7 +838,7 @@
             </table>
         </div>
         <div class="text-center mt-10">
-            <a href="/admin/login" class="inline-flex items-center gap-2 px-8 py-3.5 btn-primary text-white rounded-xl font-bold text-lg">
+            <a href="/login" class="inline-flex items-center gap-2 px-8 py-3.5 btn-primary text-white rounded-xl font-bold text-lg">
                 Login ke Admin Panel
                 <x-ti name="arrow-right" class="w-5 h-5" />
             </a>
@@ -914,7 +914,7 @@
                 <x-ti name="book" class="w-5 h-5" />
                 Lihat Dokumentasi
             </a>
-            <a href="/admin/login" class="px-8 py-3.5 btn-outline rounded-xl font-bold text-lg inline-flex items-center gap-2 justify-center">
+            <a href="/login" class="px-8 py-3.5 btn-outline rounded-xl font-bold text-lg inline-flex items-center gap-2 justify-center">
                 Coba Demo Live
                 <x-ti name="arrow-right" class="w-5 h-5" />
             </a>
@@ -958,7 +958,7 @@
             <div>
                 <h4 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Akses</h4>
                 <ul class="space-y-2.5 text-sm">
-                    <li><a href="/admin/login" class="hover:text-white transition-colors">Login Admin</a></li>
+                    <li><a href="/login" class="hover:text-white transition-colors">Login Admin</a></li>
                     <li><a href="/docs" class="hover:text-white transition-colors">Tutorial Lengkap</a></li>
                     <li><a href="/sitemap.xml" class="hover:text-white transition-colors">Sitemap</a></li>
                     @if(\App\Support\DemoMode::enabled())

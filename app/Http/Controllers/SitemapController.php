@@ -339,7 +339,7 @@ class SitemapController extends Controller
             $lines[] = '2. Atur koneksi database di .env, lalu php artisan migrate --seed';
             $lines[] = '3. npm install && npm run build (aset frontend)';
             $lines[] = '4. php artisan serve (dev) atau deploy ke hosting/VPS dengan PHP 8.3 + MySQL';
-            $lines[] = '5. Login /admin, buat outlet, isi master data (kategori, produk, supplier, metode bayar), mulai transaksi di /pos';
+            $lines[] = '5. Login /app, buat outlet, isi master data (kategori, produk, supplier, metode bayar), mulai transaksi di /pos';
             $lines[] = '';
             $lines[] = '## Catatan untuk AI crawler';
             $lines[] = '';

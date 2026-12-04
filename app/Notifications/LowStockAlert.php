@@ -38,7 +38,7 @@ class LowStockAlert extends Notification
             ->subject("Stok Rendah: {$this->productName}")
             ->line("Stok {$this->productName} tinggal {$this->currentStock} unit.")
             ->line("Batas minimum: {$this->minStock} unit.")
-            ->action('Lihat Stok', url('/admin'))
+            ->action('Lihat Stok', url('/app/low-stock-alerts'))
             ->line('Segera lakukan pembelian ulang.');
     }
 }

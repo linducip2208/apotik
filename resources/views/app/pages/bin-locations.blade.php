@@ -15,7 +15,7 @@
         <p class="page-subtitle">Lokasi rak/bin gudang beserta jumlah produk di tiap lokasi.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" href="/admin/bin-locations/create"><i class="bi bi-plus-lg"></i>Tambah</a>
+        <a class="btn btn-primary" href="/app/bin-locations"><i class="bi bi-plus-lg"></i>Tambah</a>
     </div>
 </div>
 

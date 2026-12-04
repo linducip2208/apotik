@@ -76,6 +76,23 @@ class PeopleData
         return compact('groups');
     }
 
+    public static function customerEditForm(Request $r): array
+    {
+        $customer = Customer::find($r->query('id'));
+        abort_if(! $customer, 404);
+        $groups = CustomerGroup::orderBy('name')->get();
+
+        return compact('customer', 'groups');
+    }
+
+    public static function supplierForm(Request $r): array
+    {
+        $supplier = $r->query('id') ? Supplier::find($r->query('id')) : new Supplier(['active' => true]);
+        abort_if($r->query('id') && ! $supplier, 404);
+
+        return compact('supplier');
+    }
+
     public static function customerGroups(Request $r): array
     {
         $groups = CustomerGroup::withCount('customers')

@@ -79,7 +79,7 @@ class RoleMenuTest extends TestCase
     public function test_nav_membedakan_per_role(): void
     {
         $ownerHtml = $this->actingAs($this->owner())->get('/app')->content();
-        foreach (['/app/pos', '/app/sales-list', '/app/website/brand', '/app/team/users', 'Panel Admin'] as $needle) {
+        foreach (['/app/pos', '/app/sales-list', '/app/website/brand', '/app/team/users', 'Master Data'] as $needle) {
             $this->assertStringContainsString($needle, $ownerHtml, "Owner harus melihat: $needle");
         }
 
