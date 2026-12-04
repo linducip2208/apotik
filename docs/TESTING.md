@@ -4,7 +4,7 @@
 
 | Lapisan | Perintah | Cakupan |
 |---|---|---|
-| PHP unit + feature | `php artisan test` | 394 tes (2026-12-04): CRUD per modul, permission per role, redirect `/admin`→`/app`, lisensi, CMS, API Flutter, POS, impor; hitung ulang dengan menjalankan suite |
+| PHP unit + feature | `php artisan test` | 414 tes, 0 failed, 0 risky (2026-12-04): CRUD per modul, permission per role, redirect `/admin`→`/app`, lisensi, CMS, API Flutter, POS, impor, isolasi outlet, split-bill, brand upload |
 | Browser QA (Chrome asli) | `npm run qa:browser` | Login, dashboard website, CRUD halaman + RTE, pratinjau draf, upload media, brand/site, hapus-bersih, semua menu 200, logout; 0 JS error |
 | Lint PHP | `php -l <file>` | dijalankan per file yang diubah |
 | Frontend build | `npm run build` | Vite build harus hijau sebelum rilis |

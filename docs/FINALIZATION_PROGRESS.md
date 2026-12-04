@@ -179,10 +179,23 @@ Empat agen audit paralel (API Flutter, isolasi outlet, dead-code, security)
   sudah tiada) — 2 tes sempat merah, hijau kembali setelah clear.
 - Suite: **394 passed / 0 failed / 1764 assertions** (+1 tes payload
   OperationalAlert; 5 risky `SchedulerTest` diperbaiki → 0 risky).
-- Dokumen era-Filament ditandai historis (§12); user guide + scorecard
+- Dokumen era-Filament ditandai historis (§13); user guide + scorecard
   diperbarui.
 
-## 11. Dokumen historis (jangan dipakai sebagai referensi berjalan)
+## 12. Finalisasi v2.14.0 (2026-12-04)
+
+- 7 endpoint API aditif (PO order/cancel, returns show/reject, stock show,
+  supplier delete ber-guard) + guard status receive/approve (API+web).
+- Hardening: authorizeOutlet fail-closed, export view-laporan, filter jurnal
+  order_split/return/payment, split lock+guard+cek outlet, daily report
+  owner/star, level whitelist, skema URL sosial, logo tulis-dulu-baru-hapus.
+- Sanitizer SVG anti-XXE; hapus aset filament publik + dead code;
+  banner historis 9 dokumen; docs API/parity/DEPLOYMENT/TESTING/README sinkron.
+- Suite **414 passed / 0 failed / 0 risky**; QA desktop/tablet/mobile 9/9,
+  0 JS errors. Laporan: `docs/FINALIZATION_REPORT.md`.
+- Status: FINALIZED WITH LIMITATIONS (verifikasi eksternal di §18 laporan).
+
+## 13. Dokumen historis (jangan dipakai sebagai referensi berjalan)
 
 Dokumen di bawah ini adalah snapshot masa lalu (era panel Filament masih
 aktif) dan SENGAJA tidak ditulis ulang agar riwayat keputusan terjaga.
