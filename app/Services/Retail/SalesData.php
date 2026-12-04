@@ -21,6 +21,26 @@ use Illuminate\Support\Facades\DB;
 /** DATA ASLI halaman Sales + POS. */
 class SalesData
 {
+    /** Id outlet user saat ini, atau null bila owner/'*'. */
+    protected static function outletIds(): ?array
+    {
+        $user = auth()->user();
+        if (! $user || $user->hasPermission('*')) {
+            return null;
+        }
+
+        return array_values($user->getAccessibleOutletIds());
+    }
+
+    /** Batasi query via order induk (untuk model tanpa outlet_id). */
+    protected static function scopeViaOrder(mixed $query, ?array $ids): void
+    {
+        if ($ids === null) {
+            return;
+        }
+        $query->whereHas('order', fn ($o) => $o->whereIn('outlet_id', $ids === [] ? [-1] : $ids));
+    }
+
     public static function salesList(Request $r): array
     {
         $q = trim((string) $r->input('q', ''));
@@ -112,14 +132,20 @@ class SalesData
     public static function salesPayments(Request $r): array
     {
         $q = trim((string) $r->input('q', ''));
-        $payments = Payment::with(['paymentMethod', 'order'])
+        $ids = static::outletIds();
+        $pq = Payment::with(['paymentMethod', 'order'])
             ->when($q !== '', function ($qq) use ($q) {
-                $qq->where('reference_number', 'like', "%{$q}%")
-                    ->orWhereHas('order', fn ($o) => $o->where('order_number', 'like', "%{$q}%"));
+                // Grup OR sendiri agar tidak lolos dari filter outlet.
+                $qq->where(fn ($w) => $w->where('reference_number', 'like', "%{$q}%")
+                    ->orWhereHas('order', fn ($o) => $o->where('order_number', 'like', "%{$q}%")));
             })
-            ->latest()->take(50)->get();
+            ->latest()->take(50);
+        static::scopeViaOrder($pq, $ids);
+        $payments = $pq->get();
 
-        $perMethod = Payment::selectRaw('payment_method_id, COALESCE(SUM(amount),0) as total')
+        $aggBase = Payment::query();
+        static::scopeViaOrder($aggBase, $ids);
+        $perMethod = (clone $aggBase)->selectRaw('payment_method_id, COALESCE(SUM(amount),0) as total')
             ->groupBy('payment_method_id')->pluck('total', 'payment_method_id');
         $methodNames = PaymentMethod::pluck('name', 'id');
         $totalsPerMethod = [];
@@ -127,7 +153,7 @@ class SalesData
             $totalsPerMethod[] = ['name' => $methodNames[$mid] ?? 'Lainnya', 'total' => (float) $total];
         }
         usort($totalsPerMethod, fn ($a, $b) => $b['total'] <=> $a['total']);
-        $totalToday = (float) Payment::whereDate('created_at', Carbon::today())->sum('amount');
+        $totalToday = (float) (clone $aggBase)->whereDate('created_at', Carbon::today())->sum('amount');
         $methodLabels = array_column($totalsPerMethod, 'name');
         $methodTotals = array_column($totalsPerMethod, 'total');
 
@@ -136,12 +162,27 @@ class SalesData
 
     public static function cashManagement(Request $r): array
     {
-        $transactions = CashDrawerTransaction::with(['shift.user', 'shift', 'order'])
-            ->latest()->take(50)->get();
+        $ids = static::outletIds();
+        // Kas terikat ke shift ATAU order — salah satunya harus milik outlet user.
+        $scopeCash = function ($query) use ($ids) {
+            if ($ids === null) {
+                return;
+            }
+            $list = $ids === [] ? [-1] : $ids;
+            $query->where(function ($w) use ($list) {
+                $w->whereHas('shift', fn ($s) => $s->whereIn('outlet_id', $list))
+                    ->orWhereHas('order', fn ($o) => $o->whereIn('outlet_id', $list));
+            });
+        };
+        $tq = CashDrawerTransaction::with(['shift.user', 'shift', 'order'])->latest()->take(50);
+        $scopeCash($tq);
+        $transactions = $tq->get();
 
         $today = Carbon::today();
-        $cashInToday = (float) CashDrawerTransaction::where('type', 'cash_in')->whereDate('created_at', $today)->sum('amount');
-        $cashOutToday = (float) CashDrawerTransaction::where('type', 'cash_out')->whereDate('created_at', $today)->sum('amount');
+        $aggIn = CashDrawerTransaction::query();
+        $scopeCash($aggIn);
+        $cashInToday = (float) (clone $aggIn)->where('type', 'cash_in')->whereDate('created_at', $today)->sum('amount');
+        $cashOutToday = (float) (clone $aggIn)->where('type', 'cash_out')->whereDate('created_at', $today)->sum('amount');
         $openShifts = Shift::where('status', 'open')->count();
 
         return compact('transactions', 'cashInToday', 'cashOutToday', 'openShifts');
@@ -149,8 +190,13 @@ class SalesData
 
     public static function registersList(Request $r): array
     {
-        $outlets = Outlet::where('active', 1)->orderBy('name')->get();
-        if ($outlets->isEmpty()) {
+        $ids = static::outletIds();
+        $outlets = Outlet::where('active', 1)->orderBy('name');
+        if ($ids !== null) {
+            $outlets->whereIn('id', $ids === [] ? [-1] : $ids);
+        }
+        $outlets = $outlets->get();
+        if ($outlets->isEmpty() && $ids === null) {
             $outlets = Outlet::orderBy('name')->get();
         }
         $today = Carbon::today();

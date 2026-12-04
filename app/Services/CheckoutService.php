@@ -297,6 +297,11 @@ class CheckoutService
     /**
      * Split order: pindahkan sebagian item ke order baru (split bill).
      * $moves = [['order_item_id'=>int,'quantity'=>int], ...]
+     *
+     * Induk DIKURANGI (item + total) agar laporan tidak double-count;
+     * anak mendapat porsi pro-rata diskon header + pajak. Jurnal:
+     * anak auto-post via event, porsi pindah dibalik dari induk via
+     * postOrderSplit — total ledger tidak berubah.
      */
     public function splitBill(Order $order, array $moves, int $userId, array $payments = []): Order
     {
@@ -308,7 +313,25 @@ class CheckoutService
                 throw ValidationException::withMessages(['splits' => 'Item split wajib diisi.']);
             }
 
-            $newSubtotal = 0;
+            // Semua item harus milik order ini (anti IDOR lintas order).
+            $foreign = $moveMap->keys()->diff($order->orderItems->pluck('id'));
+            if ($foreign->isNotEmpty()) {
+                throw ValidationException::withMessages(['splits' => 'Item split tidak valid untuk order ini.']);
+            }
+
+            $parentSubtotal = (float) $order->subtotal;
+            if ($parentSubtotal <= 0) {
+                throw ValidationException::withMessages(['splits' => 'Order tidak bisa di-split.']);
+            }
+
+            // Porsi pindah per item: subtotal baris bersifat NET (unit×qty−diskon
+            // baris), pola yang sama dipakai checkout. Diskon header di luar
+            // diskon baris (promo/voucher) dibagi pro-rata nilai bruto.
+            $itemDiscountTotal = (float) $order->orderItems->sum('discount_amount');
+            $headerExtra = max(0, (float) ($order->discount_amount ?? 0) - $itemDiscountTotal);
+            $childLines = [];
+            $childGross = 0.0;
+            $childItemDiscount = 0.0;
             foreach ($order->orderItems as $item) {
                 $move = $moveMap->get($item->id);
                 if (! $move) {
@@ -319,50 +342,92 @@ class CheckoutService
                     throw ValidationException::withMessages(['splits' => "Qty split item #{$item->id} tidak valid."]);
                 }
                 $ratio = $qty / $item->quantity;
-                $newSubtotal += ($item->subtotal * $ratio);
+                $movedGross = round((float) $item->unit_price * $qty, 2);
+                $movedDiscount = round((float) $item->discount_amount * $ratio, 2);
+                $movedSubtotal = round($movedGross - $movedDiscount, 2);
+                $childGross += $movedGross;
+                $childItemDiscount += $movedDiscount;
+                $childLines[] = [
+                    'item' => $item,
+                    'quantity' => $qty,
+                    'discount_amount' => $movedDiscount,
+                    'subtotal' => $movedSubtotal,
+                ];
             }
 
-            if ($newSubtotal <= 0) {
+            if ($childGross <= 0) {
                 throw ValidationException::withMessages(['splits' => 'Total split harus > 0.']);
             }
 
+            // Porsi header (diskon promo/voucher + pajak) pro-rata bruto.
+            $headerRatio = min(1, $childGross / $parentSubtotal);
+            $childDiscount = round($childItemDiscount + $headerExtra * $headerRatio, 2);
+            $childTax = round((float) ($order->tax_amount ?? 0) * $headerRatio, 2);
+            $childSubtotal = round($childGross - $childItemDiscount, 2);
+            $childTotal = round($childGross - $childDiscount + $childTax, 2);
+
             $child = Order::create([
                 'order_number' => $this->uniqueOrderNumber(),
+                'parent_order_id' => $order->id,
                 'customer_id' => $order->customer_id,
                 'outlet_id' => $order->outlet_id,
                 'user_id' => $userId,
                 'order_type' => $order->order_type,
                 'queue_number' => $order->queue_number.'-S',
-                'subtotal' => $newSubtotal,
-                'discount_amount' => 0,
-                'tax_amount' => 0,
-                'total_amount' => $newSubtotal,
+                'subtotal' => $childGross,
+                'discount_amount' => $childDiscount,
+                'tax_amount' => $childTax,
+                'total_amount' => $childTotal,
                 'deposit_amount' => 0,
-                'remaining_amount' => $newSubtotal,
+                'remaining_amount' => $childTotal,
                 'payment_status' => 'pending',
                 'order_status' => 'completed',
                 'notes' => 'Split dari #'.$order->order_number,
             ]);
 
-            foreach ($order->orderItems as $item) {
-                $move = $moveMap->get($item->id);
-                if (! $move) {
-                    continue;
-                }
-                $qty = (int) $move['quantity'];
-                $ratio = $qty / $item->quantity;
-
+            foreach ($childLines as $line) {
+                /** @var \App\Models\OrderItem $item */
+                $item = $line['item'];
                 OrderItem::create([
                     'order_id' => $child->id,
                     'product_id' => $item->product_id,
                     'product_variant_id' => $item->product_variant_id,
-                    'quantity' => $qty,
+                    'quantity' => $line['quantity'],
                     'unit_price' => $item->unit_price,
                     'discount_percent' => $item->discount_percent,
-                    'discount_amount' => round($item->discount_amount * $ratio, 2),
-                    'subtotal' => round($item->subtotal * $ratio, 2),
+                    'discount_amount' => $line['discount_amount'],
+                    'subtotal' => $line['subtotal'],
                 ]);
+
+                // Kurangi induk; hapus baris yang pindah seluruhnya.
+                $restQty = $item->quantity - $line['quantity'];
+                if ($restQty <= 0) {
+                    $item->delete();
+                } else {
+                    $item->update([
+                        'quantity' => $restQty,
+                        'discount_amount' => round((float) $item->discount_amount - $line['discount_amount'], 2),
+                        'subtotal' => round((float) $item->subtotal - $line['subtotal'], 2),
+                    ]);
+                }
             }
+
+            // Total induk = total lama − porsi anak (eksak, tanpa drift).
+            $paidStatuses = ['success', 'confirmed', 'completed'];
+            $paidSoFar = (float) $order->payments()->whereIn('status', $paidStatuses)->sum('amount')
+                + (float) ($order->deposit_amount ?? 0);
+            $parentTotal = round((float) $order->total_amount - $childTotal, 2);
+            $order->update([
+                'subtotal' => round($parentSubtotal - $childGross, 2),
+                'discount_amount' => round((float) ($order->discount_amount ?? 0) - $childDiscount, 2),
+                'tax_amount' => round((float) ($order->tax_amount ?? 0) - $childTax, 2),
+                'total_amount' => $parentTotal,
+                'remaining_amount' => max(0, round($parentTotal - $paidSoFar, 2)),
+                'payment_status' => $paidSoFar >= $parentTotal ? 'paid' : ($paidSoFar > 0 ? 'partial' : $order->payment_status),
+            ]);
+
+            // Jurnal penyeimbang porsi pindah (anak sudah auto-post via event).
+            JournalService::postOrderSplit($child->fresh('orderItems.product'));
 
             $paid = 0;
             foreach ($payments as $idx => $p) {
@@ -377,8 +442,8 @@ class CheckoutService
                 $paid += (float) $p['amount'];
             }
             $child->update([
-                'payment_status' => $paid >= $newSubtotal ? 'paid' : 'partial',
-                'remaining_amount' => max(0, $newSubtotal - $paid),
+                'payment_status' => $paid >= $childTotal ? 'paid' : ($paid > 0 ? 'partial' : 'pending'),
+                'remaining_amount' => max(0, round($childTotal - $paid, 2)),
             ]);
 
             return $child->fresh();

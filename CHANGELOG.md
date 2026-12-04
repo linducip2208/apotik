@@ -3,6 +3,70 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.11.0] - 2026-12-05
+
+### Keamanan
+- Upload SVG ditolak (media library + logo/brand): cegah stored XSS dari
+  `/storage`. File SVG lama tetap tampil; hanya upload baru yang diblokir.
+- License fail-closed: default `LICENSE_DEV_BYPASS=false`; suite pengujian
+  mengaktifkan bypass eksplisit via `phpunit.xml`. Template `.env.example`
+  menandai `APP_ENV=production` + `LICENSE_DEV_BYPASS=false` wajib produksi.
+- Throttle login: `POST /login` (web) dan `POST /portal/login|register`
+  dibatasi 10/menit (sejajar API).
+- Reset password anti-enumerasi: email tak terdaftar mendapat respons
+  generik yang sama (tanpa `withErrors`) + tes regresi.
+- CORS default fail-closed (kosong = tolak lintas-origin); `.env.example`
+  mewajibkan origin eksplisit + `SESSION_SECURE_COOKIE` untuk produksi.
+
+### Isolasi Outlet
+- API: `reports/stock`, `inventory/forecast`, `supplier-payables` (+bayar),
+  `marketplace-orders` kini di-scope ke outlet user; `orders/today|history`
+  403 eksplisit untuk `outlet_id` asing (tidak disenyapkan);
+  `POST /orders/{id}/split` wajib ability `pos-access`;
+  `held-carts/{id}` hapus cek outlet; `byBarcode` (web+API) grup OR
+  diperbaiki + produk nonaktif disembunyikan; `categories/update` dan
+  `raw-materials/show` tolak lintas outlet.
+- Web `/app/*`: helper `authorizeOutlet()` di semua store/update yang
+  menerima `outlet_id` (Finance, Supply, Sales, Promo, Ops, Retail stocktake);
+  `defaultOutletId()` menggantikan outlet hardcoded (PO cepat, held cart).
+- Model tanpa scope kini terproteksi: `HasOutletScope` ditambahkan ke
+  Budget, CompanyAsset, BankStatement, Delivery, Roster, SalesTarget,
+  TaxInvoice, WriteOff.
+- Laporan/export: `AdvancedReportService` menerima `int|array|null`
+  (termasuk array kosong = fail-closed); controller export memakai
+  `effectiveOutletIds()` (user terbatas tanpa pilihan = outletnya saja);
+  filter jurnal laba-rugi/neraca mendukung array; `dailySummary`
+  men-scope hutang jatuh tempo; produk pusat tetap terlihat lintas outlet.
+- Dashboard/utilitas: `marketplaceOrders` + `installments` (Tillora),
+  `salesPayments` + `cashManagement` + `registersList` (SalesData) di-scope;
+  grup OR pencarian diperbaiki agar tak lolos dari filter.
+
+### Keuangan
+- Split-bill diperbaiki: induk dikurangi (item + total pro-rata diskon
+  header/pajak), anak tertaut `parent_order_id` (migrasi baru), jurnal
+  penyeimbang `order_split` menjaga ledger netral, tolak item order lain,
+  dukung split penuh. Tes `SplitBillTest` (4) + `ApiOutletIsolationTest` (9).
+
+### API (kompatibel mundur)
+- `meta.per_page` ditambahkan ke products/customers; `per_page`
+  customers di-cap 100 + validasi.
+- Aditif: `GET /v1/raw-materials/{id}`, `GET /v1/users/me`.
+- N+1: `returns` eager `returnItems.product`; `installments` eager
+  `order.outlet,customer`.
+- Dokumen: `docs/API.md` § Konvensi diperbarui + catatan v2.11.0 di
+  `API_CONTRACT_MOBILE_PARITY.md`.
+
+### UI/Tillora
+- Hapus duplikasi Users: `/app/users-roles` → redirect `/app/team/users`,
+  view + method + nav diperbarui; hapus `users-roles.blade.php`.
+- Dead UI: tombol + modal "Schedule report" (stub) dihapus; link Support
+  footer → `/contact`; "Lihat" blog-posts → `/blog/{slug}` publik;
+  teks Filament yang salah diperbaiki (role-permissions, blog-posts).
+- Brand: footer PDF + layout portal + CTA blog + teks install PWA +
+  halaman privacy memakai `BrandService`; chart dashboard mengikuti
+  `--app-primary`; copy "Laravel + Filament" diperbarui ke Tillora UI
+  (PSEO, marketing, purchase-cta, seeder).
+
 ## [2.10.0] - 2026-12-04
 
 ### Fitur

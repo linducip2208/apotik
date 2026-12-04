@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Roster extends Model
 {
-    use HasFactory;
+    use HasFactory, \App\Traits\HasOutletScope;
 
     protected $fillable = [
         'outlet_id', 'user_id', 'day_of_week',

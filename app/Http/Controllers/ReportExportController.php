@@ -390,9 +390,7 @@ class ReportExportController extends Controller
     {
         $startDate = $request->query('start_date', now()->startOfMonth()->format('Y-m-d'));
         $endDate = $request->query('end_date', now()->format('Y-m-d'));
-        $outletId = $request->query('outlet_id');
-
-        $this->validateOutletAccess($outletId);
+        $outletId = $this->effectiveOutletIds($request->query('outlet_id'));
 
         return $this->exportLabaRugiCsv($startDate, $endDate, $outletId);
     }
@@ -400,9 +398,7 @@ class ReportExportController extends Controller
     public function neraca(Request $request): mixed
     {
         $asOfDate = $request->query('as_of_date', now()->format('Y-m-d'));
-        $outletId = $request->query('outlet_id');
-
-        $this->validateOutletAccess($outletId);
+        $outletId = $this->effectiveOutletIds($request->query('outlet_id'));
 
         return $this->exportNeracaCsv($asOfDate, $outletId);
     }
@@ -504,7 +500,7 @@ class ReportExportController extends Controller
         return response($content, 200, $headers);
     }
 
-    protected function exportLabaRugiCsv(string $startDate, string $endDate, ?string $outletId): mixed
+    protected function exportLabaRugiCsv(string $startDate, string $endDate, int|array|null $outletId): mixed
     {
         $items = DB::table('journal_entry_items')
             ->join('accounts', 'journal_entry_items.account_id', '=', 'accounts.id')
@@ -525,7 +521,7 @@ class ReportExportController extends Controller
                             });
                     });
             })
-            ->when($outletId, fn ($q) => $this->applyJournalOutletFilter($q, (int) $outletId))
+            ->when($outletId !== null, fn ($q) => $this->applyJournalOutletFilter($q, $outletId))
             ->selectRaw('
                 accounts.code,
                 accounts.name,
@@ -579,7 +575,7 @@ class ReportExportController extends Controller
         return response($content, 200, $headers);
     }
 
-    protected function exportNeracaCsv(string $asOfDate, ?string $outletId): mixed
+    protected function exportNeracaCsv(string $asOfDate, int|array|null $outletId): mixed
     {
         $items = DB::table('journal_entry_items')
             ->join('accounts', 'journal_entry_items.account_id', '=', 'accounts.id')
@@ -600,7 +596,7 @@ class ReportExportController extends Controller
                             });
                     });
             })
-            ->when($outletId, fn ($q) => $this->applyJournalOutletFilter($q, (int) $outletId))
+            ->when($outletId !== null, fn ($q) => $this->applyJournalOutletFilter($q, $outletId))
             ->selectRaw('
                 accounts.code,
                 accounts.name,
@@ -654,25 +650,26 @@ class ReportExportController extends Controller
         return response($content, 200, $headers);
     }
 
-    protected function applyJournalOutletFilter($query, int $outletId): void
+    protected function applyJournalOutletFilter($query, int|array|null $outletId): void
     {
-        $query->where(function ($q) use ($outletId) {
-            $q->where(function ($sub) use ($outletId) {
+        $ids = is_array($outletId) ? array_values($outletId) : [(int) $outletId];
+        $query->where(function ($q) use ($ids) {
+            $q->where(function ($sub) use ($ids) {
                 $sub->whereIn('journal_entries.reference_type', ['order', 'order_cancel'])
-                    ->whereIn('journal_entries.reference_id', function ($inner) use ($outletId) {
-                        $inner->select('id')->from('orders')->where('outlet_id', $outletId);
+                    ->whereIn('journal_entries.reference_id', function ($inner) use ($ids) {
+                        $inner->select('id')->from('orders')->whereIn('outlet_id', $ids);
                     });
-            })->when(Schema::hasTable('expenses'), function ($q) use ($outletId) {
-                $q->orWhere(function ($sub) use ($outletId) {
+            })->when(Schema::hasTable('expenses'), function ($q) use ($ids) {
+                $q->orWhere(function ($sub) use ($ids) {
                     $sub->where('journal_entries.reference_type', 'expense')
-                        ->whereIn('journal_entries.reference_id', function ($inner) use ($outletId) {
-                            $inner->select('id')->from('expenses')->where('outlet_id', $outletId);
+                        ->whereIn('journal_entries.reference_id', function ($inner) use ($ids) {
+                            $inner->select('id')->from('expenses')->whereIn('outlet_id', $ids);
                         });
                 });
-            })->orWhere(function ($sub) use ($outletId) {
+            })->orWhere(function ($sub) use ($ids) {
                 $sub->where('journal_entries.reference_type', 'purchase_order')
-                    ->whereIn('journal_entries.reference_id', function ($inner) use ($outletId) {
-                        $inner->select('id')->from('purchase_orders')->where('outlet_id', $outletId);
+                    ->whereIn('journal_entries.reference_id', function ($inner) use ($ids) {
+                        $inner->select('id')->from('purchase_orders')->whereIn('outlet_id', $ids);
                     });
             });
         });
@@ -703,12 +700,31 @@ class ReportExportController extends Controller
         return $outletId ? (int) $outletId : null;
     }
 
+    /**
+     * Id outlet efektif untuk laporan: pilihan user bila ada (sudah
+     * divalidasi), semua outlet bila owner/'*', atau daftar outlet
+     * yang boleh diakses bila user terbatas tanpa memilih outlet.
+     * Bentuk: int | int[] | null (null = semua).
+     */
+    protected function effectiveOutletIds(?string $outletId): int|array|null
+    {
+        $this->validateOutletAccess($outletId);
+        if ($outletId) {
+            return (int) $outletId;
+        }
+        $user = auth()->user();
+        if (! $user || $user->hasPermission('*')) {
+            return null;
+        }
+
+        return array_values($user->getAccessibleOutletIds());
+    }
+
     public function profit(Request $request): mixed
     {
         $start = $request->query('start_date', now()->subDays(30)->format('Y-m-d'));
         $end = $request->query('end_date', now()->format('Y-m-d'));
-        $outletId = $this->outletIdOrNull($request->query('outlet_id'));
-        $this->validateOutletAccess($request->query('outlet_id'));
+        $outletId = $this->effectiveOutletIds($request->query('outlet_id'));
         $format = $request->query('format', 'csv');
 
         $headers = AdvancedReportService::profitHeaders();
@@ -723,8 +739,7 @@ class ReportExportController extends Controller
 
     public function stockSlow(Request $request): mixed
     {
-        $outletId = $this->outletIdOrNull($request->query('outlet_id'));
-        $this->validateOutletAccess($request->query('outlet_id'));
+        $outletId = $this->effectiveOutletIds($request->query('outlet_id'));
         $format = $request->query('format', 'csv');
 
         $headers = AdvancedReportService::slowHeaders();
@@ -741,8 +756,7 @@ class ReportExportController extends Controller
     {
         $start = $request->query('start_date', now()->subDays(30)->format('Y-m-d'));
         $end = $request->query('end_date', now()->format('Y-m-d'));
-        $outletId = $this->outletIdOrNull($request->query('outlet_id'));
-        $this->validateOutletAccess($request->query('outlet_id'));
+        $outletId = $this->effectiveOutletIds($request->query('outlet_id'));
 
         $headers = AdvancedReportService::cashflowHeaders();
         $rows = AdvancedReportService::cashflowRows($start, $end, $outletId);
@@ -756,8 +770,7 @@ class ReportExportController extends Controller
 
     public function payables(Request $request): mixed
     {
-        $outletId = $this->outletIdOrNull($request->query('outlet_id'));
-        $this->validateOutletAccess($request->query('outlet_id'));
+        $outletId = $this->effectiveOutletIds($request->query('outlet_id'));
 
         $headers = AdvancedReportService::payableHeaders();
         $rows = AdvancedReportService::payableRows($outletId);
@@ -773,8 +786,7 @@ class ReportExportController extends Controller
     {
         $start = $request->query('start_date', now()->startOfMonth()->format('Y-m-d'));
         $end = $request->query('end_date', now()->format('Y-m-d'));
-        $outletId = $this->outletIdOrNull($request->query('outlet_id'));
-        $this->validateOutletAccess($request->query('outlet_id'));
+        $outletId = $this->effectiveOutletIds($request->query('outlet_id'));
 
         $headers = AdvancedReportService::taxHeaders();
         $rows = AdvancedReportService::taxRows($start, $end, $outletId);
@@ -790,8 +802,7 @@ class ReportExportController extends Controller
     {
         $start = $request->query('start_date', now()->subDays(90)->format('Y-m-d'));
         $end = $request->query('end_date', now()->format('Y-m-d'));
-        $outletId = $this->outletIdOrNull($request->query('outlet_id'));
-        $this->validateOutletAccess($request->query('outlet_id'));
+        $outletId = $this->effectiveOutletIds($request->query('outlet_id'));
 
         $headers = AdvancedReportService::rfmHeaders();
         $rows = AdvancedReportService::rfmRows($start, $end, $outletId);
@@ -807,8 +818,7 @@ class ReportExportController extends Controller
     {
         $start = $request->query('start_date', now()->subDays(30)->format('Y-m-d'));
         $end = $request->query('end_date', now()->format('Y-m-d'));
-        $outletId = $this->outletIdOrNull($request->query('outlet_id'));
-        $this->validateOutletAccess($request->query('outlet_id'));
+        $outletId = $this->effectiveOutletIds($request->query('outlet_id'));
 
         $headers = AdvancedReportService::promoHeaders();
         $rows = AdvancedReportService::promoRows($start, $end, $outletId);
@@ -825,8 +835,7 @@ class ReportExportController extends Controller
     {
         $start = $request->query('start_date', now()->subDays(30)->format('Y-m-d'));
         $end = $request->query('end_date', now()->format('Y-m-d'));
-        $outletId = $this->outletIdOrNull($request->query('outlet_id'));
-        $this->validateOutletAccess($request->query('outlet_id'));
+        $outletId = $this->effectiveOutletIds($request->query('outlet_id'));
 
         $summary = AdvancedReportService::dailySummary($outletId, $end);
         $summaryRows = [

@@ -114,3 +114,44 @@
 3. npm run build → pastikan sukses.
 4. Commit + push `main` (v2.5.0).
 5. Laporan final (13 poin, tanpa klaim 100% bila ada yang gagal).
+
+## 8. Master audit & hardening v2.11.0 (2026-12-05)
+
+Empat agen audit paralel (API Flutter, isolasi outlet, dead-code, security)
++ audit langsung (lisensi, brand, CheckoutService, JournalService).
+
+### Diperbaiki
+- P0 kritis: `pos:archive-data` (model Notification tak ada → DB::table),
+  split-bill double-count + jurnal (`parent_order_id`, `postOrderSplit`,
+  validasi ownership), SVG upload, license fail-closed, throttle login,
+  enumerasi reset-password.
+- Isolasi outlet: 8 endpoint API + 20 write-path web + 8 model scope +
+  export/report scoping + dashboard/utilitas scoping (detail: CHANGELOG).
+- API kompatibel mundur: meta.per_page, cap 100, 403 eksplisit,
+  2 rute aditif, N+1 eager.
+- UI: dedup users-roles, hapus stub schedule-report, brand propagation
+  (PDF/portal/blog/PWA/privacy/charts), copy Filament → Tillora UI.
+
+### Sengaja tidak diubah (terdokumentasi)
+- Paket composer `filament/*` tetap (dipakai `Filament\Notifications`
+  di console commands); `$fillable` User/Customer dipertahankan karena
+  semua call-site memakai whitelist validasi (menghapus `role` merusak
+  TeamController yang sah).
+- `API_CONTRACT_MOBILE_PARITY.md` adalah spesifikasi historis probe;
+  perilaku berjalan didokumentasikan di `API.md` § Konvensi.
+- Analitik lintas outlet tetap terlihat oleh pemegang permission
+  view-laporan/view-finance sesuai desain peran (owner bypass intentional).
+
+### Verifikasi
+- Suite + build + browser QA: lihat seksi 9 (diisi setelah final run).
+
+## 9. Verifikasi final v2.11.0 (2026-12-05)
+
+- `php artisan test`: **391 passed / 0 failed / 1750 assertions**
+  (377 baseline + 4 SplitBillTest + 1 anti-enumerasi + 9 ApiOutletIsolationTest).
+- `npm run build`: sukses (5.14s).
+- Browser QA (`tests/Browser/tillora-qa.js`, Chrome asli):
+  desktop 1366px **9/9** + mobile 390px **9/9**, **0 JS errors**;
+  residu QA dibersihkan (0 halaman + 0 media).
+- `php -l` semua file yang diubah dalam 3 jam terakhir: bersih.
+- QA linken internal: `TilloraPageAuditTest` hijau (bagian dari 391).

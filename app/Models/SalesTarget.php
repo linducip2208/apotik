@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SalesTarget extends Model
 {
-    use HasFactory;
+    use HasFactory, \App\Traits\HasOutletScope;
 
     protected $fillable = ['outlet_id', 'user_id', 'year', 'month', 'target_amount'];
 

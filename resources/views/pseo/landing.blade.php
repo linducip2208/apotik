@@ -113,9 +113,9 @@
         <div class="mt-8 p-6 bg-gray-50 rounded-2xl border border-gray-200">
             <h3 class="font-bold text-gray-900 mb-2">Spesifikasi Teknis</h3>
             <table class="w-full text-sm">
-                <tr class="border-b border-gray-200"><td class="py-2 text-gray-500 w-40">Framework</td><td class="py-2 font-semibold">Laravel + FilamentPHP + TailwindCSS</td></tr>
+                <tr class="border-b border-gray-200"><td class="py-2 text-gray-500 w-40">Framework</td><td class="py-2 font-semibold">Laravel + Tillora UI + TailwindCSS</td></tr>
                 <tr class="border-b border-gray-200"><td class="py-2 text-gray-500">Database</td><td class="py-2 font-semibold">52 tabel + migration</td></tr>
-                <tr class="border-b border-gray-200"><td class="py-2 text-gray-500">Admin Panel</td><td class="py-2 font-semibold">30+ resources + 3 laporan</td></tr>
+                <tr class="border-b border-gray-200"><td class="py-2 text-gray-500">Admin Panel</td><td class="py-2 font-semibold">Tillora UI + 10+ laporan</td></tr>
                 <tr class="border-b border-gray-200"><td class="py-2 text-gray-500">API</td><td class="py-2 font-semibold">REST v1 dengan Sanctum</td></tr>
                 <tr><td class="py-2 text-gray-500">License</td><td class="py-2 font-semibold">Lifetime + 6 bulan support</td></tr>
             </table>

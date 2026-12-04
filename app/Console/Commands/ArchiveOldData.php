@@ -3,8 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Models\AuditLog;
-use App\Models\Notification;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 
 class ArchiveOldData extends Command
 {
@@ -23,11 +23,12 @@ class ArchiveOldData extends Command
             $this->info("Purged {$auditCount} audit logs older than {$days} days.");
         }
 
-        $notifCount = Notification::where('created_at', '<', $cutoff)
+        // Notifikasi database Laravel (tabel `notifications`, relasi morph).
+        $notifCount = DB::table('notifications')->where('created_at', '<', $cutoff)
             ->whereNotNull('read_at')
             ->count();
         if ($notifCount > 0) {
-            Notification::where('created_at', '<', $cutoff)
+            DB::table('notifications')->where('created_at', '<', $cutoff)
                 ->whereNotNull('read_at')
                 ->delete();
             $this->info("Purged {$notifCount} read notifications older than {$days} days.");

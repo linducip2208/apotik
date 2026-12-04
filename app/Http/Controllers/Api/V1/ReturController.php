@@ -25,7 +25,7 @@ class ReturController extends Controller
             'per_page' => 'nullable|integer|min:1',
         ]);
 
-        $query = Retur::with(['order', 'outlet', 'user'])
+        $query = Retur::with(['order', 'outlet', 'user', 'returnItems.product'])
             ->whereIn('outlet_id', $this->outletIds($request))
             ->latest();
         foreach (['status', 'outlet_id'] as $f) {

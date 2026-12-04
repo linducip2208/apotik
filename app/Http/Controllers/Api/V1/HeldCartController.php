@@ -67,6 +67,9 @@ class HeldCartController extends Controller
             && ! $request->user()->hasPermission('*')) {
             return response()->json(['message' => 'Bukan keranjang Anda.'], 403);
         }
+        if (! in_array((int) $heldCart->outlet_id, $this->outletIds($request), true)) {
+            return response()->json(['message' => 'Akses ditolak untuk outlet ini.'], 403);
+        }
         $heldCart->delete();
 
         return response()->json(['message' => 'Keranjang dihapus.']);

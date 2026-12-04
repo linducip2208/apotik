@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class WriteOff extends Model
 {
-    use HasFactory;
+    use HasFactory, \App\Traits\HasOutletScope;
 
     protected $fillable = [
         'writeoff_number', 'product_id', 'product_variant_id', 'outlet_id',

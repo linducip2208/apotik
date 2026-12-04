@@ -14,7 +14,29 @@ class InventoryController extends Controller
 {
     public function forecast(Request $request): JsonResponse
     {
-        $weeks = min(24, max(4, (int) $request->integer('weeks', 12)));
+        $request->validate([
+            'weeks' => 'nullable|integer|min:1|max:52',
+            'outlet_id' => 'nullable|integer|exists:outlets,id',
+        ]);
+        $weeks = min(24, max(4, (int) $request->input('weeks', 12)));
+
+        // Isolasi outlet: user terbatas hanya melihat agregat outlet sendiri.
+        // Bentuk respons tidak berubah (kontrak Flutter tetap).
+        $ids = $request->user()->getAccessibleOutletIds();
+        $hasStar = $request->user()->hasPermission('*');
+        if ($request->filled('outlet_id')) {
+            if (! $hasStar && ! in_array((int) $request->outlet_id, $ids, true)) {
+                return response()->json(['message' => 'Akses ditolak untuk outlet ini.'], 403);
+            }
+            $orderScope = [(int) $request->outlet_id];
+            $productScope = [(int) $request->outlet_id];
+        } elseif ($hasStar) {
+            $orderScope = null; // semua outlet
+            $productScope = null;
+        } else {
+            $orderScope = $ids;
+            $productScope = $ids;
+        }
 
         // Ambil agregat mentah (kompatibel MySQL + SQLite), hitung forecast di PHP
         $rows = DB::table('order_items')
@@ -22,7 +44,7 @@ class InventoryController extends Controller
             ->join('products', 'order_items.product_id', '=', 'products.id')
             ->where('orders.order_status', 'completed')
             ->where('orders.created_at', '>=', now()->subWeeks($weeks))
-            ->when($request->outlet_id, fn ($q) => $q->where('orders.outlet_id', $request->outlet_id))
+            ->when($orderScope !== null, fn ($q) => $q->whereIn('orders.outlet_id', $orderScope))
             ->select(
                 'products.id',
                 'products.name as product_name',
@@ -49,7 +71,7 @@ class InventoryController extends Controller
         $lowStock = DB::table('products')
             ->where('active', true)
             ->whereColumn('current_stock', '<=', 'min_stock')
-            ->when($request->outlet_id, fn ($q) => $q->where('outlet_id', $request->outlet_id))
+            ->when($productScope !== null, fn ($q) => $q->where(fn ($w) => $w->whereIn('outlet_id', $productScope)->orWhereNull('outlet_id')))
             ->select('id', 'name', 'sku', 'current_stock', 'min_stock')
             ->limit(50)->get();
 

@@ -89,10 +89,14 @@ class ReportController extends Controller
             return $deny;
         }
         $ids = $this->outletIds($request);
+        $hasStar = $request->user()->hasPermission('*');
 
-        $value = (float) Product::where('active', true)->sum(DB::raw('current_stock * cost_price'));
-        $low = Product::where('active', true)->whereColumn('current_stock', '<=', 'min_stock')->count();
-        $out = Product::where('active', true)->where('current_stock', '<=', 0)->count();
+        // Produk pusat (outlet_id null) milik semua outlet; produk outlet
+        // hanya untuk outlet yang diizinkan. Bentuk respons tetap sama.
+        $prodQ = fn ($q) => $hasStar ? $q : $q->where(fn ($w) => $w->whereNull('outlet_id')->orWhereIn('outlet_id', $ids));
+        $value = (float) Product::where('active', true)->tap($prodQ)->sum(DB::raw('current_stock * cost_price'));
+        $low = Product::where('active', true)->tap($prodQ)->whereColumn('current_stock', '<=', 'min_stock')->count();
+        $out = Product::where('active', true)->tap($prodQ)->where('current_stock', '<=', 0)->count();
 
         return response()->json(['data' => [
             'inventory_value' => $value,

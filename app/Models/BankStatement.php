@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BankStatement extends Model
 {
-    use HasFactory;
+    use HasFactory, \App\Traits\HasOutletScope;
 
     protected $fillable = [
         'outlet_id', 'bank_name', 'account_number', 'transaction_date',

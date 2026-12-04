@@ -83,6 +83,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/stock-transfers/{stockTransfer}/receive', [\App\Http\Controllers\Api\V1\StockTransferController::class, 'receive']);
         Route::get('/stock-movements', [\App\Http\Controllers\Api\V1\InventoryReadController::class, 'movements']);
         Route::get('/raw-materials', [\App\Http\Controllers\Api\V1\InventoryReadController::class, 'rawMaterials']);
+        Route::get('/raw-materials/{rawMaterial}', [\App\Http\Controllers\Api\V1\InventoryReadController::class, 'showRawMaterial']);
         Route::post('/raw-materials', [\App\Http\Controllers\Api\V1\InventoryReadController::class, 'storeRawMaterial']);
         Route::match(['put', 'patch'], '/raw-materials/{rawMaterial}', [\App\Http\Controllers\Api\V1\InventoryReadController::class, 'updateRawMaterial']);
         Route::post('/raw-materials/{rawMaterial}', [\App\Http\Controllers\Api\V1\InventoryReadController::class, 'updateRawMaterial']);
@@ -105,6 +106,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/loyalty/redeem', [\App\Http\Controllers\Api\V1\LoyaltyController::class, 'redeem']);
 
         // Mobile parity: team & attendance
+        Route::get('/users/me', [\App\Http\Controllers\Api\V1\AuthController::class, 'user']);
         Route::get('/users', [\App\Http\Controllers\Api\V1\TeamController::class, 'users']);
         Route::get('/roles', [\App\Http\Controllers\Api\V1\TeamController::class, 'roles']);
         Route::post('/attendances/clock-in', [\App\Http\Controllers\Api\V1\AttendanceController::class, 'clockIn']);

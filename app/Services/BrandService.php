@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
  * brand overrides are ignored by design. Operational keys
  * (tax, receipt flags, outlet assignment) may still vary per outlet.
  *
- * Consumers: Filament panel, login, marketing site, receipts,
+ * Consumers: Tillora UI, login, marketing site, receipts,
  * public CMS views, Flutter brand API.
  */
 class BrandService

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TaxInvoice extends Model
 {
-    use HasFactory;
+    use HasFactory, \App\Traits\HasOutletScope;
 
     protected $fillable = [
         'invoice_number', 'order_id', 'outlet_id', 'customer_npwp', 'customer_name',

@@ -262,7 +262,7 @@ class FinanceController extends Controller
 
     private function expenseData(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'outlet_id' => 'required|exists:outlets,id',
             'category' => 'required|in:' . implode(',', self::EXPENSE_CATEGORIES),
             'amount' => 'required|numeric|min:1|max:999999999999',
@@ -271,6 +271,9 @@ class FinanceController extends Controller
             'reference_number' => 'nullable|string|max:100',
             'notes' => 'nullable|string|max:1000',
         ]);
+        $this->authorizeOutlet($data['outlet_id'] ?? null);
+
+        return $data;
     }
 
     public function expenseStore(Request $request)
@@ -338,6 +341,7 @@ class FinanceController extends Controller
             $uniqueYear->ignore($ignoreId);
         }
         $request->validate(['year' => $uniqueYear]);
+        $this->authorizeOutlet($data['outlet_id'] ?? null);
 
         return $data;
     }
@@ -457,7 +461,7 @@ class FinanceController extends Controller
 
     private function assetData(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'name' => 'required|string|max:255',
             'outlet_id' => 'required|exists:outlets,id',
             'category' => 'required|in:' . implode(',', self::ASSET_CATEGORIES),
@@ -470,6 +474,9 @@ class FinanceController extends Controller
             'assigned_to' => 'nullable|exists:users,id',
             'notes' => 'nullable|string|max:1000',
         ]);
+        $this->authorizeOutlet($data['outlet_id'] ?? null);
+
+        return $data;
     }
 
     private function nextAssetCode(): string
@@ -557,6 +564,7 @@ class FinanceController extends Controller
             'reference' => 'nullable|string|max:100',
             'notes' => 'nullable|string|max:1000',
         ]);
+        $this->authorizeOutlet($data['outlet_id'] ?? null);
 
         $deposit = DB::transaction(function () use ($data) {
             $customer = Customer::lockForUpdate()->findOrFail($data['customer_id']);
@@ -650,6 +658,7 @@ class FinanceController extends Controller
             'account_number' => 'required|string|max:100',
             'file' => 'required|file|mimes:csv,txt|max:5120',
         ]);
+        $this->authorizeOutlet($data['outlet_id'] ?? null);
 
         $handle = fopen($request->file('file')->getRealPath(), 'r');
         $imported = 0;

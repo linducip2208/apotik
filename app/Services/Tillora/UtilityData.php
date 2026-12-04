@@ -40,6 +40,21 @@ use Illuminate\Support\Facades\DB;
 /** DATA ASLI halaman Tools/Utilitas (100% Tillora). Diisi agen tillora-tools-*. */
 class UtilityData
 {
+    /**
+     * Id outlet yang boleh diakses user saat ini, atau null bila
+     * owner/'*' (boleh semua). Dipakai memfilter model tanpa
+     * global scope (relasi via order/PO) agar tidak bocor lintas outlet.
+     */
+    protected static function outletIds(): ?array
+    {
+        $user = auth()->user();
+        if (! $user || $user->hasPermission('*')) {
+            return null;
+        }
+
+        return array_values($user->getAccessibleOutletIds());
+    }
+
     // --- Keuangan & Akuntansi (agen tools-keuangan) ---
     public static function accounts(Request $r): array
     {
@@ -330,7 +345,14 @@ class UtilityData
     public static function marketplaceOrders(Request $r): array
     {
         $q = trim((string) $r->query('q', ''));
+        $ids = static::outletIds();
+        $scopeOrder = function ($query) use ($ids) {
+            if ($ids !== null) {
+                $query->whereHas('order', fn ($o) => $o->whereIn('outlet_id', $ids === [] ? [-1] : $ids));
+            }
+        };
         $query = MarketplaceOrder::with('order')->latest();
+        $scopeOrder($query);
         if ($q !== '') {
             $query->where(function ($w) use ($q) {
                 $w->where('platform', 'like', '%' . $q . '%')
@@ -341,7 +363,9 @@ class UtilityData
         }
         $orders = $query->limit(60)->get();
 
-        $all = MarketplaceOrder::select('platform', DB::raw('COUNT(*) as cnt'), DB::raw('COALESCE(SUM(total_amount),0) as tot'))
+        $aggBase = MarketplaceOrder::query();
+        $scopeOrder($aggBase);
+        $all = (clone $aggBase)->select('platform', DB::raw('COUNT(*) as cnt'), DB::raw('COALESCE(SUM(total_amount),0) as tot'))
             ->groupBy('platform')->orderByDesc('tot')->get();
 
         $platSummary = [];
@@ -359,10 +383,10 @@ class UtilityData
             $platTotals[] = (float) $row->tot;
         }
 
-        $totalCount = (int) MarketplaceOrder::count();
-        $totalValue = (float) MarketplaceOrder::sum('total_amount');
-        $platformCount = (int) MarketplaceOrder::distinct('platform')->count('platform');
-        $linkedCount = (int) MarketplaceOrder::whereNotNull('order_id')->count();
+        $totalCount = (int) (clone $aggBase)->count();
+        $totalValue = (float) (clone $aggBase)->sum('total_amount');
+        $platformCount = (int) (clone $aggBase)->distinct('platform')->count('platform');
+        $linkedCount = (int) (clone $aggBase)->whereNotNull('order_id')->count();
         $platMax = empty($platTotals) ? 0 : max($platTotals);
 
         return compact('orders', 'q', 'platSummary', 'platLabels', 'platCounts', 'platTotals', 'totalCount', 'totalValue', 'platformCount', 'linkedCount', 'platMax');
@@ -370,8 +394,15 @@ class UtilityData
 
     public static function installments(Request $r): array
     {
-        $installments = Installment::with(['order.customer', 'schedules'])
-            ->orderBy('due_date')->limit(80)->get();
+        $ids = static::outletIds();
+        $scopeOrder = function ($query) use ($ids) {
+            if ($ids !== null) {
+                $query->whereHas('order', fn ($o) => $o->whereIn('outlet_id', $ids === [] ? [-1] : $ids));
+            }
+        };
+        $iq = Installment::with(['order.customer', 'schedules'])->orderBy('due_date')->limit(80);
+        $scopeOrder($iq);
+        $installments = $iq->get();
 
         foreach ($installments as $inst) {
             $scheds = $inst->schedules ?? collect();
@@ -395,16 +426,21 @@ class UtilityData
             $inst->order_number = optional($inst->order)->order_number ?: ('#' . $inst->order_id);
         }
 
-        $totalReceivable = (float) Installment::where('status', '!=', 'paid')->sum('amount');
-        $schedReceivable = (float) \App\Models\InstallmentSchedule::where('status', '!=', 'paid')->sum('amount');
-        $due7 = (int) Installment::where('status', '!=', 'paid')
+        $aggIn = Installment::query();
+        $scopeOrder($aggIn);
+        $totalReceivable = (float) (clone $aggIn)->where('status', '!=', 'paid')->sum('amount');
+        $schedReceivable = (float) \App\Models\InstallmentSchedule::where('status', '!=', 'paid')
+            ->when($ids !== null, fn ($qq) => $qq->whereHas('installment.order', fn ($o) => $o->whereIn('outlet_id', $ids === [] ? [-1] : $ids)))
+            ->sum('amount');
+        $due7 = (int) (clone $aggIn)->where('status', '!=', 'paid')
             ->whereDate('due_date', '<=', Carbon::today()->addDays(7))->count();
-        $overdueCount = (int) Installment::where('status', 'overdue')
-            ->orWhere(function ($w) { $w->where('status', '!=', 'paid')->whereDate('due_date', '<', Carbon::today()); })
-            ->count();
-        $paidTotal = (float) Installment::where('status', 'paid')->sum('amount');
+        $overdueCount = (int) (clone $aggIn)->where(function ($w) {
+            $w->where('status', 'overdue')
+                ->orWhere(fn ($x) => $x->where('status', '!=', 'paid')->whereDate('due_date', '<', Carbon::today()));
+        })->count();
+        $paidTotal = (float) (clone $aggIn)->where('status', 'paid')->sum('amount');
 
-        $byStatus = Installment::select('status', DB::raw('COUNT(*) as cnt'))
+        $byStatus = (clone $aggIn)->select('status', DB::raw('COUNT(*) as cnt'))
             ->groupBy('status')->get();
         $statusLabels = [];
         $statusCounts = [];

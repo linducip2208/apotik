@@ -45,6 +45,7 @@ class ProductController extends Controller
             'meta' => [
                 'current_page' => $products->currentPage(),
                 'last_page' => $products->lastPage(),
+                'per_page' => $products->perPage(),
                 'total' => $products->total(),
             ],
         ]);
@@ -62,8 +63,9 @@ class ProductController extends Controller
         $request->validate(['barcode' => 'required|string|max:100']);
 
         $product = Product::with(['category', 'unit', 'variants'])
-            ->where('barcode', $request->barcode)
-            ->orWhereHas('variants', fn ($q) => $q->where('barcode', $request->barcode))
+            ->where('active', true)
+            ->where(fn ($q) => $q->where('barcode', $request->barcode)
+                ->orWhereHas('variants', fn ($v) => $v->where('barcode', $request->barcode)))
             ->first();
 
         if (! $product) {

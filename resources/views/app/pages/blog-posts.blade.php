@@ -13,7 +13,7 @@
             </ol>
         </nav>
         <h1 class="page-title">Artikel blog</h1>
-        <p class="page-subtitle">Konten publikasi toko dari database — kelola lewat Filament.</p>
+        <p class="page-subtitle">Konten publikasi toko dari database — kelola lewat menu Website → Blog.</p>
     </div>
     <div class="page-actions">
         <a class="btn btn-primary" href="/app/website/blog/baru"><i class="bi bi-plus-lg"></i>Tulis baru</a>
@@ -121,7 +121,7 @@
                         <p class="cell-sub mb-2">{{ $p->excerpt ?: '—' }}</p>
                         <small class="d-block text-muted">Oleh {{ optional($p->author)->name ?: '—' }} · {{ $p->published_at ? $p->published_at->format('d M Y') : ($p->created_at ? $p->created_at->format('d M Y') : '—') }}</small>
                         <div class="mt-3 d-flex gap-2">
-                            <a class="btn btn-ghost btn-sm" href="/app/blog/{{ $p->slug }}" target="_blank"><i class="bi bi-eye"></i>Lihat</a>
+                            <a class="btn btn-ghost btn-sm" href="/blog/{{ $p->slug }}" target="_blank"><i class="bi bi-eye"></i>Lihat</a>
                             <a class="btn btn-ghost btn-sm" href="{{ route('website.blog.edit', $p) }}"><i class="bi bi-pencil"></i>Edit</a>
                             <form method="POST" action="{{ route('website.blog.destroy', $p) }}" class="d-inline" onsubmit="return confirm('Hapus artikel ini?')">
                                 @csrf @method('DELETE')

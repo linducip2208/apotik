@@ -46,8 +46,10 @@ return [
     |---------------------------------------------------------------------
     | Skip license check on localhost / .test domains in local env.
     | Banner is shown on every page when this is on.
+    | FAIL-CLOSED: default mati. Nyalakan HANYA di development lokal
+    | via LICENSE_DEV_BYPASS=true. Produksi WAJIB false + APP_ENV=production.
     */
-    'dev_bypass' => env('LICENSE_DEV_BYPASS', true),
+    'dev_bypass' => env('LICENSE_DEV_BYPASS', false),
 
     /*
     |---------------------------------------------------------------------

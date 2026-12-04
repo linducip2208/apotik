@@ -76,6 +76,11 @@ class FulfillmentController extends Controller
         ]);
 
         $query = MarketplaceOrder::latest();
+        // Order marketplace tanpa order tertaut hanya terlihat oleh '*' (owner).
+        if (! $request->user()->hasPermission('*')) {
+            $ids = $this->outletIds($request);
+            $query->whereHas('order', fn ($q) => $q->whereIn('outlet_id', $ids));
+        }
         foreach (['platform', 'status'] as $f) {
             if ($request->filled($f)) {
                 $query->where($f, $request->input($f));

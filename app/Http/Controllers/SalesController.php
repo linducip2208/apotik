@@ -168,6 +168,7 @@ class SalesController extends Controller
             'items.*.quantity' => 'required|integer|min:1|max:100000',
             'items.*.unit_price' => 'required|numeric|min:0',
         ]);
+        $this->authorizeOutlet($data['outlet_id'] ?? null);
 
         $retur = DB::transaction(function () use ($data) {
             $total = collect($data['items'])->sum(fn ($i) => $i['unit_price'] * $i['quantity']);

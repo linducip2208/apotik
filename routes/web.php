@@ -117,9 +117,9 @@ Route::redirect('/admin/image-progress', '/app/image-progress', 302);
 Route::prefix('portal')->name('portal.')->group(function () {
     Route::middleware('guest:customer')->group(function () {
         Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-        Route::post('/login', [AuthController::class, 'login']);
+        Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
         Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
-        Route::post('/register', [AuthController::class, 'register']);
+        Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
     });
 
     Route::middleware('auth:customer')->group(function () {
@@ -300,7 +300,7 @@ Route::post('/login', function (\Illuminate\Http\Request $request) {
 
     $request->session()->regenerate();
     return redirect()->intended('/app');
-});
+})->middleware('throttle:10,1');
 
 // Single UI Tillora: satu mekanisme logout untuk guard web.
 Route::post('/logout', function (\Illuminate\Http\Request $request) {
@@ -643,9 +643,9 @@ Route::post('/forgot-password', function (\Illuminate\Http\Request $request) {
         $request->only('email')
     );
 
-    return $status === \Illuminate\Support\Facades\Password::RESET_LINK_SENT
-        ? back()->with('status', 'Tautan reset dikirim bila email terdaftar di sistem kami.')
-        : back()->withErrors(['email' => 'Email tidak ditemukan.']);
+    // Selalu respons generik agar tidak membocorkan email staff terdaftar
+    // (anti user-enumeration). Token hanya dikirim bila email terdaftar.
+    return back()->with('status', 'Tautan reset dikirim bila email terdaftar di sistem kami.');
 })->middleware(['guest', 'throttle:20,1'])->name('password.email');
 
 Route::get('/reset-password/{token}', function (string $token) {

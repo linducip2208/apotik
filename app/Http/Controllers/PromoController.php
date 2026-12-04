@@ -68,6 +68,7 @@ class PromoController extends Controller
         ]);
         $data['min_purchase'] = $data['min_purchase'] ?? 0;
         $data['active'] = $request->boolean('active', true);
+        $this->authorizeOutlet($data['outlet_id'] ?? null);
 
         return $data;
     }
@@ -276,6 +277,7 @@ class PromoController extends Controller
             'items.*.quantity' => 'required|integer|min:1|max:999',
         ]);
         $data['active'] = $request->boolean('active', true);
+        $this->authorizeOutlet($data['outlet_id'] ?? null);
 
         return $data;
     }

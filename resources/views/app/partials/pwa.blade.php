@@ -12,7 +12,7 @@
     <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#0B1530;color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.28);font:400 13px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif">
         <img src="/pwa/icon-192.png" alt="" width="34" height="34" style="border-radius:9px;flex-shrink:0">
         <div style="min-width:0;flex:1 1 auto">
-            <strong style="display:block;font-size:13px;font-weight:700">Pasang POS Retail</strong>
+            <strong style="display:block;font-size:13px;font-weight:700">Pasang {{ \App\Services\BrandService::name() }}</strong>
             <span style="display:block;font-size:11.5px;opacity:.75">Akses lebih cepat, bisa dipakai offline.</span>
         </div>
         <button type="button" id="pwaInstallBtn" style="flex-shrink:0;border:0;border-radius:9px;padding:8px 12px;background:#4F46E5;color:#fff;font:700 12px system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer">Install</button>

@@ -9,10 +9,8 @@ use App\Models\LoyaltyReward;
 use App\Models\MembershipTier;
 use App\Models\Order;
 use App\Models\Outlet;
-use App\Models\Permission;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
-use App\Models\Role;
 use App\Models\SalesTarget;
 use App\Models\Shift;
 use App\Models\Supplier;
@@ -145,17 +143,6 @@ class PeopleData
         $openShift = Shift::where('user_id', $user->id)->where('status', 'open')->first();
 
         return compact('user', 'shifts', 'totalSales', 'salesCount', 'totalCommission', 'openShift');
-    }
-
-    public static function usersRoles(Request $r): array
-    {
-        $roles = Role::withCount('users')->with('permissions')->orderBy('name')->get();
-        $permissions = Permission::orderBy('group')->orderBy('name')->get();
-        $grouped = $permissions->groupBy('group');
-        $groupLabels = Permission::groups();
-        $totalUsers = User::where('active', true)->count();
-
-        return compact('roles', 'grouped', 'groupLabels', 'totalUsers');
     }
 
     public static function storesList(Request $r): array

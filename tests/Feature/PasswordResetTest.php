@@ -39,6 +39,16 @@ class PasswordResetTest extends TestCase
             ->assertRedirect('/app');
     }
 
+    public function test_email_tak_terdaftar_tetap_respons_generik(): void
+    {
+        // Anti user-enumeration: email asing mendapat respons identik
+        // (redirect + status generik), tanpa session errors.
+        $this->post('/forgot-password', ['email' => 'asing@example.com'])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status');
+    }
+
     public function test_token_salah_ditolak(): void
     {
         $user = User::factory()->create(['role' => 'kasir', 'active' => true]);

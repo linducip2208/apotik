@@ -68,6 +68,7 @@ class SupplyController extends Controller
             'items.*.quantity' => 'required|numeric|min:1|max:999999',
             'items.*.reason' => 'nullable|string|max:255',
         ]);
+        $this->authorizeOutlet($data['outlet_id'] ?? null);
 
         $items = collect($data['items'])
             ->filter(fn ($r) => ! empty($r['product_id']) && (float) ($r['quantity'] ?? 0) > 0)
@@ -252,7 +253,7 @@ class SupplyController extends Controller
 
     private function consignmentData(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'supplier_id' => 'required|exists:suppliers,id',
             'product_id' => 'required|exists:products,id',
             'outlet_id' => 'required|exists:outlets,id',
@@ -262,6 +263,9 @@ class SupplyController extends Controller
             'start_date' => 'required|date',
             'notes' => 'nullable|string|max:1000',
         ]);
+        $this->authorizeOutlet($data['outlet_id'] ?? null);
+
+        return $data;
     }
 
     public function consignmentStore(Request $request)
@@ -337,6 +341,7 @@ class SupplyController extends Controller
         ]);
         $data['min_stock'] = $data['min_stock'] ?? 0;
         $data['active'] = $request->boolean('active', true);
+        $this->authorizeOutlet($data['outlet_id'] ?? null);
 
         return $data;
     }
@@ -408,6 +413,7 @@ class SupplyController extends Controller
             'items.*.raw_material_id' => 'required|exists:raw_materials,id',
             'items.*.quantity' => 'required|numeric|min:0.01',
         ]);
+        $this->authorizeOutlet($data['outlet_id'] ?? null);
 
         DB::transaction(function () use ($data) {
             $asm = AssemblyOrder::create([
@@ -462,11 +468,13 @@ class SupplyController extends Controller
         $this->need('edit-pembelian');
         abort_if($order->status !== 'draft', 422, 'Hanya PO draft yang bisa diubah.');
 
-        $order->update($request->validate([
+        $data = $request->validate([
             'supplier_id' => 'required|exists:suppliers,id',
             'outlet_id' => 'required|exists:outlets,id',
             'notes' => 'nullable|string|max:1000',
-        ]));
+        ]);
+        $this->authorizeOutlet($data['outlet_id'] ?? null);
+        $order->update($data);
 
         return redirect('/app/purchase-orders')->with('success', 'PO disimpan.');
     }
@@ -539,6 +547,8 @@ class SupplyController extends Controller
             'items.*.product_id' => 'required|exists:products,id',
             'items.*.quantity' => 'required|integer|min:1|max:100000',
         ]);
+        $this->authorizeOutlet($data['from_outlet_id'] ?? null);
+        $this->authorizeOutlet($data['to_outlet_id'] ?? null);
 
         $transfer = DB::transaction(function () use ($data) {
             $prefix = 'STF-' . now()->format('Ymd') . '-';
@@ -661,6 +671,7 @@ class SupplyController extends Controller
             'reason' => 'required|in:' . implode(',', self::WRITEOFF_REASONS),
             'notes' => 'nullable|string|max:1000',
         ]);
+        $this->authorizeOutlet($data['outlet_id'] ?? null);
 
         DB::transaction(function () use ($data) {
             $prefix = 'WO-' . now()->format('Ymd') . '-';
@@ -745,6 +756,7 @@ class SupplyController extends Controller
             'active' => 'nullable|boolean',
         ]);
         $data['active'] = $request->boolean('active', true);
+        $this->authorizeOutlet($data['outlet_id'] ?? null);
 
         return $data;
     }
@@ -805,7 +817,7 @@ class SupplyController extends Controller
 
     private function serialData(Request $request, mixed $ignoreId = null): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'product_id' => 'required|exists:products,id',
             'outlet_id' => 'nullable|exists:outlets,id',
             'serial_number' => 'required|string|max:100|unique:serial_numbers,serial_number' . ($ignoreId ? ',' . $ignoreId : ''),
@@ -813,6 +825,9 @@ class SupplyController extends Controller
             'warranty_expires_at' => 'nullable|date',
             'notes' => 'nullable|string|max:1000',
         ]);
+        $this->authorizeOutlet($data['outlet_id'] ?? null);
+
+        return $data;
     }
 
     public function serialStore(Request $request)

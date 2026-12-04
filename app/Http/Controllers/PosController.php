@@ -71,9 +71,12 @@ class PosController extends Controller
 
     public function barcode(string $barcode): JsonResponse
     {
+        // Varian tidak punya outlet sendiri — batasi via produk induk
+        // (global scope outlet berlaku di dalam whereHas) + grup OR
+        // agar tidak bocor lintas outlet.
         $variant = ProductVariant::with('product.category', 'product.unit')
-            ->where('barcode', $barcode)
-            ->orWhere('sku', $barcode)
+            ->whereHas('product')
+            ->where(fn ($q) => $q->where('barcode', $barcode)->orWhere('sku', $barcode))
             ->first();
 
         if ($variant) {
@@ -93,8 +96,8 @@ class PosController extends Controller
         }
 
         $product = Product::with(['category', 'unit'])
-            ->where('barcode', $barcode)
-            ->orWhere('sku', $barcode)
+            ->where('active', true)
+            ->where(fn ($q) => $q->where('barcode', $barcode)->orWhere('sku', $barcode))
             ->first();
 
         if (! $product) {

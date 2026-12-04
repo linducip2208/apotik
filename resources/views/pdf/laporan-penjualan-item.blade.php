@@ -86,7 +86,7 @@
 
     <div class="footer">
         <p>Laporan digenerate pada {{ now()->format('d M Y H:i:s') }} oleh {{ auth()->user()?->name ?? 'System' }}</p>
-        <p>POS Retail &copy; {{ date('Y') }}</p>
+        <p>{{ \App\Services\BrandService::name() }} &copy; {{ date('Y') }}</p>
     </div>
 </body>
 </html>

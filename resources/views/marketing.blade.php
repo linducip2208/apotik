@@ -950,7 +950,7 @@
                     @endif
                     <span class="font-bold text-white text-lg">{{ $appName }}</span>
                 </div>
-                <p class="text-sm leading-relaxed">Sistem kasir modern untuk toko retail Indonesia. Dibangun dengan Laravel &amp; Filament.</p>
+                <p class="text-sm leading-relaxed">Sistem kasir modern untuk toko retail Indonesia. Dibangun dengan Laravel.</p>
                 <div class="flex items-center gap-3 mt-4">
                     @foreach($socialLinks as $soc)
                         <a href="{{ $soc['url'] }}" target="_blank" rel="noopener" class="w-9 h-9 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-indigo-600 transition-colors" title="{{ $soc['label'] }}">

@@ -4,7 +4,7 @@
                 <span class="d-flex gap-3">
                     <a href="/docs">Documentation</a>
                     <a href="/app/settings-general">Settings</a>
-                    <a href="#" data-toast="Our support team would reply here in a real deployment." data-toast-title="Support" data-toast-tone="info">Support</a>
+                    <a href="/contact">Support</a>
                     <span class="footer-status"><span class="live-dot"></span>All systems normal</span>
                 </span>
             </div>

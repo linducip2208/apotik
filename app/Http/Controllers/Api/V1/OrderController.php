@@ -136,13 +136,18 @@ class OrderController extends Controller
 
     public function today(Request $request): JsonResponse
     {
+        $request->validate(['outlet_id' => 'nullable|integer|exists:outlets,id']);
+
         $outletIds = $request->user()->getAccessibleOutletIds();
         $query = Order::with(['orderItems.product', 'payments', 'user', 'customer', 'outlet'])
             ->excludeCancelled()
             ->whereDate('created_at', today())
             ->latest();
 
-        if ($request->outlet_id && ($request->user()->hasPermission('*') || in_array((int) $request->outlet_id, $outletIds, true))) {
+        if ($request->filled('outlet_id')) {
+            if (! $request->user()->hasPermission('*') && ! in_array((int) $request->outlet_id, $outletIds, true)) {
+                return response()->json(['message' => 'Akses ditolak untuk outlet ini.'], 403);
+            }
             $query->where('outlet_id', $request->outlet_id);
         } elseif (! $request->user()->hasPermission('*')) {
             $query->whereIn('outlet_id', $outletIds);
@@ -177,7 +182,10 @@ class OrderController extends Controller
             ->latest()
             ->limit(500);
 
-        if ($request->outlet_id && ($request->user()->hasPermission('*') || in_array((int) $request->outlet_id, $outletIds, true))) {
+        if ($request->filled('outlet_id')) {
+            if (! $request->user()->hasPermission('*') && ! in_array((int) $request->outlet_id, $outletIds, true)) {
+                return response()->json(['message' => 'Akses ditolak untuk outlet ini.'], 403);
+            }
             $query->where('outlet_id', $request->outlet_id);
         } elseif (! $request->user()->hasPermission('*')) {
             $query->whereIn('outlet_id', $outletIds);
@@ -281,6 +289,9 @@ class OrderController extends Controller
     /** Split bill: pecah sebagian item ke order baru. */
     public function split(Request $request, Order $order, CheckoutService $checkout): JsonResponse
     {
+        if ($denied = $this->ensurePosAbility($request)) {
+            return $denied;
+        }
         $request->validate([
             'moves' => 'required|array|min:1',
             'moves.*.order_item_id' => 'required|exists:order_items,id',

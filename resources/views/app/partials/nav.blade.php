@@ -414,7 +414,7 @@
                                         <span class="mega-icon"><i class="bi bi-shop-window"></i></span>
                                         <span class="mega-text"><strong>Stores & branches</strong><span>Locations and hours</span></span>
                                     </a>
-                                    <a class="mega-link" href="/app/users-roles">
+                                    <a class="mega-link" href="/app/team/users">
                                         <span class="mega-icon"><i class="bi bi-shield-lock"></i></span>
                                         <span class="mega-text"><strong>Users & roles</strong><span>Access and permissions</span></span>
                                     </a>

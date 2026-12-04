@@ -39,11 +39,11 @@ class ProgrammaticSeoController extends Controller
         ];
 
         $descriptions = [
-            'beli-aplikasi-pos' => 'Beli aplikasi POS / Point of Sale source code lengkap. Laravel + Filament, multi-outlet, inventori, laporan keuangan. WA 081296052010.',
+            'beli-aplikasi-pos' => 'Beli aplikasi POS / Point of Sale source code lengkap. Laravel, multi-outlet, inventori, laporan keuangan. WA 081296052010.',
             'beli-source-code-pos' => 'Beli source code POS Retail — aplikasi kasir modern siap pakai. 30+ fitur, 52 tabel database, API v1, PSEO built-in. WA 081296052010.',
             'jual-source-code-pos' => 'Jual source code aplikasi POS Retail — sistem kasir lengkap untuk toko, minimarket, restoran. Siap pakai, lifetime update. WA 081296052010.',
             'harga-source-code-pos' => 'Harga source code POS Retail — Rp 4.999.000 (lifetime). Dapat full source code + 6 bulan support + dokumentasi lengkap. WA 081296052010.',
-            'source-code-aplikasi-pos' => 'Source code aplikasi POS / Point of Sale — Laravel + FilamentPHP + TailwindCSS. Multi-outlet, payment gateway, laporan. WA 081296052010.',
+            'source-code-aplikasi-pos' => 'Source code aplikasi POS / Point of Sale — Laravel + Tillora UI + TailwindCSS. Multi-outlet, payment gateway, laporan. WA 081296052010.',
         ];
 
         $data = [
@@ -95,7 +95,7 @@ class ProgrammaticSeoController extends Controller
             $tableRows .= "<tr><td class='py-2 pr-4 font-semibold text-gray-800'>{$r[0]}</td><td class='py-2 pr-4 text-emerald-700'>{$r[1]}</td><td class='py-2 text-gray-600'>{$r[2]}</td></tr>";
         }
 
-        $content = "<p>Memilih antara <strong>{$a}</strong> dan <strong>{$b}</strong>? Berikut perbandingan lengkap aplikasi Point of Sale (POS) untuk membantu Anda memutuskan solusi kasir terbaik bagi bisnis retail di Indonesia. {$brand} hadir sebagai aplikasi POS berbasis Laravel + FilamentPHP dengan source code yang bisa Anda miliki sepenuhnya.</p>";
+        $content = "<p>Memilih antara <strong>{$a}</strong> dan <strong>{$b}</strong>? Berikut perbandingan lengkap aplikasi Point of Sale (POS) untuk membantu Anda memutuskan solusi kasir terbaik bagi bisnis retail di Indonesia. {$brand} hadir sebagai aplikasi POS berbasis Laravel + Tillora UI dengan source code yang bisa Anda miliki sepenuhnya.</p>";
         $content .= "<div class='overflow-x-auto my-6'><table class='w-full text-sm border-collapse'><thead><tr class='border-b-2 border-gray-200'><th class='py-2 pr-4 text-left'>Aspek</th><th class='py-2 pr-4 text-left'>{$a}</th><th class='py-2 text-left'>{$b}</th></tr></thead><tbody>{$tableRows}</tbody></table></div>";
         $content .= "<p>Keunggulan utama <strong>{$a}</strong> adalah kepemilikan source code penuh — Anda bisa custom, rebrand, dan deploy di server sendiri tanpa biaya langganan bulanan yang terus berjalan. Cocok untuk toko retail, minimarket, restoran, hingga distributor yang ingin kontrol penuh atas sistem kasir mereka.</p>";
         $content .= "<p>Sementara <strong>{$b}</strong> mungkin menawarkan kemudahan setup, model SaaS umumnya mengunci data dan biaya operasional jangka panjang lebih tinggi. Untuk bisnis yang berkembang dan ingin skalabilitas tanpa batasan lisensi per-device, memiliki source code POS adalah investasi yang jauh lebih hemat.</p>";
@@ -118,7 +118,7 @@ class ProgrammaticSeoController extends Controller
             $list .= "<li><strong>{$f['name']}</strong> — tersedia penuh di {$brand} tanpa biaya tambahan.</li>";
         }
 
-        $content = "<p>Mencari <strong>alternatif {$target}</strong> yang lebih hemat dan fleksibel? <strong>{$brand}</strong> adalah aplikasi Point of Sale (POS) berbasis Laravel + FilamentPHP yang bisa Anda miliki source code-nya secara penuh — tanpa langganan bulanan dan bebas dimodifikasi sesuai kebutuhan bisnis Anda.</p>";
+        $content = "<p>Mencari <strong>alternatif {$target}</strong> yang lebih hemat dan fleksibel? <strong>{$brand}</strong> adalah aplikasi Point of Sale (POS) berbasis Laravel + Tillora UI yang bisa Anda miliki source code-nya secara penuh — tanpa langganan bulanan dan bebas dimodifikasi sesuai kebutuhan bisnis Anda.</p>";
         $content .= "<p>Banyak pelaku usaha retail beralih dari {$target} karena mencari solusi yang lebih terjangkau dalam jangka panjang, bisa di-custom, dan mendukung multi-outlet tanpa batasan. {$brand} dirancang khusus untuk pasar Indonesia: harga dalam Rupiah, integrasi QRIS, dan dukungan lokal.</p>";
         $content .= "<p><strong>Mengapa {$brand} jadi alternatif {$target} terbaik:</strong></p><ul class='list-disc pl-5 space-y-1 my-4'>{$list}</ul>";
         $content .= "<p>Dengan kepemilikan source code, Anda terhindar dari vendor lock-in dan biaya langganan yang terus naik. Cocok untuk toko, minimarket, supermarket, restoran, hingga distributor. Hubungi kami via WhatsApp untuk demo dan migrasi data dari {$target}.</p>";

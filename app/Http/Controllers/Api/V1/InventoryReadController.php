@@ -84,6 +84,18 @@ class InventoryReadController extends Controller
         return response()->json(['data' => RawMaterial::create($data + ['active' => true])], 201);
     }
 
+    public function showRawMaterial(Request $request, RawMaterial $rawMaterial): JsonResponse
+    {
+        if ($deny = $this->denyGroup($request, 'inventori')) {
+            return $deny;
+        }
+        if (! in_array((int) $rawMaterial->outlet_id, $this->outletIds($request), true)) {
+            return response()->json(['message' => 'Anda tidak memiliki akses ke data ini.'], 403);
+        }
+
+        return response()->json(['data' => $rawMaterial->load(['outlet', 'unit'])]);
+    }
+
     public function updateRawMaterial(Request $request, RawMaterial $rawMaterial): JsonResponse
     {
         if ($deny = $this->denyGroup($request, 'inventori', 'edit')) {

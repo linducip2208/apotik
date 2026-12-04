@@ -11,6 +11,11 @@ class CustomerController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        $request->validate([
+            'search' => 'nullable|string|max:100',
+            'per_page' => 'nullable|integer|min:1',
+        ]);
+
         $user = $request->user();
         $query = Customer::with('customerGroup')->where('active', true);
 
@@ -18,8 +23,8 @@ class CustomerController extends Controller
             $query->whereHas('orders', fn ($q) => $q->whereIn('outlet_id', $user->getAccessibleOutletIds()));
         }
 
-        if ($request->has('search')) {
-            $search = $request->search;
+        if ($request->filled('search')) {
+            $search = substr($request->search, 0, 100);
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('phone', 'like', "%{$search}%")
@@ -28,13 +33,14 @@ class CustomerController extends Controller
         }
 
         $customers = $query->orderBy('name')
-            ->paginate($request->per_page ?? 20);
+            ->paginate(min(100, max(1, (int) ($request->per_page ?? 20))));
 
         return response()->json([
             'data' => $customers->items(),
             'meta' => [
                 'current_page' => $customers->currentPage(),
                 'last_page' => $customers->lastPage(),
+                'per_page' => $customers->perPage(),
                 'total' => $customers->total(),
             ],
         ]);

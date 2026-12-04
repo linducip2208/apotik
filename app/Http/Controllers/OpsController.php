@@ -53,6 +53,7 @@ class OpsController extends Controller
             'status' => 'required|in:' . implode(',', self::ATTENDANCE_STATUSES),
             'notes' => 'nullable|string|max:1000',
         ]);
+        $this->authorizeOutlet($data['outlet_id'] ?? null);
 
         Attendance::create($data);
 

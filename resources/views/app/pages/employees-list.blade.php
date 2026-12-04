@@ -16,7 +16,7 @@
         <p class="page-subtitle">Staff directory with shift status and today's sales.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-light" href="/app/users-roles"><i class="bi bi-shield-lock"></i>Roles</a>
+        <a class="btn btn-light" href="/app/team/roles"><i class="bi bi-shield-lock"></i>Roles</a>
         <a class="btn btn-primary" href="/app/team/users"><i class="bi bi-plus-lg"></i>Kelola pengguna</a>
     </div>
 </div>

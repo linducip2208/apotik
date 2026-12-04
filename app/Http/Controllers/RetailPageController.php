@@ -26,6 +26,11 @@ class RetailPageController extends Controller
             return redirect('/pos');
         }
 
+        // Konsolidasi: kelola user/role terpusat di /app/team/* (CRUD penuh).
+        if ($page === 'users-roles') {
+            return redirect('/app/team/users');
+        }
+
         $map = self::map();
         if (! isset($map[$page])) {
             abort(404);
@@ -124,7 +129,6 @@ class RetailPageController extends Controller
             'customer-groups' => $md, 'stores-list' => $md,
             'loyalty-program' => $loy,
             'employees-list' => $ops, 'employee-details' => $ops,
-            'users-roles' => $sys,
             'customer-deposits' => $fin, 'installments' => $fin,
             'marketplace-orders' => $ops,
             // Purchasing
@@ -197,7 +201,6 @@ class RetailPageController extends Controller
             'loyalty-program' => [PeopleData::class, 'loyaltyProgram'],
             'employees-list' => [PeopleData::class, 'employeesList'],
             'employee-details' => [PeopleData::class, 'employeeDetails'],
-            'users-roles' => [PeopleData::class, 'usersRoles'],
             'stores-list' => [PeopleData::class, 'storesList'],
             'purchase-orders' => [PeopleData::class, 'purchaseOrders'],
             'purchase-order-details' => [PeopleData::class, 'purchaseOrderDetails'],

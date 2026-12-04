@@ -24,7 +24,9 @@ class MediaService
     public const MAX_SIZE_KB = 5120;
 
     public const ALLOWED_MIMES = [
-        'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml',
+        // NOTE: SVG sengaja dikecualikan — file SVG dapat membawa JavaScript
+        // (stored XSS) dan disajikan langsung dari /storage. Gunakan PNG/WebP.
+        'image/jpeg', 'image/png', 'image/gif', 'image/webp',
         'application/pdf',
         'application/msword',
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document',

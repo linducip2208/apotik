@@ -10,7 +10,7 @@
             <li class="breadcrumb-item active" aria-current="page">Hak akses role</li>
         </ol></nav>
         <h1 class="page-title">Hak akses role</h1>
-        <p class="page-subtitle">Centang permission untuk role <strong>{{ $selected?->name ?? '—' }}</strong>. Struktur role diatur di Filament.</p>
+        <p class="page-subtitle">Centang permission untuk role <strong>{{ $selected?->name ?? '—' }}</strong>. Struktur role diatur di halaman ini.</p>
     </div>
 </div>
 

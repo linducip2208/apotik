@@ -14,9 +14,6 @@
         <h1 class="page-title">Reports</h1>
         <p class="page-subtitle">Semua laporan dalam satu tempat · angka 30 hari terakhir dari data asli.</p>
     </div>
-    <div class="page-actions">
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#scheduleModal"><i class="bi bi-calendar-plus"></i>Schedule report</button>
-    </div>
 </div>
 
 <div class="row g-app mb-4">
@@ -72,17 +69,6 @@
     @endforeach
 </div>
 
-<div class="modal fade" id="scheduleModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog"><div class="modal-content">
-        <div class="modal-header"><h5 class="modal-title">Schedule report</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
-        <div class="modal-body">
-            <div class="alert-strip is-info"><i class="bi bi-info-circle"></i><span class="small">Penjadwalan laporan lewat email belum tersedia — tombol di bawah nonaktif. Unduh laporan langsung dari masing-masing halaman laporan.</span></div>
-            <div class="mb-3"><label class="form-label">Laporan</label><select class="form-select" disabled><option>Laporan penjualan harian</option></select></div>
-            <div class="mb-3"><label class="form-label">Frekuensi</label><select class="form-select" disabled><option>Harian</option></select></div>
-        </div>
-        <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button><button type="button" class="btn btn-primary" disabled><i class="bi bi-calendar-plus"></i>Simpan jadwal</button></div>
-    </div></div>
-</div>
 @endsection
 
 @push('scripts')

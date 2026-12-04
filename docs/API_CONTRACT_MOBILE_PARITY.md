@@ -13,6 +13,14 @@ Hasil probe: 2026-10-21, `http://127.0.0.1:8765` (tanpa token).
 | purchase-orders, suppliers, stock-opnames, stock-transfers, stock-movements, returns, held-carts, discounts, installments, loyalty/*, raw-materials, users, roles, attendances/*, reports/* | 404 | **401 = LIVE** ✅ |
 | brands, units, expenses, shifts | 404 | **401 = LIVE** ✅ |
 
+> **Status hardening v2.11.0** (tanpa mengubah kontrak Flutter):
+> `meta.per_page` kini ada di `products`/`customers`; `per_page` di-cap 100
+> di semua list; `outlet_id` asing → `403` eksplisit (tidak disenyapkan)
+> di `orders/today|history`, `reports/*`, `forecast`, `supplier-payables`,
+> `installments`, `marketplace-orders`; `split` wajib ability `pos-access`;
+> tambahan aditif `GET /raw-materials/{id}` dan `GET /users/me`.
+> Lihat `docs/API.md` § Konvensi untuk perilaku berjalan.
+
 ## Konvensi lama (wajib ditiru)
 
 **ProductProvider (list):** query `search` (maks 100 char, cocokkan nama/SKU/barcode),

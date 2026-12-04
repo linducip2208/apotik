@@ -7,13 +7,29 @@ Setiap response membawa header `X-Request-ID` untuk pelacakan log.
 ## Konvensi
 
 - Format sukses list: `{ "data": [...] }`, products/customers: `{ "data": [...], "meta": {...} }`
+- Envelope list standar (`ShopApi`): `{data, meta:{current_page,last_page,per_page,total}}`;
+  `GET /products` & `GET /customers` kini juga memuat `meta.per_page`.
+  Pengecualian yang disengaja: `GET /categories` → `{categories:[...]}`;
+  `GET /user` → objek bare; `forecast` → `{weeks,forecast,low_stock}`;
+  `payment/*` → passthrough gateway.
+- `per_page` di-cap 100 (min 1); nilai di luar rentang dipotong, bukan 422.
 - Format error validasi: `422 { "message": "...", "errors": { "field": [...] } }`
 - Kode umum: `400` validasi umum · `401` token salah/kedaluwarsa ·
   `403` tanpa akses outlet/ability · `404` tidak ditemukan ·
   `422` validasi · `429` throttle
+- **Isolasi outlet**: user terbatas hanya melihat outletnya. `outlet_id`
+  yang diisi tetapi di luar akses → `403` (tidak lagi disenyapkan):
+  berlaku untuk `orders/today`, `orders/history`, `reports/*`,
+  `inventory/forecast`, `supplier-payables`, `installments`,
+  `raw-materials`, `marketplace-orders`, `deliveries`, `held-carts`.
+  Daftar global tanpa filter outlet (`payment-methods`, `units`,
+  `brands`, `customer-groups`, `gift-cards`, `categories`) hanya berisi
+  master data non-transaksional.
+- Idempotency: `client_uuid` ganda → `200 {data, duplicate:true}`;
+  operasi yang sudah final (`approve`/`receive`/clock-in) → `200 {data,message}`.
 - Token ability: login menerbitkan `['pos-access', <role>]`.
-  `POST /orders` & `POST /orders/sync-batch` menolak token tanpa
-  `pos-access`/role (`403`).
+  `POST /orders`, `POST /orders/sync-batch`, & `POST /orders/{id}/split`
+  menolak token tanpa `pos-access`/role (`403`).
 - **Server adalah source of truth**: harga, stok, diskon, promo, voucher,
   pajak, dan total selalu dihitung ulang dari database. `unit_price`,
   `discount_amount`, `tax_amount` dari client **diabaikan**.
@@ -118,6 +134,9 @@ Semua validasi akses outlet user (403 bila tak berhak).
 
 - `GET /categories`, `GET /inventory/forecast?weeks?&outlet_id?`,
   `GET /payment/presets`.
+- `GET /raw-materials/{id}` — detail bahan baku (butuh `inventori/view`,
+  403 bila outlet di luar akses).
+- `GET /users/me` — alias `GET /user` (profil + outlet milik token).
 - Endpoint `GET /tables` **tidak ada** (fitur restoran dihapus):
   aplikasi kasir tidak boleh memanggilnya.
 

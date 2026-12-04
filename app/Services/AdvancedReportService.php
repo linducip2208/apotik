@@ -6,10 +6,34 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Sumber data tunggal untuk laporan-laporan baru agar
- * Filament Page, CSV, XLSX, dan scheduled-report konsisten.
+ * halaman Tillora, CSV, XLSX, dan scheduled-report konsisten.
  */
 class AdvancedReportService
 {
+    /**
+     * Terapkan filter outlet pada query builder mentah (tanpa global scope).
+     * null = semua outlet; int = satu outlet; array = daftar outlet
+     * (array kosong = tidak ada yang cocok / fail-closed).
+     * $includeNull = sertakan baris outlet_id NULL (data "pusat" yang
+     * memang terlihat lintas outlet, mis. produk pusat).
+     */
+    protected static function scopeOutlet(mixed $query, string $column, int|array|null $outletIds, bool $includeNull = false): void
+    {
+        if ($outletIds === null) {
+            return;
+        }
+        $ids = is_array($outletIds) ? array_values($outletIds) : [(int) $outletIds];
+        if ($ids === []) {
+            $ids = [-1];
+        }
+        $query->where(function ($w) use ($column, $ids, $includeNull) {
+            $w->whereIn($column, $ids);
+            if ($includeNull) {
+                $w->orWhereNull($column);
+            }
+        });
+    }
+
     // ---------- 1. PROFIT / HPP per produk ----------
 
     public static function profitHeaders(): array
@@ -22,14 +46,14 @@ class AdvancedReportService
         return ['D', 'E', 'F', 'G', 'H', 'I', 'J'];
     }
 
-    public static function profitRows(string $startDate, string $endDate, ?int $outletId = null): array
+    public static function profitRows(string $startDate, string $endDate, int|array|null $outletId = null): array
     {
         $rows = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->leftJoin('products', 'order_items.product_id', '=', 'products.id')
             ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
             ->whereBetween('orders.created_at', [$startDate, $endDate.' 23:59:59'])
-            ->when($outletId, fn ($q) => $q->where('orders.outlet_id', $outletId))
+            ->when($outletId !== null, fn ($q) => static::scopeOutlet($q, 'orders.outlet_id', $outletId))
             ->where('orders.order_status', 'completed')
             ->selectRaw('
                 COALESCE(products.sku, CONCAT("HAPUS-", order_items.product_id)) as sku,
@@ -69,7 +93,7 @@ class AdvancedReportService
         return ['C', 'D', 'E', 'G'];
     }
 
-    public static function slowRows(?int $outletId = null, int $periodDays = 30): array
+    public static function slowRows(int|array|null $outletId = null, int $periodDays = 30): array
     {
         $since = now()->subDays($periodDays)->format('Y-m-d H:i:s');
 
@@ -77,13 +101,13 @@ class AdvancedReportService
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->where('orders.order_status', 'completed')
             ->where('orders.created_at', '>=', $since)
-            ->when($outletId, fn ($q) => $q->where('orders.outlet_id', $outletId))
+            ->when($outletId !== null, fn ($q) => static::scopeOutlet($q, 'orders.outlet_id', $outletId))
             ->selectRaw('order_items.product_id, SUM(order_items.quantity) as qty_30, MAX(orders.created_at) as last_sold')
             ->groupBy('order_items.product_id');
 
         $products = DB::table('products')
             ->leftJoinSub($sold, 's', 's.product_id', '=', 'products.id')
-            ->when($outletId, fn ($q) => $q->where('products.outlet_id', $outletId))
+            ->when($outletId !== null, fn ($q) => static::scopeOutlet($q, 'products.outlet_id', $outletId, true))
             ->where('products.active', true)
             ->selectRaw('products.sku, products.name, products.current_stock, products.cost_price,
                 COALESCE(s.qty_30, 0) as qty_30, s.last_sold')
@@ -122,12 +146,12 @@ class AdvancedReportService
         return ['B', 'C', 'D', 'E'];
     }
 
-    public static function cashflowRows(string $startDate, string $endDate, ?int $outletId = null): array
+    public static function cashflowRows(string $startDate, string $endDate, int|array|null $outletId = null): array
     {
         $in = DB::table('payments')
             ->join('orders', 'payments.order_id', '=', 'orders.id')
             ->whereBetween('payments.created_at', [$startDate, $endDate.' 23:59:59'])
-            ->when($outletId, fn ($q) => $q->where('orders.outlet_id', $outletId))
+            ->when($outletId !== null, fn ($q) => static::scopeOutlet($q, 'orders.outlet_id', $outletId))
             ->whereIn('payments.status', ['success', 'confirmed', 'completed'])
             ->where('orders.order_status', '!=', 'cancelled')
             ->selectRaw('DATE(payments.created_at) as tgl, SUM(payments.amount) as masuk, COUNT(*) as trx')
@@ -137,7 +161,7 @@ class AdvancedReportService
         $inCount = DB::table('payments')
             ->join('orders', 'payments.order_id', '=', 'orders.id')
             ->whereBetween('payments.created_at', [$startDate, $endDate.' 23:59:59'])
-            ->when($outletId, fn ($q) => $q->where('orders.outlet_id', $outletId))
+            ->when($outletId !== null, fn ($q) => static::scopeOutlet($q, 'orders.outlet_id', $outletId))
             ->whereIn('payments.status', ['success', 'confirmed', 'completed'])
             ->where('orders.order_status', '!=', 'cancelled')
             ->selectRaw('DATE(payments.created_at) as tgl, COUNT(*) as trx')
@@ -146,7 +170,7 @@ class AdvancedReportService
 
         $out = DB::table('expenses')
             ->whereBetween('expense_date', [$startDate, $endDate])
-            ->when($outletId, fn ($q) => $q->where('outlet_id', $outletId))
+            ->when($outletId !== null, fn ($q) => static::scopeOutlet($q, 'outlet_id', $outletId))
             ->selectRaw('DATE(expense_date) as tgl, SUM(amount) as keluar')
             ->groupBy('tgl')
             ->pluck('keluar', 'tgl');
@@ -180,7 +204,7 @@ class AdvancedReportService
         return ['C', 'D', 'E', 'G'];
     }
 
-    public static function payableRows(?int $outletId = null): array
+    public static function payableRows(int|array|null $outletId = null): array
     {
         $q = DB::table('supplier_payables')
             ->leftJoin('suppliers', 'supplier_payables.supplier_id', '=', 'suppliers.id')
@@ -190,8 +214,8 @@ class AdvancedReportService
                 supplier_payables.due_date, supplier_payables.status, purchase_orders.outlet_id')
             ->orderBy('supplier_payables.due_date');
 
-        if ($outletId) {
-            $q->where('purchase_orders.outlet_id', $outletId);
+        if ($outletId !== null) {
+            static::scopeOutlet($q, 'purchase_orders.outlet_id', $outletId);
         }
 
         return $q->get()->map(function ($r) {
@@ -220,11 +244,11 @@ class AdvancedReportService
         return ['D', 'E', 'F'];
     }
 
-    public static function taxRows(string $startDate, string $endDate, ?int $outletId = null): array
+    public static function taxRows(string $startDate, string $endDate, int|array|null $outletId = null): array
     {
         return DB::table('tax_invoices')
             ->whereBetween('invoice_date', [$startDate, $endDate])
-            ->when($outletId, fn ($q) => $q->where('outlet_id', $outletId))
+            ->when($outletId !== null, fn ($q) => static::scopeOutlet($q, 'outlet_id', $outletId))
             ->orderBy('invoice_date')
             ->get()
             ->map(fn ($t) => [
@@ -248,12 +272,12 @@ class AdvancedReportService
         return ['D', 'E', 'F'];
     }
 
-    public static function rfmRows(string $startDate, string $endDate, ?int $outletId = null, int $limit = 300): array
+    public static function rfmRows(string $startDate, string $endDate, int|array|null $outletId = null, int $limit = 300): array
     {
         $rows = DB::table('orders')
             ->leftJoin('customers', 'orders.customer_id', '=', 'customers.id')
             ->whereBetween('orders.created_at', [$startDate, $endDate.' 23:59:59'])
-            ->when($outletId, fn ($q) => $q->where('orders.outlet_id', $outletId))
+            ->when($outletId !== null, fn ($q) => static::scopeOutlet($q, 'orders.outlet_id', $outletId))
             ->where('orders.order_status', 'completed')
             ->whereNotNull('orders.customer_id')
             ->selectRaw('customers.name as nama, customers.phone as hp,
@@ -293,11 +317,11 @@ class AdvancedReportService
         return ['B', 'C', 'D', 'E', 'F', 'G'];
     }
 
-    public static function promoRows(string $startDate, string $endDate, ?int $outletId = null): array
+    public static function promoRows(string $startDate, string $endDate, int|array|null $outletId = null): array
     {
         $orders = DB::table('orders')
             ->whereBetween('created_at', [$startDate, $endDate.' 23:59:59'])
-            ->when($outletId, fn ($q) => $q->where('outlet_id', $outletId))
+            ->when($outletId !== null, fn ($q) => static::scopeOutlet($q, 'outlet_id', $outletId))
             ->where('order_status', 'completed')
             ->select(['subtotal', 'discount_amount', 'total_amount'])
             ->get();
@@ -342,13 +366,13 @@ class AdvancedReportService
 
     // ---------- Ringkasan harian (untuk WA/Email terjadwal) ----------
 
-    public static function dailySummary(?int $outletId = null, ?string $date = null): array
+    public static function dailySummary(int|array|null $outletId = null, ?string $date = null): array
     {
         $date ??= now()->format('Y-m-d');
 
         $sales = DB::table('orders')
             ->whereDate('created_at', $date)
-            ->when($outletId, fn ($q) => $q->where('outlet_id', $outletId))
+            ->when($outletId !== null, fn ($q) => static::scopeOutlet($q, 'outlet_id', $outletId))
             ->where('order_status', 'completed')
             ->selectRaw('COUNT(*) as trx, COALESCE(SUM(total_amount),0) as omzet, COALESCE(SUM(discount_amount),0) as diskon')
             ->first();
@@ -357,7 +381,7 @@ class AdvancedReportService
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->leftJoin('products', 'order_items.product_id', '=', 'products.id')
             ->whereDate('orders.created_at', $date)
-            ->when($outletId, fn ($q) => $q->where('orders.outlet_id', $outletId))
+            ->when($outletId !== null, fn ($q) => static::scopeOutlet($q, 'orders.outlet_id', $outletId))
             ->where('orders.order_status', 'completed')
             ->selectRaw('COALESCE(products.name, "Item") as nama, SUM(order_items.quantity) as qty')
             ->groupBy('order_items.product_id', 'products.name')
@@ -366,13 +390,17 @@ class AdvancedReportService
             ->get();
 
         $overduePayables = (int) DB::table('supplier_payables')
-            ->where('status', 'pending')->where('due_date', '<', now())->count();
+            ->leftJoin('purchase_orders', 'supplier_payables.purchase_order_id', '=', 'purchase_orders.id')
+            ->where('supplier_payables.status', 'pending')
+            ->where('supplier_payables.due_date', '<', now())
+            ->when($outletId !== null, fn ($q) => static::scopeOutlet($q, 'purchase_orders.outlet_id', $outletId))
+            ->count();
 
         $lowStock = (int) DB::table('products')
             ->where('active', true)
             ->where('min_stock', '>', 0)
             ->whereColumn('current_stock', '<=', 'min_stock')
-            ->when($outletId, fn ($q) => $q->where('outlet_id', $outletId))
+            ->when($outletId !== null, fn ($q) => static::scopeOutlet($q, 'outlet_id', $outletId, true))
             ->count();
 
         return [

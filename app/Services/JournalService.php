@@ -119,6 +119,56 @@ class JournalService
     }
 
     /**
+     * Jurnal penyeimbang split-bill: porsi yang dipindah ke order anak
+     * dibalik dari induk (mirror dari jurnal pendapatan anak).
+     * Ledger induk bersih = jurnal induk awal − porsi pindah; total
+     * laporan (induk baru + anak) tetap sama dengan sebelum split.
+     * Idempoten per ('order_split', child_id).
+     */
+    public static function postOrderSplit(Order $child): ?JournalEntry
+    {
+        $arAccount = static::getAccount('1-1100', 'Piutang Usaha');
+        $revenueAccount = static::getAccount('4-1000', 'Pendapatan Penjualan');
+        $cogsAccount = static::getAccount('5-1000', 'HPP');
+        $inventoryAccount = static::getAccount('1-1300', 'Persediaan');
+        $discAccount = static::getAccount('4-1100', 'Diskon Penjualan');
+
+        if (! $revenueAccount) {
+            Log::warning('Journal: revenue account not found');
+
+            return null;
+        }
+
+        $items = [];
+        $totalRevenue = (float) $child->total_amount;
+        $totalDiscount = (float) ($child->discount_amount ?? 0);
+        $totalCOGS = 0;
+
+        $child->loadMissing('orderItems.product');
+        foreach ($child->orderItems as $item) {
+            $totalCOGS += (($item->product?->cost_price ?? 0) * $item->quantity);
+        }
+
+        // Reverse dari postOrderRevenue — balik semua debit/credit.
+        if ($arAccount) {
+            $items[] = ['account_id' => $arAccount->id, 'debit' => 0, 'credit' => $totalRevenue - $totalDiscount, 'description' => 'Split bill — pindah piutang'];
+        }
+
+        if ($totalDiscount > 0 && $discAccount) {
+            $items[] = ['account_id' => $discAccount->id, 'debit' => 0, 'credit' => $totalDiscount, 'description' => 'Split bill — pindah diskon'];
+        }
+
+        $items[] = ['account_id' => $revenueAccount->id, 'debit' => $totalRevenue, 'credit' => 0, 'description' => 'Split bill — pindah pendapatan'];
+
+        if ($totalCOGS > 0 && $cogsAccount && $inventoryAccount) {
+            $items[] = ['account_id' => $cogsAccount->id, 'debit' => 0, 'credit' => $totalCOGS, 'description' => 'Split bill — pindah HPP'];
+            $items[] = ['account_id' => $inventoryAccount->id, 'debit' => $totalCOGS, 'credit' => 0, 'description' => 'Split bill — pindah persediaan'];
+        }
+
+        return static::createJournal(now(), $items, 'order_split', $child->id, "Split bill #{$child->order_number} dari induk");
+    }
+
+    /**
      * Post journal saat payment diterima.
      * Debit: Kas    Credit: Piutang Usaha
      */

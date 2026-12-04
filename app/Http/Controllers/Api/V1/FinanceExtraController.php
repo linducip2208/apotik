@@ -35,7 +35,7 @@ class FinanceExtraController extends Controller
             'per_page' => 'nullable|integer|min:1',
         ]);
 
-        $query = Installment::with(['order'])
+        $query = Installment::with(['order.outlet', 'order.customer'])
             ->whereHas('order', fn ($q) => $q->whereIn('outlet_id', $this->outletIds($request)))
             ->latest();
         foreach (['status'] as $f) {

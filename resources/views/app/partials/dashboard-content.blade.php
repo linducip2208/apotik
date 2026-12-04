@@ -86,7 +86,7 @@
                 <div class="chart-box chart-donut"><canvas id="salesByOutlet"></canvas></div>
                 <ul class="legend-list mt-3">
                     @forelse($byOutlet as $i => $r)
-                    <li><span><i class="legend-dot" style="background: {{ ['#0d6efd','#06B6D4','#10B981','#F59E0B','#8b5cf6'][$i % 5] }};"></i>{{ $r->outlet?->name ?? 'Outlet #'.$r->outlet_id }}</span><strong>{{ tillora_rp($r->total) }}</strong></li>
+                    <li><span><i class="legend-dot" style="background: {{ ['var(--app-primary,#0d6efd)','#06B6D4','#10B981','#F59E0B','#8b5cf6'][$i % 5] }};"></i>{{ $r->outlet?->name ?? 'Outlet #'.$r->outlet_id }}</span><strong>{{ tillora_rp($r->total) }}</strong></li>
                     @empty
                     <li class="text-muted">Belum ada penjualan hari ini.</li>
                     @endforelse

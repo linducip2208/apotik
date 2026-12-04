@@ -45,7 +45,7 @@
                 <p class="mb-3">Kebijakan Privasi ini berlaku untuk aplikasi berikut yang tercantum di Google Play. Pastikan nama aplikasi dan nama pengembang di bawah ini <strong>sama persis</strong> dengan yang tercantum pada listing Google Play Anda:</p>
                 <dl class="grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-x-4 gap-y-2 text-sm">
                     <dt class="font-semibold text-slate-900">Nama aplikasi</dt>
-                    <dd>{{ \App\Services\BrandService::name() }} (POS Retail — Sistem Kasir Modern)</dd>
+                    <dd>{{ \App\Services\BrandService::name() }}</dd>
                     <dt class="font-semibold text-slate-900">Paket Android</dt>
                     <dd><code class="bg-slate-100 px-1.5 py-0.5 rounded">{{ config('app.android_package') }}</code></dd>
                     <dt class="font-semibold text-slate-900">Pengembang</dt>

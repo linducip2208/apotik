@@ -64,9 +64,9 @@ class WebsiteController extends Controller
             'whatsapp' => 'nullable|string|max:30',
             'address' => 'nullable|string|max:500',
             'socials_text' => 'nullable|string',
-            'logo' => 'nullable|image|mimes:png,jpg,jpeg,svg,webp|max:2048',
-            'secondary_logo' => 'nullable|image|mimes:png,jpg,jpeg,svg,webp|max:2048',
-            'favicon' => 'nullable|image|mimes:png,jpg,jpeg,svg,webp,ico|max:1024',
+            'logo' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
+            'secondary_logo' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
+            'favicon' => 'nullable|image|mimes:png,jpg,jpeg,webp,ico|max:1024',
         ]);
 
         foreach (['logo' => 'primary_logo', 'secondary_logo' => 'secondary_logo', 'favicon' => 'favicon'] as $input => $key) {

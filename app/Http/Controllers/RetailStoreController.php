@@ -220,7 +220,7 @@ class RetailStoreController extends Controller
         $po = PurchaseOrder::create([
             'po_number' => PurchaseOrder::generateNumber(),
             'supplier_id' => $v['supplier_id'],
-            'outlet_id' => Outlet::where('active', true)->value('id'),
+            'outlet_id' => $this->defaultOutletId(),
             'user_id' => auth()->id(),
             'total_amount' => $total,
             'status' => 'draft',
@@ -252,7 +252,7 @@ class RetailStoreController extends Controller
         ]);
 
         $cart = \App\Models\HeldCart::create([
-            'outlet_id' => \App\Models\Outlet::where('active', true)->value('id'),
+            'outlet_id' => $this->defaultOutletId(),
             'user_id' => auth()->id(),
             'customer_id' => $v['customer_id'] ?? null,
             'label' => ($v['label'] ?? '') !== '' ? $v['label'] : 'Kasir '.now()->format('d M H:i'),
@@ -311,6 +311,7 @@ class RetailStoreController extends Controller
             'items.*.system_qty' => ['required', 'integer', 'min:0'],
             'items.*.actual_qty' => ['required', 'integer', 'min:0'],
         ]);
+        $this->authorizeOutlet($v['outlet_id'] ?? null);
 
         $count = 0;
         \Illuminate\Support\Facades\DB::transaction(function () use ($v, &$count) {
