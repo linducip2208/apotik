@@ -17,6 +17,8 @@ class AdminDashboardRenderTest extends TestCase
 
         // /admin sengaja dialihkan ke dashboard retail /app.
         $this->actingAs($user)->get('/admin')->assertRedirect('/app');
+        // Pengecualian sadar: /admin?panel=1 lolos ke panel Filament.
+        $this->actingAs($user)->get('/admin?panel=1')->assertOk();
 
         $response = $this->actingAs($user)->get('/app');
         $response->assertOk();

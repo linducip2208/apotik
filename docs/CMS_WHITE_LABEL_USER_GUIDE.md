@@ -18,6 +18,12 @@ struk (nama), situs publik, dan aplikasi Flutter (via `/api/v1/brand`).
 
 ## 2. Website & konten (CMS)
 
+> **Cara membuka panel ini:** dashboard default Owner/Admin adalah `/app`
+> (retail). Semua menu di bawah ini ada di **panel Filament**, bukan di `/app`.
+> Masuk lewat dropdown **Admin → Panel admin (lengkap)** di `/app`, atau buka
+> langsung mis. `/admin/brand-identity`. (`/admin` saja memang mengarah ke
+> `/app`; tambah `?panel=1` untuk paksa ke Filament.)
+
 - **Website & Brand → Pengaturan Website**: saklar `Aktifkan halaman CMS`.
   Matikan bila hanya butuh POS — kasir/transaksi tidak terpengaruh.
 - **Halaman** (`/halaman/{slug}`): profil, syarat, kebijakan, dsb.

@@ -356,6 +356,10 @@
                                 </div>
                                 <div class="mega-col">
                                     <div class="mega-title">Settings</div>
+                                    <a class="mega-link" href="/admin/products">
+                                        <span class="mega-icon"><i class="bi bi-grid-1x2"></i></span>
+                                        <span class="mega-text"><strong>Panel admin (lengkap)</strong><span>Filament: Website &amp; Brand, CMS, lisensi</span></span>
+                                    </a>
                                     <a class="mega-link" href="/app/settings-general">
                                         <span class="mega-icon"><i class="bi bi-sliders2"></i></span>
                                         <span class="mega-text"><strong>General settings</strong><span>Business, tax and receipts</span></span>
