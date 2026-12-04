@@ -376,6 +376,14 @@
                                         <span class="mega-icon"><i class="bi bi-shield-lock"></i></span>
                                         <span class="mega-text"><strong>Users & roles</strong><span>Access and permissions</span></span>
                                     </a>
+                                    <a class="mega-link" href="/app/team/users">
+                                        <span class="mega-icon"><i class="bi bi-person-gear"></i></span>
+                                        <span class="mega-text"><strong>Users & tim</strong><span>Kelola pengguna</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/team/roles">
+                                        <span class="mega-icon"><i class="bi bi-key"></i></span>
+                                        <span class="mega-text"><strong>Hak akses role</strong><span>Matriks permission</span></span>
+                                    </a>
                                 </div>
                                 <div class="mega-col">
                                     <div class="mega-title">Settings</div>

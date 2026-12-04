@@ -10,6 +10,7 @@ use App\Models\CmsMedia;
 use App\Models\CmsMenu;
 use App\Models\CmsMenuItem;
 use App\Models\CmsPage;
+use App\Models\SystemSetting;
 use App\Services\BrandService;
 use App\Services\LicenseClient;
 use App\Services\MediaService;
@@ -87,8 +88,8 @@ class WebsiteController extends Controller
         BrandService::set('address', $data['address'] ?? '');
         BrandService::set('socials', self::socialsToJson($data['socials_text'] ?? ''));
 
-        \App\Models\SystemSetting::setValue('app_name', (string) $data['business_name']);
-        \App\Models\SystemSetting::setValue('whatsapp_number', $wa);
+        SystemSetting::setValue('app_name', (string) $data['business_name']);
+        SystemSetting::setValue('whatsapp_number', $wa);
 
         return back()->with('success', 'Identitas brand disimpan.');
     }
@@ -118,8 +119,8 @@ class WebsiteController extends Controller
     {
         $this->need('brand-manage');
 
-        $g = fn ($k, $d = '') => \App\Models\SystemSetting::getValue($k, $d);
-        $b = fn ($k, $d = true) => \App\Models\SystemSetting::getBool($k, $d);
+        $g = fn ($k, $d = '') => SystemSetting::getValue($k, $d);
+        $b = fn ($k, $d = true) => SystemSetting::getBool($k, $d);
 
         return view('app.pages.website-site', [
             'cms_enabled' => $b('cms_enabled'),
@@ -160,20 +161,20 @@ class WebsiteController extends Controller
             'landing_stat_4' => 'nullable|integer|min:0|max:100',
         ]);
 
-        \App\Models\SystemSetting::setValue('cms_enabled', $request->boolean('cms_enabled') ? '1' : '0');
-        \App\Models\SystemSetting::setValue('site_description', (string) ($data['site_description'] ?? ''));
-        \App\Models\SystemSetting::setValue('default_og_image', (string) ($data['default_og_image'] ?? ''));
-        \App\Models\SystemSetting::setValue('footer_text', (string) ($data['footer_text'] ?? ''));
-        \App\Models\SystemSetting::setValue('landing_hero_badge', (string) ($data['landing_hero_badge'] ?? ''));
-        \App\Models\SystemSetting::setValue('landing_hero_title', HtmlSanitizer::cleanInline($data['landing_hero_title'] ?? ''));
-        \App\Models\SystemSetting::setValue('landing_hero_subtitle', (string) ($data['landing_hero_subtitle'] ?? ''));
-        \App\Models\SystemSetting::setValue('landing_tagline', (string) ($data['landing_tagline'] ?? ''));
+        SystemSetting::setValue('cms_enabled', $request->boolean('cms_enabled') ? '1' : '0');
+        SystemSetting::setValue('site_description', (string) ($data['site_description'] ?? ''));
+        SystemSetting::setValue('default_og_image', (string) ($data['default_og_image'] ?? ''));
+        SystemSetting::setValue('footer_text', (string) ($data['footer_text'] ?? ''));
+        SystemSetting::setValue('landing_hero_badge', (string) ($data['landing_hero_badge'] ?? ''));
+        SystemSetting::setValue('landing_hero_title', HtmlSanitizer::cleanInline($data['landing_hero_title'] ?? ''));
+        SystemSetting::setValue('landing_hero_subtitle', (string) ($data['landing_hero_subtitle'] ?? ''));
+        SystemSetting::setValue('landing_tagline', (string) ($data['landing_tagline'] ?? ''));
 
         foreach (['landing_show_stats', 'landing_show_testimonials', 'landing_show_press', 'landing_show_faq', 'landing_show_pricing'] as $toggle) {
-            \App\Models\SystemSetting::setValue($toggle, $request->boolean($toggle) ? '1' : '0');
+            SystemSetting::setValue($toggle, $request->boolean($toggle) ? '1' : '0');
         }
         foreach (['landing_stat_1', 'landing_stat_2', 'landing_stat_3', 'landing_stat_4'] as $stat) {
-            \App\Models\SystemSetting::setValue($stat, (string) max(0, (int) ($data[$stat] ?? 0)));
+            SystemSetting::setValue($stat, (string) max(0, (int) ($data[$stat] ?? 0)));
         }
 
         return back()->with('success', 'Pengaturan website disimpan.');
@@ -185,7 +186,7 @@ class WebsiteController extends Controller
     {
         $this->need('view-website');
 
-        $pages = CmsPage::when($request->q, fn ($q) => $q->where('title', 'like', '%' . $request->q . '%'))
+        $pages = CmsPage::when($request->q, fn ($q) => $q->where('title', 'like', '%'.$request->q.'%'))
             ->orderByDesc('id')->paginate(20)->withQueryString();
 
         return view('app.pages.website-pages', compact('pages'));
@@ -235,7 +236,7 @@ class WebsiteController extends Controller
     {
         $data = $request->validate([
             'title' => 'required|string|max:255',
-            'slug' => 'nullable|string|max:255|unique:cms_pages,slug' . ($ignoreId ? ',' . $ignoreId : ''),
+            'slug' => 'nullable|string|max:255|unique:cms_pages,slug'.($ignoreId ? ','.$ignoreId : ''),
             'excerpt' => 'nullable|string|max:500',
             'content' => 'required|string',
             'status' => 'required|in:draft,published',
@@ -257,7 +258,7 @@ class WebsiteController extends Controller
         $this->need('view-website');
 
         $articles = CmsArticle::with('category')
-            ->when($request->q, fn ($q) => $q->where('title', 'like', '%' . $request->q . '%'))
+            ->when($request->q, fn ($q) => $q->where('title', 'like', '%'.$request->q.'%'))
             ->orderByDesc('id')->paginate(20)->withQueryString();
         $categories = CmsCategory::orderBy('sort_order')->orderBy('name')->get();
 
@@ -338,7 +339,7 @@ class WebsiteController extends Controller
         $data = $request->validate([
             'category_id' => 'nullable|exists:cms_categories,id',
             'title' => 'required|string|max:255',
-            'slug' => 'nullable|string|max:255|unique:cms_articles,slug' . ($ignoreId ? ',' . $ignoreId : ''),
+            'slug' => 'nullable|string|max:255|unique:cms_articles,slug'.($ignoreId ? ','.$ignoreId : ''),
             'excerpt' => 'nullable|string|max:500',
             'content' => 'required|string',
             'cover' => 'nullable|string|max:255',
@@ -411,7 +412,7 @@ class WebsiteController extends Controller
             'subtitle' => 'nullable|string|max:255',
             'image' => 'required|string|max:255',
             'link_url' => 'nullable|url|max:255',
-            'position' => 'required|in:' . implode(',', CmsBanner::POSITIONS),
+            'position' => 'required|in:'.implode(',', CmsBanner::POSITIONS),
             'sort_order' => 'nullable|integer|min:0',
             'starts_at' => 'nullable|date',
             'ends_at' => 'nullable|date',
@@ -435,7 +436,7 @@ class WebsiteController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'location' => 'required|in:' . implode(',', CmsMenu::LOCATIONS) . '|unique:cms_menus,location',
+            'location' => 'required|in:'.implode(',', CmsMenu::LOCATIONS).'|unique:cms_menus,location',
         ]);
         CmsMenu::create($request->only(['name', 'location']));
 
@@ -500,7 +501,7 @@ class WebsiteController extends Controller
     {
         $this->need('view-website');
 
-        $files = CmsMedia::when($request->q, fn ($q) => $q->where('filename', 'like', '%' . $request->q . '%'))
+        $files = CmsMedia::when($request->q, fn ($q) => $q->where('filename', 'like', '%'.$request->q.'%'))
             ->orderByDesc('id')->paginate(24)->withQueryString();
 
         return view('app.pages.website-media', compact('files'));

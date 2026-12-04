@@ -3,6 +3,17 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.4.0] - 2026-12-04
+
+### Fitur
+
+- Kelola pengguna & hak akses role dari UI Tillora (`/app/team/users`,
+  `/app/team/roles`): tambah/ubah/nonaktif/hapus pengguna, assign role +
+  outlet, matriks permission per role dengan pengaman (tak bisa hapus/
+  nonaktifkan diri sendiri & owner terakhir; hak `*` owner tak bisa dicabut).
+- Hak manager diselaraskan: lihat/buat/edit konten (tanpa hapus/brand/lisensi).
+- Link Panel Admin + Website di navigasi desktop & mobile.
+
 ## [1.3.0] - 2026-12-04
 
 ### Fitur

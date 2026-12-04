@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\CmsArticle;
 use App\Models\CmsBanner;
 use App\Models\CmsCategory;
 use App\Models\CmsMedia;
@@ -10,6 +9,7 @@ use App\Models\CmsMenu;
 use App\Models\CmsPage;
 use App\Models\SystemSetting;
 use App\Models\User;
+use App\Services\BrandService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -74,11 +74,11 @@ class WebsiteAppTest extends TestCase
             'contact_email' => 'halo@uji.test',
             'whatsapp' => '6281000000000',
             'address' => 'Jl. Uji',
-            'socials_text' => "Instagram|https://instagram.test/x",
+            'socials_text' => 'Instagram|https://instagram.test/x',
         ])->assertRedirect();
 
         $this->assertSame('Toko Uji', SystemSetting::where('key', 'business_name')->whereNull('outlet_id')->value('value'));
-        $this->assertSame('#111111', \App\Services\BrandService::color('primary_color'));
+        $this->assertSame('#111111', BrandService::color('primary_color'));
 
         $this->put('/app/website/brand', [
             'business_name' => 'X', 'primary_color' => 'salah',
@@ -105,7 +105,7 @@ class WebsiteAppTest extends TestCase
 
         $this->get('/halaman/tentang-kami')->assertNotFound();
 
-        $this->delete("/app/website/pages/tentang-kita")->assertRedirect(route('website.pages'));
+        $this->delete('/app/website/pages/tentang-kita')->assertRedirect(route('website.pages'));
         $this->assertSame(0, CmsPage::count());
     }
 
@@ -161,7 +161,7 @@ class WebsiteAppTest extends TestCase
         $media = CmsMedia::firstOrFail();
 
         CmsPage::create([
-            'title' => 'P', 'content' => '<img src="' . $media->path . '">',
+            'title' => 'P', 'content' => '<img src="'.$media->path.'">',
             'status' => 'published', 'published_at' => now()->subDay(),
         ]);
 

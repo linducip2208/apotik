@@ -297,6 +297,19 @@ Route::get('/app', [App\Http\Controllers\RetailDashboardController::class, 'inde
 Route::get('/app/{page}', [App\Http\Controllers\RetailPageController::class, 'show'])->name('tillora.page')->middleware('auth');
 Route::get('/tillora/{any}', fn ($any) => redirect('/app/'.$any))->where('any', '.*');
 
+// Kelola pengguna & hak akses role dari UI Tillora (gantikan kebingungan
+// bolak-balik /app vs /admin untuk urusan tim).
+Route::prefix('/app/team')->middleware('auth')->name('team.')->group(function () {
+    Route::get('/users', [App\Http\Controllers\TeamController::class, 'users'])->name('users');
+    Route::post('/users', [App\Http\Controllers\TeamController::class, 'userStore'])->name('users.store');
+    Route::get('/users/{user}/ubah', [App\Http\Controllers\TeamController::class, 'userEdit'])->name('users.edit');
+    Route::put('/users/{user}', [App\Http\Controllers\TeamController::class, 'userUpdate'])->name('users.update');
+    Route::post('/users/{user}/toggle', [App\Http\Controllers\TeamController::class, 'userToggleActive'])->name('users.toggle');
+    Route::delete('/users/{user}', [App\Http\Controllers\TeamController::class, 'userDestroy'])->name('users.destroy');
+    Route::get('/roles', [App\Http\Controllers\TeamController::class, 'rolePermissions'])->name('roles');
+    Route::put('/roles/{role}', [App\Http\Controllers\TeamController::class, 'rolePermissionsUpdate'])->name('roles.update');
+});
+
 // Website & Brand di UI Tillora (cerminan panel Filament, satu antarmuka)
 Route::prefix('/app/website')->middleware('auth')->name('website.')->group(function () {
     Route::get('/brand', [App\Http\Controllers\WebsiteController::class, 'brand'])->name('brand');

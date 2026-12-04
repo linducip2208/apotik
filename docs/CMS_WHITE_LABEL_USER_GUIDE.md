@@ -46,7 +46,19 @@ struk (nama), situs publik, dan aplikasi Flutter (via `/api/v1/brand`).
 
 Konten yang disimpan otomatis dibersihkan dari skrip berbahaya.
 
-## 3. Lisensi & domain
+## 3. Pengguna, role & hak akses (di /app)
+
+- Buka **Admin → Users & tim** (`/app/team/users`): tambah pengguna,
+  ubah role, assign outlet, aktif/nonaktif, hapus. Butuh permission
+  `view/create/edit/delete-sistem` sesuai aksinya.
+- **Admin → Hak akses role** (`/app/team/roles`): centang permission per role.
+  Hak Super Admin (`*`) milik Owner tidak bisa dicabut; akun sendiri tidak
+  bisa dinonaktifkan/dihapus; owner aktif terakhir dilindungi.
+- Matriks baku: Owner penuh; Manager lihat/buat/edit (konten, transaksi,
+  stok, laporan); Admin lihat + kelola master/transaksi; Kasir POS saja;
+  Gudang stok & pembelian. Struktur role diubah di Filament bila perlu.
+
+## 4. Lisensi & domain
 
 - Lihat status: **Website & Brand → Status Lisensi** (domain, masa berlaku,
   heartbeat terakhir). Atau `php artisan license:status`.
@@ -56,14 +68,14 @@ Konten yang disimpan otomatis dibersihkan dari skrip berbahaya.
 - Server lisensi mati sementara: aplikasi tetap jalan (grace 7 hari).
   Detail: `docs/LICENSE_BUSINESS_RULES.md`.
 
-## 4. Banyak outlet, satu brand
+## 5. Banyak outlet, satu brand
 
 - Tambah outlet di menu outlet seperti biasa — semua outlet otomatis
   memakai brand global. Tidak ada pengaturan logo/warna per outlet
   (ditolak oleh desain).
 - Yang boleh beda per outlet: nama outlet, alamat, telepon, pajak/struk.
 
-## 5. Hak akses
+## 6. Hak akses (matriks)
 
 | Peran | Website | Brand | Lisensi |
 |---|---|---|---|
@@ -72,13 +84,13 @@ Konten yang disimpan otomatis dibersihkan dari skrip berbahaya.
 | Admin | lihat | — | — |
 | Kasir/Gudang | — | — | — |
 
-## 6. Backup & restore
+## 7. Backup & restore
 
 - Backup rutin: database + folder `storage/app/public` (logo & media) + `.env`.
   Perintah: `php artisan pos:backup-database` (lihat DEPLOYMENT.md §11).
 - Restore = install baru → restore DB + `storage/app/public` → pairing ulang.
 
-## 7. Troubleshooting
+## 8. Troubleshooting
 
 | Gejala | Penyebab umum | Solusi |
 |---|---|---|
