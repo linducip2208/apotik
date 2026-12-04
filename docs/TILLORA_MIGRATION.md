@@ -33,6 +33,7 @@ Legenda status:
 | Promo CRUD | /app/promo/* | diskon, grosir, kupon, bundling, varian, tier, reward |
 | Ops CRUD | /app/ops/* | absensi, provider, outlet, grup, notifikasi tandai-baca; karyawan via Teams |
 | Alur gudang | daftar PO + transfer | pesan/terima/batal PO; kirim/terima/batal transfer |
+| Retur | /app/sales/* | retur penjualan (guard kumulatif + stok/jurnal otomatis), retur supplier + halaman daftar |
 
 ## Redirect /admin → /app (single UI, v1.9.0)
 

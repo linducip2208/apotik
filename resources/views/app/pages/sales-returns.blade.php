@@ -17,6 +17,7 @@
                     </div>
                     <div class="page-actions">
                         <a class="btn btn-primary" href="/pos"><i class="bi bi-arrow-return-left"></i>Proses di Kasir</a>
+                        <a class="btn btn-light" href="/app/sales/returns/baru"><i class="bi bi-plus-lg"></i>Buat retur</a>
                     </div>
                 </div>
 
@@ -58,7 +59,7 @@
                     </div>
                     <div class="table-responsive">
                         <table class="table table-hover align-middle">
-                            <thead><tr><th>Nomor</th><th>Tanggal</th><th>Order</th><th>Customer</th><th class="table-num">Total</th><th>Alasan</th><th>Status</th></tr></thead>
+                            <thead><tr><th>Nomor</th><th>Tanggal</th><th>Order</th><th>Customer</th><th class="table-num">Total</th><th>Alasan</th><th>Status</th><th></th></tr></thead>
                             <tbody>
                                 @forelse($returns as $rt)
                                 @php $badge = match($rt->status){ 'completed'=>'status-success', 'pending'=>'status-warning', 'cancelled'=>'status-danger', default=>'status-info' }; @endphp
@@ -70,9 +71,19 @@
                                     <td class="table-num fw-semibold">{{ tillora_rp($rt->total_amount) }}</td>
                                     <td class="text-muted">{{ \Illuminate\Support\Str::limit($rt->reason ?? '—', 40) }}</td>
                                     <td><span class="status-badge {{ $badge }}">{{ ucfirst($rt->status) }}</span></td>
+                                    <td class="text-end text-nowrap">
+                                        @if($rt->status === 'pending')
+                                        <form method="POST" action="{{ route('sales.returns.complete', $rt) }}" class="d-inline" onsubmit="return confirm('Selesaikan retur {{ $rt->return_number }}? Stok kembali & jurnal tercatat.')">
+                                            @csrf<button class="btn btn-ghost btn-sm text-success" type="submit" title="Selesaikan"><i class="bi bi-check-circle"></i></button>
+                                        </form>
+                                        <form method="POST" action="{{ route('sales.returns.destroy', $rt) }}" class="d-inline" onsubmit="return confirm('Hapus retur pending ini?')">
+                                            @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                        @endif
+                                    </td>
                                 </tr>
                                 @empty
-                                <tr><td colspan="7" class="text-center text-muted py-4">Belum ada data retur.</td></tr>
+                                <tr><td colspan="8" class="text-center text-muted py-4">Belum ada data retur. <a href="/app/sales/returns/baru">Buat retur pertama</a>.</td></tr>
                                 @endforelse
                             </tbody>
                         </table>

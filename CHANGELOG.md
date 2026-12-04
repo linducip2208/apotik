@@ -3,6 +3,17 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.3.0] - 2026-12-04
+
+### Fitur
+
+- Retur penjualan di Tillora: buat (validasi kumulatif anti-refund
+  ganda), selesaikan (stok kembali + mutasi + jurnal), hapus pending —
+  paritas penuh API.
+- Retur supplier di Tillora + halaman daftar baru (`/app/supplier-returns`):
+  buat, terima (stok berkurang + hutang terkoreksi), hapus draft.
+- Peta redirect `/admin/*` +2 slug (returs, supplier-returns).
+
 ## [2.2.0] - 2026-12-04
 
 ### Fitur

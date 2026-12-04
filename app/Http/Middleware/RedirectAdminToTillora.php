@@ -71,6 +71,9 @@ class RedirectAdminToTillora
             'product-variants' => '/app/product-variants',
             'membership-tiers' => '/app/loyalty-program',
             'loyalty-rewards' => '/app/loyalty-program',
+            // Retur (CRUD Tillora di /app/sales/*)
+            'returs' => '/app/sales-returns',
+            'supplier-returns' => '/app/supplier-returns',
             // Operasional & sistem (CRUD Tillora di /app/ops/*)
             'attendances' => '/app/attendances',
             'providers' => '/app/providers',

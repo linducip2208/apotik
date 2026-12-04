@@ -433,7 +433,20 @@ Route::prefix('/app/ops')->middleware('auth')->name('ops.')->group(function () {
     Route::post('/notifications/baca-semua', [App\Http\Controllers\OpsController::class, 'notificationReadAll'])->name('notifications.read-all');
 });
 
-// CRUD Supply/Pembelian di UI Tillora (PR, kontrak, rating, konsinyasi, bahan, assembly, ...).
+// CRUD Retur di UI Tillora (penjualan + supplier).
+Route::prefix('/app/sales')->middleware('auth')->name('sales.')->group(function () {
+    Route::get('/returns/baru', [App\Http\Controllers\SalesController::class, 'returnCreate'])->name('returns.create');
+    Route::post('/returns', [App\Http\Controllers\SalesController::class, 'returnStore'])->name('returns.store');
+    Route::post('/returns/{retur}/selesai', [App\Http\Controllers\SalesController::class, 'returnComplete'])->name('returns.complete');
+    Route::delete('/returns/{retur}', [App\Http\Controllers\SalesController::class, 'returnDestroy'])->name('returns.destroy');
+
+    Route::get('/supplier-returns/baru', [App\Http\Controllers\SalesController::class, 'supplierReturnCreate'])->name('supplier-returns.create');
+    Route::post('/supplier-returns', [App\Http\Controllers\SalesController::class, 'supplierReturnStore'])->name('supplier-returns.store');
+    Route::post('/supplier-returns/{retur}/terima', [App\Http\Controllers\SalesController::class, 'supplierReturnReceive'])->name('supplier-returns.receive');
+    Route::delete('/supplier-returns/{retur}', [App\Http\Controllers\SalesController::class, 'supplierReturnDestroy'])->name('supplier-returns.destroy');
+});
+
+// CRUD Supply/Pembelian di UI Tillora (PR, kontrak, rating, konsinyasi, bahan, assembly, PO, transfer, write-off).
 Route::prefix('/app/supply')->middleware('auth')->name('supply.')->group(function () {
     Route::get('/pr/baru', [App\Http\Controllers\SupplyController::class, 'prCreate'])->name('pr.create');
     Route::post('/pr', [App\Http\Controllers\SupplyController::class, 'prStore'])->name('pr.store');

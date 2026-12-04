@@ -101,7 +101,7 @@ class RetailPageController extends Controller
             // Sales
             'sales-list' => $t, 'sale-details' => $t,
             'sales-returns' => $t, 'sales-invoices' => $t, 'sales-payments' => $t,
-            'cash-management' => $t, 'registers-list' => $t, 'shift-management' => $t,
+            'supplier-returns' => $beli, 'cash-management' => $t, 'registers-list' => $t, 'shift-management' => $t,
             // POS
             'sales-create' => $pos, 'pos' => $pos, 'pos-product-search' => $pos,
             'pos-cart' => $pos, 'pos-payment' => $pos, 'pos-receipt' => $pos,
@@ -158,6 +158,7 @@ class RetailPageController extends Controller
             'sales-list' => [SalesData::class, 'salesList'],
             'sale-details' => [SalesData::class, 'saleDetails'],
             'sales-returns' => [SalesData::class, 'salesReturns'],
+            'supplier-returns' => [UtilityData::class, 'supplierReturns'],
             'sales-invoices' => [SalesData::class, 'salesInvoices'],
             'sales-payments' => [SalesData::class, 'salesPayments'],
             'cash-management' => [SalesData::class, 'cashManagement'],

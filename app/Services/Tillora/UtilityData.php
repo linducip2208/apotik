@@ -30,6 +30,7 @@ use App\Models\RawMaterial;
 use App\Models\SerialNumber;
 use App\Models\Supplier;
 use App\Models\SupplierContract;
+use App\Models\SupplierReturn;
 use App\Models\SupplierRating;
 use App\Models\UnitConversion;
 use Illuminate\Http\Request;
@@ -583,9 +584,21 @@ class UtilityData
     }
 
     // --- Produksi & Inventory (agen tools-operasional-b) ---
-    public static function consignments(Request $r): array
+    public static function supplierReturns(Request $r): array
     {
-        $consignments = Consignment::with(['supplier', 'product', 'outlet'])->latest()->take(100)->get();
+        $returns = SupplierReturn::with(['supplier', 'purchaseOrder', 'outlet', 'items'])
+            ->latest()->take(100)->get();
+        $statusSummary = SupplierReturn::query()->selectRaw('status, COUNT(*) as c')->groupBy('status')->pluck('c', 'status')->toArray();
+        $chartLabels = [];
+        $chartValues = [];
+        foreach ($statusSummary as $k => $v) { $chartLabels[] = (string) $k; $chartValues[] = (int) $v; }
+        $totalValue = (float) $returns->sum('total_amount');
+
+        return compact('returns', 'statusSummary', 'chartLabels', 'chartValues', 'totalValue');
+    }
+
+    public static function consignments(Request $r): array
+    {        $consignments = Consignment::with(['supplier', 'product', 'outlet'])->latest()->take(100)->get();
         $statusSummary = Consignment::query()->selectRaw('status, COUNT(*) as c')->groupBy('status')->pluck('c', 'status')->toArray();
         $totalValue = 0.0;
         $totalQty = 0;
