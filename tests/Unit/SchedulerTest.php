@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use App\Services\Seo\IndexNowService;
+use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
 
 class SchedulerTest extends TestCase
@@ -30,26 +31,31 @@ class SchedulerTest extends TestCase
 
     public function test_escalate_overdue_command_exists(): void
     {
-        $this->artisan('list')->expectsOutputToContain('pos:escalate-overdue');
+        $this->assertSame(0, Artisan::call('list'));
+        $this->assertStringContainsString('pos:escalate-overdue', Artisan::output());
     }
 
     public function test_send_notifications_command_exists(): void
     {
-        $this->artisan('list')->expectsOutputToContain('pos:send-notifications');
+        $this->assertSame(0, Artisan::call('list'));
+        $this->assertStringContainsString('pos:send-notifications', Artisan::output());
     }
 
     public function test_send_reminders_command_exists(): void
     {
-        $this->artisan('list')->expectsOutputToContain('pos:send-reminders');
+        $this->assertSame(0, Artisan::call('list'));
+        $this->assertStringContainsString('pos:send-reminders', Artisan::output());
     }
 
     public function test_backup_database_command_exists(): void
     {
-        $this->artisan('list')->expectsOutputToContain('pos:backup-database');
+        $this->assertSame(0, Artisan::call('list'));
+        $this->assertStringContainsString('pos:backup-database', Artisan::output());
     }
 
     public function test_seo_indexnow_command_exists(): void
     {
-        $this->artisan('list')->expectsOutputToContain('seo:indexnow');
+        $this->assertSame(0, Artisan::call('list'));
+        $this->assertStringContainsString('seo:indexnow', Artisan::output());
     }
 }
