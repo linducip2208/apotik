@@ -11,6 +11,8 @@ use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequisition;
 use App\Models\RawMaterial;
 use App\Models\SerialNumber;
+use App\Models\StockMovement;
+use App\Models\StockTransfer;
 use App\Models\Supplier;
 use App\Models\SupplierContract;
 use App\Models\SupplierRating;
@@ -435,6 +437,196 @@ class SupplyController extends Controller
         });
 
         return redirect('/app/assembly-orders')->with('success', 'Assembly draft dihapus.');
+    }
+
+    // ── Purchase order: ubah draft + alur status ──────────────────
+
+    public function poEdit(PurchaseOrder $order)
+    {
+        $this->need('edit-pembelian');
+        abort_if($order->status !== 'draft', 422, 'Hanya PO draft yang bisa diubah.');
+
+        return view('app.pages.supply-po-form', [
+            'order' => $order,
+            'suppliers' => Supplier::where('active', true)->orderBy('name')->get(['id', 'name']),
+            'outlets' => $this->outlets(),
+        ]);
+    }
+
+    public function poUpdate(Request $request, PurchaseOrder $order)
+    {
+        $this->need('edit-pembelian');
+        abort_if($order->status !== 'draft', 422, 'Hanya PO draft yang bisa diubah.');
+
+        $order->update($request->validate([
+            'supplier_id' => 'required|exists:suppliers,id',
+            'outlet_id' => 'required|exists:outlets,id',
+            'notes' => 'nullable|string|max:1000',
+        ]));
+
+        return redirect('/app/purchase-orders')->with('success', 'PO disimpan.');
+    }
+
+    public function poDestroy(PurchaseOrder $order)
+    {
+        $this->need('delete-pembelian');
+        abort_if($order->status !== 'draft', 422, 'Hanya PO draft yang bisa dihapus.');
+
+        DB::transaction(function () use ($order) {
+            $order->purchaseOrderItems()->delete();
+            $order->delete();
+        });
+
+        return redirect('/app/purchase-orders')->with('success', 'PO draft dihapus.');
+    }
+
+    private function poStatus(PurchaseOrder $order, string $from, string $to, string $perm): \Illuminate\Http\RedirectResponse
+    {
+        $this->need($perm);
+        abort_if($order->status !== $from, 422, "Status PO harus {$from} untuk aksi ini.");
+
+        $order->update(['status' => $to]);
+
+        return redirect('/app/purchase-orders')->with('success', "PO {$order->po_number}: {$from} → {$to}.");
+    }
+
+    public function poOrder(PurchaseOrder $order)
+    {
+        return $this->poStatus($order, 'draft', 'ordered', 'edit-pembelian');
+    }
+
+    public function poReceive(PurchaseOrder $order)
+    {
+        // Model event otomatis memposting jurnal persediaan/hutang.
+        return $this->poStatus($order, 'ordered', 'received', 'edit-pembelian');
+    }
+
+    public function poCancel(PurchaseOrder $order)
+    {
+        $this->need('edit-pembelian');
+        abort_if(! in_array($order->status, ['draft', 'ordered'], true), 422, 'PO yang sudah diterima/dibatalkan tidak bisa dibatalkan.');
+
+        $order->update(['status' => 'cancelled']);
+
+        return redirect('/app/purchase-orders')->with('success', "PO {$order->po_number} dibatalkan.");
+    }
+
+    // ── Transfer stok antar outlet ────────────────────────────────
+
+    public function transferCreate()
+    {
+        $this->need('create-inventori');
+
+        return view('app.pages.supply-transfer-form', [
+            'outlets' => $this->outlets(),
+            'products' => Product::where('active', true)->orderBy('name')->limit(500)->get(['id', 'name', 'current_stock']),
+        ]);
+    }
+
+    public function transferStore(Request $request)
+    {
+        $this->need('create-inventori');
+
+        $data = $request->validate([
+            'from_outlet_id' => 'required|exists:outlets,id|different:to_outlet_id',
+            'to_outlet_id' => 'required|exists:outlets,id',
+            'notes' => 'nullable|string|max:1000',
+            'items' => 'required|array|min:1',
+            'items.*.product_id' => 'required|exists:products,id',
+            'items.*.quantity' => 'required|integer|min:1|max:100000',
+        ]);
+
+        $transfer = DB::transaction(function () use ($data) {
+            $prefix = 'STF-' . now()->format('Ymd') . '-';
+            $last = StockTransfer::where('transfer_number', 'like', $prefix . '%')->orderByDesc('transfer_number')->first();
+            $num = $last ? ((int) substr($last->transfer_number, -4) + 1) : 1;
+
+            $transfer = StockTransfer::create([
+                'transfer_number' => $prefix . str_pad((string) $num, 4, '0', STR_PAD_LEFT),
+                'from_outlet_id' => $data['from_outlet_id'],
+                'to_outlet_id' => $data['to_outlet_id'],
+                'user_id' => auth()->id(),
+                'status' => 'draft',
+                'notes' => $data['notes'] ?? null,
+            ]);
+            foreach ($data['items'] as $i) {
+                $transfer->stockTransferItems()->create([
+                    'product_id' => $i['product_id'],
+                    'quantity' => $i['quantity'],
+                ]);
+            }
+
+            return $transfer;
+        });
+
+        return redirect('/app/stock-transfers')->with('success', "Transfer {$transfer->transfer_number} dibuat (draft).");
+    }
+
+    public function transferSend(StockTransfer $transfer)
+    {
+        $this->need('edit-inventori');
+        abort_if($transfer->status !== 'draft', 422, 'Hanya transfer draft yang bisa dikirim.');
+
+        $transfer->update(['status' => 'sent']);
+
+        return redirect('/app/stock-transfers')->with('success', "Transfer {$transfer->transfer_number} dikirim.");
+    }
+
+    public function transferReceive(StockTransfer $transfer)
+    {
+        // Paritas API: catat mutasi keluar/masuk per outlet + status received.
+        $this->need('edit-inventori');
+        abort_if($transfer->status === 'received', 422, 'Transfer sudah diterima sebelumnya.');
+        abort_if($transfer->status === 'cancelled', 422, 'Transfer yang dibatalkan tidak bisa diterima.');
+
+        DB::transaction(function () use ($transfer) {
+            foreach ($transfer->stockTransferItems as $item) {
+                StockMovement::create([
+                    'product_id' => $item->product_id,
+                    'outlet_id' => $transfer->from_outlet_id,
+                    'type' => 'out',
+                    'quantity' => $item->quantity,
+                    'reference_type' => 'transfer',
+                    'reference_id' => $transfer->id,
+                    'notes' => 'Transfer keluar #' . $transfer->transfer_number,
+                ]);
+                StockMovement::create([
+                    'product_id' => $item->product_id,
+                    'outlet_id' => $transfer->to_outlet_id,
+                    'type' => 'in',
+                    'quantity' => $item->quantity,
+                    'reference_type' => 'transfer',
+                    'reference_id' => $transfer->id,
+                    'notes' => 'Transfer masuk #' . $transfer->transfer_number,
+                ]);
+            }
+            $transfer->update(['status' => 'received']);
+        });
+
+        return redirect('/app/stock-transfers')->with('success', "Transfer {$transfer->transfer_number} diterima.");
+    }
+
+    public function transferCancel(StockTransfer $transfer)
+    {
+        $this->need('edit-inventori');
+        abort_if(in_array($transfer->status, ['received', 'cancelled'], true), 422, 'Transfer yang sudah diterima/dibatalkan tidak bisa dibatalkan.');
+
+        $transfer->update(['status' => 'cancelled']);
+
+        return redirect('/app/stock-transfers')->with('success', "Transfer {$transfer->transfer_number} dibatalkan.");
+    }
+
+    public function transferDestroy(StockTransfer $transfer)
+    {
+        $this->need('delete-inventori');
+        abort_if($transfer->status !== 'draft', 422, 'Hanya transfer draft yang bisa dihapus.');
+
+        DB::transaction(function () use ($transfer) {
+            $transfer->stockTransferItems()->delete();
+            $transfer->delete();
+        });
+
+        return redirect('/app/stock-transfers')->with('success', 'Transfer draft dihapus.');
     }
 
     public const BIN_ZONES = ['Depan', 'Belakang', 'Atas', 'Gudang'];

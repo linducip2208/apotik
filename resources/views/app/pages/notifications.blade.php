@@ -17,6 +17,9 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-light" href="/app/audit-logs"><i class="bi bi-clock-history"></i>Audit logs</a>
+        <form method="POST" action="{{ route('ops.notifications.read-all') }}" class="d-inline" onsubmit="return confirm('Tandai semua dibaca?')">
+            @csrf<button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-envelope-open"></i>Tandai semua dibaca</button>
+        </form>
     </div>
 </div>
 
@@ -70,6 +73,7 @@
                     <th>Tipe</th>
                     <th>Waktu</th>
                     <th>Status</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
@@ -94,9 +98,16 @@
                         <span class="status-badge status-warning">Belum dibaca</span>
                         @endif
                     </td>
+                    <td class="text-end">
+                        @unless($n['is_read'])
+                        <form method="POST" action="{{ route('ops.notifications.read', $n['id']) }}" class="d-inline">
+                            @csrf<button class="btn btn-ghost btn-sm" type="submit" title="Tandai dibaca"><i class="bi bi-envelope-open"></i></button>
+                        </form>
+                        @endunless
+                    </td>
                 </tr>
                 @empty
-                <tr><td colspan="4" class="text-center text-muted py-4">Belum ada notifikasi.</td></tr>
+                <tr><td colspan="5" class="text-center text-muted py-4">Belum ada notifikasi.</td></tr>
                 @endforelse
             </tbody>
         </table>

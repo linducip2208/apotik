@@ -3,6 +3,18 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.1.0] - 2026-12-04
+
+### Fitur
+
+- Alur PO di Tillora: ubah draft, pesan (draft→ordered), terima
+  (ordered→received + jurnal otomatis via event model), batalkan,
+  hapus draft — langsung dari daftar PO.
+- Transfer stok di Tillora (`/app/supply/transfers/*`): draft → kirim →
+  terima (mutasi keluar/masuk per outlet) / batalkan / hapus draft.
+- Notifikasi: tandai satu/semuanya dibaca dari halaman.
+- Daftar harga: tombol Ubah per baris menuju product-edit.
+
 ## [2.0.0] - 2026-12-04
 
 ### Fitur

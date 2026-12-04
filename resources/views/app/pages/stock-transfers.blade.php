@@ -15,6 +15,9 @@
                         <h1 class="page-title">Stock Transfers</h1>
                         <p class="page-subtitle">Move stock between outlets and track each transfer.</p>
                     </div>
+                    <div class="page-actions">
+                        <a class="btn btn-primary" href="/app/supply/transfers/baru"><i class="bi bi-plus-lg"></i>Buat transfer</a>
+                    </div>
                 </div>
 
                 <div class="row g-app mb-4">
@@ -42,7 +45,7 @@
                     <div class="card-header"><h2 class="card-title h6 mb-0">Latest transfers</h2></div>
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
-                            <thead><tr><th>Transfer No</th><th>Date</th><th>From</th><th>To</th><th class="table-num">Items</th><th>By</th><th>Status</th></tr></thead>
+                            <thead><tr><th>Transfer No</th><th>Date</th><th>From</th><th>To</th><th class="table-num">Items</th><th>By</th><th>Status</th><th></th></tr></thead>
                             <tbody>
                                 @forelse($transfers as $t)
                                 <tr>
@@ -53,9 +56,26 @@
                                     <td class="table-num">{{ number_format($t->stockTransferItems->count()) }}</td>
                                     <td>{{ $t->user->name ?? '-' }}</td>
                                     <td><span class="status-badge {{ $t->status === 'completed' ? 'status-success' : ($t->status === 'pending' ? 'status-warning' : 'status-info') }}">{{ ucfirst(str_replace('_',' ',$t->status)) }}</span></td>
+                                    <td class="text-end text-nowrap">
+                                        @if($t->status === 'draft')
+                                        <form method="POST" action="{{ route('supply.transfers.send', $t) }}" class="d-inline" onsubmit="return confirm('Kirim {{ $t->transfer_number }}?')">
+                                            @csrf<button class="btn btn-ghost btn-sm text-primary" type="submit" title="Kirim"><i class="bi bi-send"></i></button>
+                                        </form>
+                                        <form method="POST" action="{{ route('supply.transfers.destroy', $t) }}" class="d-inline" onsubmit="return confirm('Hapus draft?')">
+                                            @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                        @elseif($t->status === 'sent')
+                                        <form method="POST" action="{{ route('supply.transfers.receive', $t) }}" class="d-inline" onsubmit="return confirm('Tandai {{ $t->transfer_number }} diterima? Mutasi stok tercatat.')">
+                                            @csrf<button class="btn btn-ghost btn-sm text-success" type="submit" title="Terima"><i class="bi bi-box-arrow-in-down"></i></button>
+                                        </form>
+                                        <form method="POST" action="{{ route('supply.transfers.cancel', $t) }}" class="d-inline" onsubmit="return confirm('Batalkan transfer?')">
+                                            @csrf<button class="btn btn-ghost btn-sm text-warning" type="submit" title="Batalkan"><i class="bi bi-x-circle"></i></button>
+                                        </form>
+                                        @endif
+                                    </td>
                                 </tr>
                                 @empty
-                                <tr><td colspan="7" class="text-center text-muted py-4">Belum ada transfer stok.</td></tr>
+                                <tr><td colspan="8" class="text-center text-muted py-4">Belum ada transfer stok. <a href="/app/supply/transfers/baru">Buat transfer</a>.</td></tr>
                                 @endforelse
                             </tbody>
                         </table>

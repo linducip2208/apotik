@@ -266,4 +266,23 @@ class OpsController extends Controller
 
         return redirect('/app/customer-groups')->with('success', 'Grup pelanggan dihapus.');
     }
+
+    // ── Notifikasi: tandai dibaca (cukup login, ikut halaman) ─────
+
+    public function notificationRead(string $id)
+    {
+        \Illuminate\Support\Facades\DB::table('notifications')
+            ->where('id', $id)->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        return back()->with('success', 'Notifikasi ditandai dibaca.');
+    }
+
+    public function notificationReadAll()
+    {
+        \Illuminate\Support\Facades\DB::table('notifications')
+            ->whereNull('read_at')->update(['read_at' => now()]);
+
+        return back()->with('success', 'Semua notifikasi ditandai dibaca.');
+    }
 }

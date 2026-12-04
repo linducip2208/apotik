@@ -48,7 +48,7 @@
                             <div class="card-header"><h2 class="card-title h6 mb-0">Price list</h2></div>
                             <div class="table-responsive">
                                 <table class="table table-hover align-middle mb-0">
-                                    <thead><tr><th>Product</th><th class="table-num">Cost</th><th class="table-num">Selling</th><th class="table-num">Member</th><th class="table-num">Margin</th></tr></thead>
+                                    <thead><tr><th>Product</th><th class="table-num">Cost</th><th class="table-num">Selling</th><th class="table-num">Member</th><th class="table-num">Margin</th><th></th></tr></thead>
                                     <tbody>
                                         @forelse($products as $p)
                                         @php $m = (float)$p->selling_price > 0 ? ((float)$p->selling_price-(float)$p->cost_price)/(float)$p->selling_price*100 : 0; @endphp
@@ -58,9 +58,10 @@
                                             <td class="table-num fw-semibold">{{ tillora_rp($p->selling_price) }}</td>
                                             <td class="table-num">{{ $p->member_price ? tillora_rp($p->member_price) : '-' }}</td>
                                             <td class="table-num"><span class="status-badge {{ $m >= 20 ? 'status-success' : ($m >= 0 ? 'status-warning' : 'status-danger') }}">{{ number_format($m,1) }}%</span></td>
+                                            <td class="text-end"><a class="btn btn-ghost btn-sm" href="/app/product-edit?id={{ $p->id }}" title="Ubah harga"><i class="bi bi-pencil"></i></a></td>
                                         </tr>
                                         @empty
-                                        <tr><td colspan="5" class="text-center text-muted py-4">Belum ada produk.</td></tr>
+                                        <tr><td colspan="6" class="text-center text-muted py-4">Belum ada produk.</td></tr>
                                         @endforelse
                                     </tbody>
                                 </table>

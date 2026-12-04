@@ -428,6 +428,9 @@ Route::prefix('/app/ops')->middleware('auth')->name('ops.')->group(function () {
     Route::get('/groups/{group}/ubah', [App\Http\Controllers\OpsController::class, 'groupEdit'])->name('groups.edit');
     Route::put('/groups/{group}', [App\Http\Controllers\OpsController::class, 'groupUpdate'])->name('groups.update');
     Route::delete('/groups/{group}', [App\Http\Controllers\OpsController::class, 'groupDestroy'])->name('groups.destroy');
+
+    Route::post('/notifications/{id}/baca', [App\Http\Controllers\OpsController::class, 'notificationRead'])->name('notifications.read');
+    Route::post('/notifications/baca-semua', [App\Http\Controllers\OpsController::class, 'notificationReadAll'])->name('notifications.read-all');
 });
 
 // CRUD Supply/Pembelian di UI Tillora (PR, kontrak, rating, konsinyasi, bahan, assembly, ...).
@@ -480,6 +483,20 @@ Route::prefix('/app/supply')->middleware('auth')->name('supply.')->group(functio
     Route::get('/conversions/{conversion}/ubah', [App\Http\Controllers\SupplyController::class, 'conversionEdit'])->name('conversions.edit');
     Route::put('/conversions/{conversion}', [App\Http\Controllers\SupplyController::class, 'conversionUpdate'])->name('conversions.update');
     Route::delete('/conversions/{conversion}', [App\Http\Controllers\SupplyController::class, 'conversionDestroy'])->name('conversions.destroy');
+
+    Route::get('/po/{order}/ubah', [App\Http\Controllers\SupplyController::class, 'poEdit'])->name('po.edit');
+    Route::put('/po/{order}', [App\Http\Controllers\SupplyController::class, 'poUpdate'])->name('po.update');
+    Route::delete('/po/{order}', [App\Http\Controllers\SupplyController::class, 'poDestroy'])->name('po.destroy');
+    Route::post('/po/{order}/order', [App\Http\Controllers\SupplyController::class, 'poOrder'])->name('po.order');
+    Route::post('/po/{order}/receive', [App\Http\Controllers\SupplyController::class, 'poReceive'])->name('po.receive');
+    Route::post('/po/{order}/cancel', [App\Http\Controllers\SupplyController::class, 'poCancel'])->name('po.cancel');
+
+    Route::get('/transfers/baru', [App\Http\Controllers\SupplyController::class, 'transferCreate'])->name('transfers.create');
+    Route::post('/transfers', [App\Http\Controllers\SupplyController::class, 'transferStore'])->name('transfers.store');
+    Route::post('/transfers/{transfer}/send', [App\Http\Controllers\SupplyController::class, 'transferSend'])->name('transfers.send');
+    Route::post('/transfers/{transfer}/receive', [App\Http\Controllers\SupplyController::class, 'transferReceive'])->name('transfers.receive');
+    Route::post('/transfers/{transfer}/cancel', [App\Http\Controllers\SupplyController::class, 'transferCancel'])->name('transfers.cancel');
+    Route::delete('/transfers/{transfer}', [App\Http\Controllers\SupplyController::class, 'transferDestroy'])->name('transfers.destroy');
 });
 
 // Master data di UI Tillora (kategori, brand, satuan, pembayaran).

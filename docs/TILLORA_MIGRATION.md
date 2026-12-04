@@ -31,7 +31,8 @@ Legenda status:
 | Finance CRUD | /app/finance/* | akun, jurnal, biaya, anggaran, kurs, aset, deposit, cicilan |
 | Supply CRUD | /app/supply/* | PR, kontrak, rating, konsinyasi, bahan, assembly, bin, serial, konversi |
 | Promo CRUD | /app/promo/* | diskon, grosir, kupon, bundling, varian, tier, reward |
-| Ops CRUD | /app/ops/* | absensi, provider, outlet, grup; karyawan via Teams |
+| Ops CRUD | /app/ops/* | absensi, provider, outlet, grup, notifikasi tandai-baca; karyawan via Teams |
+| Alur gudang | daftar PO + transfer | pesan/terima/batal PO; kirim/terima/batal transfer |
 
 ## Redirect /admin → /app (single UI, v1.9.0)
 
@@ -44,20 +45,21 @@ URL lama receipt & image-progress hidup sebagai redirect kompatibel.
 
 ## Masih READ-only di /app (tulis via Filament)
 
-Sudah DONE (v2.0.0) dan keluar dari daftar ini: accounts, journals,
-expenses, budgets, kurs, assets, deposits, installments, PR, contracts,
-ratings, consignments, raw-materials, assembly, bins, serials, conversions,
-discounts, volumes, coupons, bundles, variants, tiers, rewards, attendances,
-providers, stores, customer-groups (+ master data, produk, pelanggan,
+Sudah DONE (v2.0.0–v2.1.0) dan keluar dari daftar ini: accounts, journals,
+expenses, budgets, kurs, assets, deposits, installments, PR + alur PO
+(pesan/terima/batal), transfers, contracts, ratings, consignments,
+raw-materials, assembly, bins, serials, conversions, discounts, volumes,
+coupons, bundles, variants, tiers, rewards, attendances, providers, stores,
+customer-groups, notifikasi tandai-baca (+ master data, produk, pelanggan,
 supplier, users/tim, CMS, blog — batch sebelumnya).
 
-Sisa READ-only: products-list (hapus; stok via opname), product-details
-(kecuali Ubah), product-pricing (daftar harga jual), product-categories
-(lihat; CRUD di master), suppliers-list/details (lihat; ubah via form),
-customers-list/details (lihat), purchase-orders/details (terima/retur),
-returns, held-carts, marketplace-orders (sinkron webhook), bank-statements
-(impor + rekonsiliasi otomatis), notifications (tandai baca), audit-logs,
-shifts, cash, registers, reports-*, business/store/sales-overview.
+Sisa READ-only: hapus produk (sengaja — via opname/write-off agar ledger
+konsisten), product-details (lihat; ubah via form), product-pricing (ubah
+via product-edit), suppliers/customers-list (lihat), purchase-order-details
+(lihat), returns & retur supplier (alur via POS/penerimaan), held-carts
+(via terminal POS), marketplace-orders (sinkron webhook), bank-statements
+(impor + rekonsiliasi otomatis), audit-logs, shifts, cash, registers,
+reports-*, business/store/sales-overview.
 
 ## Aturan main tiap batch migrasi
 
