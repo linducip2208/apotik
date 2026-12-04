@@ -6,7 +6,7 @@ use App\Models\Outlet;
 use App\Models\User;
 use App\Services\AdvancedReportService;
 use App\Services\SimpleXlsxService;
-use Filament\Notifications\Notification;
+use App\Notifications\OperationalAlert;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -42,7 +42,7 @@ class SendDailyReport extends Command
         // 1. Notifikasi database ke owner/manager.
         $recipients = User::notifyTargets(['*', 'view-laporan'])->get();
         foreach ($recipients as $user) {
-            Notification::make()->title("Laporan Harian {$summary['date']}")->body($message)->success()->sendToDatabase($user);
+            $user->notify(new OperationalAlert("Laporan Harian {$summary['date']}", $message, 'success'));
         }
 
         // 2. Build file XLSX komprehensif 6 sheet.

@@ -55,7 +55,8 @@ Konten yang disimpan otomatis dibersihkan dari skrip berbahaya.
   bisa dinonaktifkan/dihapus; owner aktif terakhir dilindungi.
 - Matriks baku: Owner penuh; Manager lihat/buat/edit (konten, transaksi,
   stok, laporan); Admin lihat + kelola master/transaksi; Kasir POS saja;
-  Gudang stok & pembelian. Struktur role diubah di Filament bila perlu.
+  Gudang stok & pembelian. Struktur role diubah di **Tim → Hak akses role**
+  (`/app/team/roles`).
 
 ## 4. Lisensi & domain
 

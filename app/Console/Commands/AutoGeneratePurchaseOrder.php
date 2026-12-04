@@ -8,7 +8,7 @@ use App\Models\PurchaseOrderItem;
 use App\Models\Supplier;
 use App\Models\SystemSetting;
 use App\Models\User;
-use Filament\Notifications\Notification;
+use App\Notifications\OperationalAlert;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -133,11 +133,11 @@ class AutoGeneratePurchaseOrder extends Command
 
         if ($poCount > 0) {
             foreach (User::notifyTargets(['*', 'view-pembelian'])->where('active', true)->get() as $user) {
-                Notification::make()
-                    ->title('PO Otomatis Dibuat')
-                    ->body("{$poCount} draft PO otomatis untuk {$itemCount} produk stok rendah. Periksa sebelum dikirim ke supplier.")
-                    ->warning()
-                    ->sendToDatabase($user);
+                $user->notify(new OperationalAlert(
+                    'PO Otomatis Dibuat',
+                    "{$poCount} draft PO otomatis untuk {$itemCount} produk stok rendah. Periksa sebelum dikirim ke supplier.",
+                    'warning',
+                ));
             }
         }
 

@@ -3,6 +3,17 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.13.0] - 2026-12-05
+
+### Filament Dihapus Penuh
+- Paket composer `filament/*` dihapus (`composer remove` setara +
+  hook `filament:upgrade` dibuang): tidak ada lagi kode vendor Filament
+  di instalasi. Nol referensi `Filament\` di `app/` dan `tests/`.
+- Notifikasi console beralih ke `App\Notifications\OperationalAlert`
+  (database-native, payload `title`/`body`/`level`) — tampilan
+  `/app/notifications` tidak berubah (membaca kunci generik).
+- `TablerFilamentIcons` + helper `heroiconMap`/`filamentSvg` dihapus.
+
 ## [2.12.0] - 2026-12-05
 
 ### Notifikasi & Dead Code

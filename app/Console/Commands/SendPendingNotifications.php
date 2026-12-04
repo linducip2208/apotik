@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Payment;
 use App\Models\User;
-use Filament\Notifications\Notification;
+use App\Notifications\OperationalAlert;
 use Illuminate\Console\Command;
 
 class SendPendingNotifications extends Command
@@ -23,11 +23,11 @@ class SendPendingNotifications extends Command
         if ($pendingPayments->isNotEmpty()) {
             $recipients = User::notifyTargets(['*', 'view-finance'])->get();
             foreach ($recipients as $user) {
-                Notification::make()
-                    ->title('Pembayaran Pending')
-                    ->body("{$pendingPayments->count()} pembayaran masih dalam status pending dalam 48 jam terakhir.")
-                    ->warning()
-                    ->sendToDatabase($user);
+                $user->notify(new OperationalAlert(
+                    'Pembayaran Pending',
+                    "{$pendingPayments->count()} pembayaran masih dalam status pending dalam 48 jam terakhir.",
+                    'warning',
+                ));
             }
             $this->info("Processed {$pendingPayments->count()} pending payment notifications, sent to {$recipients->count()} users.");
         }

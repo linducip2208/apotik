@@ -55,4 +55,20 @@ class NotificationRecipientsTest extends TestCase
         $this->assertContains($owner->id, $ids);
         $this->assertNotContains($plain->id, $ids);
     }
+
+    public function test_operational_alert_menulis_payload_generik(): void
+    {
+        $user = User::factory()->create(['role' => 'kasir', 'active' => true]);
+
+        $user->notify(new \App\Notifications\OperationalAlert('Stok Rendah', '5 produk menipis', 'warning'));
+
+        $row = \Illuminate\Support\Facades\DB::table('notifications')->first();
+        $this->assertNotNull($row);
+        $this->assertSame(\App\Notifications\OperationalAlert::class, $row->type);
+        $data = json_decode((string) $row->data, true);
+        // Kunci generik yang dibaca halaman /app/notifications.
+        $this->assertSame('Stok Rendah', $data['title']);
+        $this->assertSame('5 produk menipis', $data['body']);
+        $this->assertSame('warning', $data['level']);
+    }
 }

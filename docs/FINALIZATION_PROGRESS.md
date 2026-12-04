@@ -83,10 +83,14 @@
 - `app/Providers/Filament/` DIHAPUS, `resources/views/vendor/filament-*` DIHAPUS,
   `resources/css/filament/` DIHAPUS (input vite dibuang + rebuild).
 - 2 test yang mem-pin permission Filament dimigrasi ke gate HTTP Tillora.
-- Tersisa & SENGAJA dipertahankan: paket composer filament/* (dipakai runtime
-  oleh `Filament\Notifications\Notification` di console commands +
-  `TablerFilamentIcons`), direktori `updatephp/` (staging tak dikenal —
-  bukan bagian autoload, tidak disentuh), dan dokumen historis.
+- v2.13.0: paket composer `filament/*` DIHAPUS PENUH (perintah
+  `composer remove filament/filament`; notifikasi console beralih ke
+  `App\Notifications\OperationalAlert` database-native;
+  `TablerFilamentIcons` + helper ikon mati dihapus). Nol referensi
+  `Filament\` di `app/` (hanya komentar historis di docs).
+- Tersisa & SENGAJA dipertahankan: direktori `updatephp/` (staging tak
+  dikenal — bukan bagian autoload, tidak disentuh; diabaikan git untuk
+  *.zip) dan dokumen historis (ditandai di §11).
 
 ## 6. Verifikasi final (batch hardening v2.7.0)
 
@@ -104,8 +108,8 @@
 - [x] White-label global: `BrandService::name()/color()/logoUrl()` dipakai
       di title, theme-color, header, mobile nav, footer, struk,
       halaman publik/blog/PDF, error pages, login, manifest PWA.
-- [ ] Penghapusan sumber `app/Filament/*`: DITUNDA SADAR (2 test mem-pin
-      permission Filament, masih hijau; kode inert tanpa panel).
+- [x] Penghapusan sumber `app/Filament/*`: SELESAI (provider + views +
+      css + paket composer + helper ikon; nol referensi runtime).
 
 ## 7. Langkah berikut (siap dieksekusi)
 
@@ -133,10 +137,8 @@ Empat agen audit paralel (API Flutter, isolasi outlet, dead-code, security)
   (PDF/portal/blog/PWA/privacy/charts), copy Filament → Tillora UI.
 
 ### Sengaja tidak diubah (terdokumentasi)
-- Paket composer `filament/*` tetap (dipakai `Filament\Notifications`
-  di console commands); `$fillable` User/Customer dipertahankan karena
-  semua call-site memakai whitelist validasi (menghapus `role` merusak
-  TeamController yang sah).
+- `$fillable` User/Customer dipertahankan karena semua call-site memakai
+  whitelist validasi (menghapus `role` merusak TeamController yang sah).
 - `API_CONTRACT_MOBILE_PARITY.md` adalah spesifikasi historis probe;
   perilaku berjalan didokumentasikan di `API.md` § Konvensi.
 - Analitik lintas outlet tetap terlihat oleh pemegang permission
@@ -162,3 +164,32 @@ Empat agen audit paralel (API Flutter, isolasi outlet, dead-code, security)
   `TablerFilamentIcons` + helper ikon mati; komentar Filament dibersihkan.
 - Suite: **393 passed / 0 failed / 1757 assertions** (+2 NotificationRecipientsTest).
 - Browser QA tablet 768×1024: **9/9, 0 JS errors** (desktop + mobile tetap 9/9).
+
+## 11. Filament dihapus penuh v2.13.0 (2026-12-05)
+
+- `composer.json`: `filament/filament` + hook `filament:upgrade` dibuang;
+  `composer update` + `composer install` bersih (lock 0 referensi filament,
+  `vendor/filament` kosong). `composer.json is valid`.
+- 6 console command beralih ke `App\Notifications\OperationalAlert`
+  (database-native, payload `title/body/level`); terverifikasi end-to-end
+  di DB dev (`pos:check-expiry` → 5 baris format benar, residu dibersihkan).
+- `pos:archive-data` (sebelumnya fatal tiap malam) boot & jalan normal.
+- Pelajaran: setelah hapus paket Blade-hook (Livewire), wajib
+  `php artisan view:clear` (compiled view basi memanggil kelas yang
+  sudah tiada) — 2 tes sempat merah, hijau kembali setelah clear.
+- Suite: **394 passed / 0 failed** (+1 tes payload OperationalAlert).
+- Dokumen era-Filament ditandai historis (§12); user guide + scorecard
+  diperbarui.
+
+## 11. Dokumen historis (jangan dipakai sebagai referensi berjalan)
+
+Dokumen di bawah ini adalah snapshot masa lalu (era panel Filament masih
+aktif) dan SENGAJA tidak ditulis ulang agar riwayat keputusan terjaga.
+Perilaku berjalan didokumentasikan di `README.md`, `docs/API.md`,
+`docs/DEPLOYMENT.md`, `docs/TESTING.md`, dan `CHANGELOG.md`:
+- `docs/ARCHITECTURE.md`, `docs/PRD.md` (arsitektur Filament 5.6/Livewire)
+- `docs/TILLORA_MIGRATION.md` (peta migrasi, status per 2026-12-04)
+- `docs/ui-ux-redesign-audit.md`, `docs/ui-ux-redesign-implementation.md`
+- `docs/CMS_WHITE_LABEL_ARCHITECTURE.md`, `docs/CMS_WHITE_LABEL_AUDIT.md`
+  (rencana pra-implementasi; hasil akhir di Tillora `/app/website/*`)
+- `docs/FINAL_AUDIT_REPORT.md`, `docs/FEATURE_SCORECARD.md` (skor pra-final)

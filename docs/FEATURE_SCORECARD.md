@@ -97,4 +97,4 @@
 3. Keputusan lisensi `flutter_blue_plus` (komersial) & opsi migrasi `esc_pos_utils_plus`.
 4. Verifikasi migrasi + backup di MySQL produksi & jalankan smoke test staging.
 5. Uji webhook payment/marketplace dengan sandbox.
-6. Rapikan constraint composer (`barryvdh/laravel-dompdf`, `picqer/php-barcode-generator`, versi Filament).
+6. Rapikan constraint composer (`barryvdh/laravel-dompdf`, `picqer/php-barcode-generator`) — paket Filament sudah dihapus penuh (v2.13.0).

@@ -8,7 +8,7 @@ use App\Models\Order;
 use App\Models\PurchaseOrder;
 use App\Models\SupplierPayable;
 use App\Models\NotificationPreference;
-use Filament\Notifications\Notification;
+use App\Notifications\OperationalAlert;
 use Illuminate\Console\Command;
 
 class SendReminderNotifications extends Command
@@ -31,11 +31,11 @@ class SendReminderNotifications extends Command
                 ->get()
                 ->filter(fn ($u) => NotificationPreference::isEnabled($u->id, 'low_stock'));
             foreach ($recipients as $user) {
-                Notification::make()
-                    ->title('Stok Rendah')
-                    ->body($lowStockProducts->count() . ' produk mencapai stok minimum: ' . $lowStockProducts->take(5)->pluck('name')->join(', ') . ($lowStockProducts->count() > 5 ? ' dan lainnya' : ''))
-                    ->warning()
-                    ->sendToDatabase($user);
+                $user->notify(new OperationalAlert(
+                    'Stok Rendah',
+                    $lowStockProducts->count() . ' produk mencapai stok minimum: ' . $lowStockProducts->take(5)->pluck('name')->join(', ') . ($lowStockProducts->count() > 5 ? ' dan lainnya' : ''),
+                    'warning',
+                ));
             }
             $notified += $recipients->count();
             $this->info("Low stock alert: {$lowStockProducts->count()} products, sent to {$recipients->count()} users.");
@@ -51,11 +51,11 @@ class SendReminderNotifications extends Command
                 ->get()
                 ->filter(fn ($u) => NotificationPreference::isEnabled($u->id, 'overdue_order'));
             foreach ($recipients as $user) {
-                Notification::make()
-                    ->title('Pembayaran Tertunda')
-                    ->body($overdueOrders->count() . ' pesanan memiliki pembayaran pending > 24 jam.')
-                    ->danger()
-                    ->sendToDatabase($user);
+                $user->notify(new OperationalAlert(
+                    'Pembayaran Tertunda',
+                    $overdueOrders->count() . ' pesanan memiliki pembayaran pending > 24 jam.',
+                    'danger',
+                ));
             }
             $notified += $recipients->count();
             $this->info("Overdue payment alert: {$overdueOrders->count()} orders, sent to {$recipients->count()} users.");
@@ -70,11 +70,11 @@ class SendReminderNotifications extends Command
                 ->get()
                 ->filter(fn ($u) => NotificationPreference::isEnabled($u->id, 'overdue_payable'));
             foreach ($recipients as $user) {
-                Notification::make()
-                    ->title('Hutang Supplier Jatuh Tempo')
-                    ->body($overduePayables->count() . ' tagihan supplier telah jatuh tempo.')
-                    ->danger()
-                    ->sendToDatabase($user);
+                $user->notify(new OperationalAlert(
+                    'Hutang Supplier Jatuh Tempo',
+                    $overduePayables->count() . ' tagihan supplier telah jatuh tempo.',
+                    'danger',
+                ));
             }
             $notified += $recipients->count();
             $this->info("Overdue payable alert: {$overduePayables->count()} payables, sent to {$recipients->count()} users.");

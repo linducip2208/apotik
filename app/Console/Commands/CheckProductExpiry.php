@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Product;
 use App\Models\StockMovement;
 use App\Models\User;
-use Filament\Notifications\Notification;
+use App\Notifications\OperationalAlert;
 use Illuminate\Console\Command;
 
 class CheckProductExpiry extends Command
@@ -65,11 +65,7 @@ class CheckProductExpiry extends Command
 
             $recipients = User::notifyTargets(['*', 'view-inventori'])->get();
             foreach ($recipients as $user) {
-                Notification::make()
-                    ->title('Peringatan Expired Produk')
-                    ->body($body)
-                    ->danger()
-                    ->sendToDatabase($user);
+                $user->notify(new OperationalAlert('Peringatan Expired Produk', $body, 'danger'));
             }
             $this->info("Notification sent to {$recipients->count()} users.");
         } else {

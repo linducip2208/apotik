@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Customer;
 use App\Models\LoyaltyPoint;
 use App\Models\User;
-use Filament\Notifications\Notification;
+use App\Notifications\OperationalAlert;
 use Illuminate\Console\Command;
 
 class BirthdayRewards extends Command
@@ -68,11 +68,7 @@ class BirthdayRewards extends Command
             $body = "{$count} customer menerima +{$bonusPoints} poin loyalty ulang tahun.";
             $recipients = User::notifyTargets(['*', 'view-loyalitas'])->get();
             foreach ($recipients as $user) {
-                Notification::make()
-                    ->title('Bonus Ulang Tahun')
-                    ->body($body)
-                    ->success()
-                    ->sendToDatabase($user);
+                $user->notify(new OperationalAlert('Bonus Ulang Tahun', $body, 'success'));
             }
             $this->info("Notifikasi dikirim ke {$recipients->count()} admin.");
         }
