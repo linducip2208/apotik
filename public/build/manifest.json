@@ -476,7 +476,7 @@
     "src": "_jetbrains-mono-700-normal-k5PzE07T.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-vraVEcY_.css",
+    "file": "assets/app-CcUpDHAk.css",
     "name": "app",
     "names": [
       "app.css"
@@ -484,17 +484,8 @@
     "src": "resources/css/app.css",
     "isEntry": true
   },
-  "resources/css/filament/admin/theme.css": {
-    "file": "assets/theme-Vw3FO-WF.css",
-    "name": "theme",
-    "names": [
-      "theme.css"
-    ],
-    "src": "resources/css/filament/admin/theme.css",
-    "isEntry": true
-  },
   "resources/css/portal.css": {
-    "file": "assets/portal-ChVbeNuI.css",
+    "file": "assets/portal-BG8cbRza.css",
     "name": "portal",
     "names": [
       "portal.css"

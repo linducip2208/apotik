@@ -77,13 +77,16 @@
 - Kunci tidak pernah tampil penuh (wizard: input sekali; sukses: domain
   saja; license page: domain/status/heartbeat).
 
-## 5. Migrasi Filament (Phase 8)
+## 5. Migrasi Filament (Phase 8) — SELESAI TOTAL
 
-- Provider di-unregister; `route:list --path=admin` hanya menyisakan
-  3 rute kompat milik web.php (redirect). Tidak ada sidebar/login Filament.
-- Kode `app/Filament/*` + views vendor dibiarkan di disk (riwayat +
-  library), tidak direferensikan runtime (audit grep: hanya referensi
-  internal Filament↔Filament).
+- Provider tidak diregistrasi; `route:list --path=admin` hanya 3 redirect kompat.
+- `app/Providers/Filament/` DIHAPUS, `resources/views/vendor/filament-*` DIHAPUS,
+  `resources/css/filament/` DIHAPUS (input vite dibuang + rebuild).
+- 2 test yang mem-pin permission Filament dimigrasi ke gate HTTP Tillora.
+- Tersisa & SENGAJA dipertahankan: paket composer filament/* (dipakai runtime
+  oleh `Filament\Notifications\Notification` di console commands +
+  `TablerFilamentIcons`), direktori `updatephp/` (staging tak dikenal —
+  bukan bagian autoload, tidak disentuh), dan dokumen historis.
 
 ## 6. Verifikasi final (batch hardening v2.7.0)
 

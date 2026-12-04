@@ -3,6 +3,21 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.10.0] - 2026-12-04
+
+### Fitur
+
+- Alur lupa password mandiri (email token, halaman brand, throttle,
+  password min 8) + tes; link "Lupa password?" kini fungsional.
+- Rating supplier diisolasi per outlet di Tillora (paritas gate Filament).
+- Hapus total kode mati Filament: `app/Providers/Filament`,
+  `resources/views/vendor/filament-*`, `resources/css/filament`
+  (input vite dibuang + rebuild); provider tidak diregistrasi.
+- White-label global: nama/warna/logo brand di seluruh chrome Tillora,
+  halaman publik, blog, PDF, error pages, login, manifest PWA.
+- Audit UI sistematis (`TilloraPageAuditTest`): 3 form `@json` inline
+  500 + kolom ambigu sales-overview diperbaiki.
+
 ## [2.9.0] - 2026-12-04
 
 ### Fitur

@@ -9,7 +9,6 @@ export default defineConfig({
             input: [
                 'resources/css/app.css',
                 'resources/css/portal.css',
-                'resources/css/filament/admin/theme.css',
                 'resources/js/app.js',
                 'resources/js/portal.js',
             ],
