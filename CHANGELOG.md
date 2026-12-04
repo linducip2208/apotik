@@ -3,6 +3,15 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.6.0] - 2026-12-04
+
+### Fitur
+
+- Master data di Tillora (`/app/master/*`): kategori, brand, satuan,
+  metode pembayaran — buat/ubah/hapus dengan validasi, slug otomatis,
+  dan proteksi hapus bila masih dipakai produk/transaksi.
+- Menu "Master data" di navigasi Katalog (desktop & mobile).
+
 ## [1.5.0] - 2026-12-04
 
 ### Fitur

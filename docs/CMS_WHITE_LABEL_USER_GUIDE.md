@@ -93,12 +93,12 @@ Tools                       | ✓ | ✓ | ✓ | sebagian | ✓
 Website & CMS               | ✓ | isi | lihat | — | —
 Admin (pengaturan)          | ✓ | ✓ | — | — | —
 
-| Peran | Website | Brand | Lisensi |
-|---|---|---|---|
-| Owner | penuh | kelola | kelola |
-| Manager | lihat/buat/edit | — | — |
-| Admin | lihat | — | — |
-| Kasir/Gudang | — | — | — |
+| Peran | Website | Brand | Lisensi | Master data |
+|---|---|---|---|---|
+| Owner | penuh | kelola | kelola | penuh |
+| Manager | lihat/buat/edit | — | — | lihat/buat/edit |
+| Admin | lihat | — | — | lihat |
+| Kasir/Gudang | — | — | — | — (kasir lihat stok via menu Inventori, bukan Master data) |
 
 Halaman di luar haknya mengembalikan 403. Kelola role & hak detail di
 **Admin → Users & tim** dan **Hak akses role** (butuh `edit-sistem`).

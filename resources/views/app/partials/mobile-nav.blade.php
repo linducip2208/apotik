@@ -101,6 +101,11 @@
                             <a class="mobile-nav-link" href="/app/product-categories"><i class="bi bi-tags"></i>Categories</a>
                             <a class="mobile-nav-link" href="/app/product-variants"><i class="bi bi-palette"></i>Variants</a>
                             <a class="mobile-nav-link" href="/app/product-pricing"><i class="bi bi-currency-dollar"></i>Pricing</a>
+                            <div class="mega-title">Master data</div>
+                            <a class="mobile-nav-link" href="/app/master/categories"><i class="bi bi-tags"></i>Kategori</a>
+                            <a class="mobile-nav-link" href="/app/master/brands"><i class="bi bi-award"></i>Brand</a>
+                            <a class="mobile-nav-link" href="/app/master/units"><i class="bi bi-rulers"></i>Satuan</a>
+                            <a class="mobile-nav-link" href="/app/master/payment-methods"><i class="bi bi-credit-card"></i>Pembayaran</a>
                             <div class="mega-title">Inventory</div>
                             <a class="mobile-nav-link" href="/app/inventory-overview"><i class="bi bi-boxes"></i>Inventory overview</a>
                             <a class="mobile-nav-link" href="/app/stock-levels"><i class="bi bi-bar-chart-steps"></i>Stock levels</a>

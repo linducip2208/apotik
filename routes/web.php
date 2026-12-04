@@ -297,6 +297,29 @@ Route::get('/app', [App\Http\Controllers\RetailDashboardController::class, 'inde
 Route::get('/app/{page}', [App\Http\Controllers\RetailPageController::class, 'show'])->name('tillora.page')->middleware('auth');
 Route::get('/tillora/{any}', fn ($any) => redirect('/app/'.$any))->where('any', '.*');
 
+// Master data di UI Tillora (kategori, brand, satuan, pembayaran).
+Route::prefix('/app/master')->middleware('auth')->name('master.')->group(function () {
+    Route::get('/categories', [App\Http\Controllers\MasterDataController::class, 'categories'])->name('categories');
+    Route::post('/categories', [App\Http\Controllers\MasterDataController::class, 'categoryStore'])->name('categories.store');
+    Route::put('/categories/{category}', [App\Http\Controllers\MasterDataController::class, 'categoryUpdate'])->name('categories.update');
+    Route::delete('/categories/{category}', [App\Http\Controllers\MasterDataController::class, 'categoryDestroy'])->name('categories.destroy');
+
+    Route::get('/brands', [App\Http\Controllers\MasterDataController::class, 'brands'])->name('brands');
+    Route::post('/brands', [App\Http\Controllers\MasterDataController::class, 'brandStore'])->name('brands.store');
+    Route::put('/brands/{brand}', [App\Http\Controllers\MasterDataController::class, 'brandUpdate'])->name('brands.update');
+    Route::delete('/brands/{brand}', [App\Http\Controllers\MasterDataController::class, 'brandDestroy'])->name('brands.destroy');
+
+    Route::get('/units', [App\Http\Controllers\MasterDataController::class, 'units'])->name('units');
+    Route::post('/units', [App\Http\Controllers\MasterDataController::class, 'unitStore'])->name('units.store');
+    Route::put('/units/{unit}', [App\Http\Controllers\MasterDataController::class, 'unitUpdate'])->name('units.update');
+    Route::delete('/units/{unit}', [App\Http\Controllers\MasterDataController::class, 'unitDestroy'])->name('units.destroy');
+
+    Route::get('/payment-methods', [App\Http\Controllers\MasterDataController::class, 'paymentMethods'])->name('payment-methods');
+    Route::post('/payment-methods', [App\Http\Controllers\MasterDataController::class, 'paymentMethodStore'])->name('payment-methods.store');
+    Route::put('/payment-methods/{method}', [App\Http\Controllers\MasterDataController::class, 'paymentMethodUpdate'])->name('payment-methods.update');
+    Route::delete('/payment-methods/{method}', [App\Http\Controllers\MasterDataController::class, 'paymentMethodDestroy'])->name('payment-methods.destroy');
+});
+
 // Kelola pengguna & hak akses role dari UI Tillora (gantikan kebingungan
 // bolak-balik /app vs /admin untuk urusan tim).
 Route::prefix('/app/team')->middleware('auth')->name('team.')->group(function () {
