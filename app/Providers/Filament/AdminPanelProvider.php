@@ -58,6 +58,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('People')->collapsed(false),
                 NavigationGroup::make('Reports')->collapsed(false),
                 NavigationGroup::make('Marketing')->collapsed(false),
+                NavigationGroup::make('Website & Brand')->collapsed(false),
                 NavigationGroup::make('Admin')->collapsed(false),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')

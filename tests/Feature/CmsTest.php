@@ -98,8 +98,7 @@ class CmsTest extends TestCase
         $this->assertFalse(BrandIdentity::canAccess());
     }
 
-    public function test_media_dirujuk_tidak_bisa_dihapus(): void
-    {
+    public function test_media_dirujuk_tidak_bisa_dihapus(): void    {
         Storage::fake('public');
         $media = CmsMedia::create([
             'filename' => 'promo.jpg', 'path' => 'cms/umum/promo.jpg',
@@ -124,5 +123,15 @@ class CmsTest extends TestCase
         $this->get('/sitemap-cms.xml')
             ->assertOk()
             ->assertSee('/halaman/tentang', false);
+    }
+
+    public function test_grup_website_brand_muncul_di_sidebar(): void
+    {
+        $this->actingAs($this->owner());
+
+        $response = $this->get('/admin/cms-pages')->assertOk();
+        $response->assertSee('Website & Brand');
+        $response->assertSee('Halaman');
+        $response->assertSee('Identitas Brand');
     }
 }
