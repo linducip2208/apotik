@@ -3,6 +3,18 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.9.0] - 2026-12-04
+
+### Fitur
+
+- Alur lupa password mandiri (token DB, email identitas brand, throttle,
+  password min 8) + halaman login/daftar diperbaiki (tanpa dead link).
+- Rating supplier diisolasi per outlet di Tillora (paritas gate Filament).
+- Hapus total sumber `app/Filament/*` + views `filament/*`; provider
+  dinonaktifkan permanen; tes otorisasi dimigrasi ke gate HTTP Tillora.
+- White-label: nama brand di title/header/sidebar/footer/struk/PDF/
+  error pages/blog/publik/login + theme-color + logo dinamis + fallback.
+
 ## [2.8.0] - 2026-12-04
 
 ### Fitur
