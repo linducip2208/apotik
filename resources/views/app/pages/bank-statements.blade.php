@@ -14,6 +14,7 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-light" href="/app/company-assets"><i class="bi bi-safe"></i> Aset</a>
+        <a class="btn btn-primary" href="/app/finance/bank-import/baru"><i class="bi bi-upload"></i>Impor CSV</a>
     </div>
 </div>
 

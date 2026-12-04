@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Account;
+use App\Models\BankStatement;
 use App\Models\Budget;
 use App\Models\CompanyAsset;
 use App\Models\Customer;
@@ -601,7 +602,6 @@ class FinanceController extends Controller
             'schedules.*.due_date' => 'required_with:schedules|date',
             'schedules.*.amount' => 'required_with:schedules|numeric|min:1',
         ]);
-
         $schedules = collect($data['schedules'] ?? [])
             ->filter(fn ($s) => ! empty($s['due_date']) && (float) ($s['amount'] ?? 0) > 0)
             ->values();
@@ -627,5 +627,93 @@ class FinanceController extends Controller
         });
 
         return redirect('/app/installments')->with('success', 'Cicilan dibuat.');
+    }
+
+    // ── Impor mutasi bank (CSV) ───────────────────────────────────
+
+    public function bankImportCreate()
+    {
+        $this->need('create-finance');
+
+        return view('app.pages.finance-bank-import-form', [
+            'outlets' => Outlet::where('active', true)->orderBy('name')->get(['id', 'name']),
+        ]);
+    }
+
+    public function bankImportStore(Request $request)
+    {
+        $this->need('create-finance');
+
+        $data = $request->validate([
+            'outlet_id' => 'required|exists:outlets,id',
+            'bank_name' => 'required|string|max:255',
+            'account_number' => 'required|string|max:100',
+            'file' => 'required|file|mimes:csv,txt|max:5120',
+        ]);
+
+        $handle = fopen($request->file('file')->getRealPath(), 'r');
+        $imported = 0;
+        $skipped = 0;
+        $failed = 0;
+        $first = true;
+        while (($row = fgetcsv($handle)) !== false) {
+            if ($first) {
+                $first = false;
+                $joined = strtolower(implode(' ', $row));
+                if (str_contains($joined, 'tanggal') || str_contains($joined, 'date') || str_contains($joined, 'deskripsi')) {
+                    continue; // baris header
+                }
+            }
+            // Kolom: tanggal, deskripsi, referensi?, debit, kredit, saldo?
+            $row = array_map('trim', $row);
+            if (count($row) < 3) {
+                $failed++;
+                continue;
+            }
+            try {
+                $date = date_create($row[0]) ?: null;
+                $desc = $row[1] ?? '';
+                $ref = $row[2] ?? null;
+                $debit = (float) str_replace([',', ' '], '', $row[3] ?? 0);
+                $credit = (float) str_replace([',', ' '], '', $row[4] ?? 0);
+                $balance = isset($row[5]) && $row[5] !== '' ? (float) str_replace([',', ' '], '', $row[5]) : null;
+                if (! $date || $desc === '' || ($debit <= 0 && $credit <= 0)) {
+                    $failed++;
+                    continue;
+                }
+                $exists = BankStatement::where('outlet_id', $data['outlet_id'])
+                    ->where('bank_name', $data['bank_name'])
+                    ->where('account_number', $data['account_number'])
+                    ->whereDate('transaction_date', $date->format('Y-m-d'))
+                    ->where('description', $desc)
+                    ->where('debit', $debit)->where('credit', $credit)
+                    ->exists();
+                if ($exists) {
+                    $skipped++;
+                    continue;
+                }
+                BankStatement::create([
+                    'outlet_id' => $data['outlet_id'],
+                    'bank_name' => $data['bank_name'],
+                    'account_number' => $data['account_number'],
+                    'transaction_date' => $date->format('Y-m-d'),
+                    'description' => $desc,
+                    'reference' => $ref ?: null,
+                    'debit' => $debit,
+                    'credit' => $credit,
+                    'balance' => $balance,
+                    'is_matched' => false,
+                ]);
+                $imported++;
+            } catch (\Throwable $e) {
+                $failed++;
+            }
+        }
+        fclose($handle);
+
+        return redirect('/app/bank-statements')->with(
+            'success',
+            "Impor selesai: {$imported} masuk, {$skipped} duplikat dilewati, {$failed} baris gagal."
+        );
     }
 }

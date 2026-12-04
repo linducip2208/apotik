@@ -3,6 +3,13 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.4.0] - 2026-12-04
+
+### Fitur
+
+- Impor mutasi bank (CSV) di Tillora: deteksi header, validasi baris,
+  duplikat dilewati otomatis, ringkasan hasil impor.
+
 ## [2.3.0] - 2026-12-04
 
 ### Fitur

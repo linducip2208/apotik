@@ -360,6 +360,9 @@ Route::prefix('/app/finance')->middleware('auth')->name('finance.')->group(funct
 
     Route::get('/installments/baru', [App\Http\Controllers\FinanceController::class, 'installmentCreate'])->name('installments.create');
     Route::post('/installments', [App\Http\Controllers\FinanceController::class, 'installmentStore'])->name('installments.store');
+
+    Route::get('/bank-import/baru', [App\Http\Controllers\FinanceController::class, 'bankImportCreate'])->name('bank-import.create');
+    Route::post('/bank-import', [App\Http\Controllers\FinanceController::class, 'bankImportStore'])->name('bank-import.store');
 });
 
 // CRUD Promo/Loyalitas di UI Tillora (diskon, grosir, kupon, bundling).

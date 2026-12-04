@@ -34,6 +34,7 @@ Legenda status:
 | Ops CRUD | /app/ops/* | absensi, provider, outlet, grup, notifikasi tandai-baca; karyawan via Teams |
 | Alur gudang | daftar PO + transfer | pesan/terima/batal PO; kirim/terima/batal transfer |
 | Retur | /app/sales/* | retur penjualan (guard kumulatif + stok/jurnal otomatis), retur supplier + halaman daftar |
+| Bank | /app/finance/bank-import/* | impor CSV mutasi (duplikat dilewati) |
 
 ## Redirect /admin → /app (single UI, v1.9.0)
 
