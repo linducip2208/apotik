@@ -15,7 +15,7 @@
                         <p class="page-subtitle">{{ number_format($totalCount) }} aturan konversi satuan antar unit.</p>
                     </div>
                     <div class="page-actions">
-                        <a class="btn btn-primary" href="/app/unit-conversions"><i class="bi bi-plus-lg"></i>Tambah</a>
+                        <a class="btn btn-primary" href="/app/supply/conversions/baru"><i class="bi bi-plus-lg"></i>Tambah</a>
                     </div>
                 </div>
 
@@ -32,7 +32,7 @@
                     <div class="card-header"><h2 class="card-title h6 mb-0">Daftar konversi</h2></div>
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
-                            <thead><tr><th>Dari</th><th>Ke</th><th class="table-num">Faktor</th><th>Produk</th></tr></thead>
+                            <thead><tr><th>Dari</th><th>Ke</th><th class="table-num">Faktor</th><th>Produk</th><th></th></tr></thead>
                             <tbody>
                                 @forelse($conversions as $c)
                                 <tr>
@@ -46,9 +46,15 @@
                                         <span class="text-muted">Semua produk</span>
                                         @endif
                                     </td>
+                                    <td class="text-end text-nowrap">
+                                        <a class="btn btn-ghost btn-sm" href="{{ route('supply.conversions.edit', $c) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
+                                        <form method="POST" action="{{ route('supply.conversions.destroy', $c) }}" class="d-inline" onsubmit="return confirm('Hapus konversi ini?')">
+                                            @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </td>
                                 </tr>
                                 @empty
-                                <tr><td colspan="4" class="text-center text-muted py-4">Belum ada konversi satuan. Tambahkan melalui halaman kelola konversi.</td></tr>
+                                <tr><td colspan="5" class="text-center text-muted py-4">Belum ada konversi satuan. <a href="/app/supply/conversions/baru">Tambah konversi</a>.</td></tr>
                                 @endforelse
                             </tbody>
                         </table>

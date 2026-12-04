@@ -14,6 +14,9 @@
         <h1 class="page-title">Coupons</h1>
         <p class="page-subtitle">Gift card &amp; kode kupon dari database — {{ number_format($totalCards,0,',','.') }} kode tercatat.</p>
     </div>
+    <div class="page-actions">
+        <a class="btn btn-primary" href="/app/promo/coupons/baru"><i class="bi bi-plus-lg"></i>Tambah kupon</a>
+    </div>
 </div>
 
 <div class="row g-app mb-4">
@@ -47,7 +50,7 @@
     @forelse($featured as $f)
     <div class="col-lg-4">
         <div class="coupon-ticket">
-            <div class="coupon-value"><strong>{{ $f->type === 'percent' ? rtrim(rtrim(number_format((float)$f->value,2), '0'), '.').'%' : tillora_rp($f->value) }}</strong><small>{{ $f->type === 'percent' ? 'OFF' : 'NOMINAL' }}</small></div>
+            <div class="coupon-value"><strong>{{ $f->type === 'discount_percent' ? rtrim(rtrim(number_format((float)$f->value,2), '0'), '.').'%' : tillora_rp($f->value) }}</strong><small>{{ $f->type === 'discount_percent' ? 'OFF' : 'NOMINAL' }}</small></div>
             <div class="coupon-body">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <span class="coupon-code">{{ $f->code }}</span>
@@ -74,19 +77,25 @@
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
-                    <thead><tr><th>Code</th><th>Value</th><th class="col-main">Pelanggan</th><th class="table-num">Terpakai</th><th>Berlaku s/d</th><th>Status</th></tr></thead>
+                    <thead><tr><th>Code</th><th>Value</th><th class="col-main">Pelanggan</th><th class="table-num">Terpakai</th><th>Berlaku s/d</th><th>Status</th><th></th></tr></thead>
                     <tbody>
                         @forelse($cards as $c)
                         <tr data-status="{{ $c->status }}">
                             <td><span class="coupon-code">{{ $c->code }}</span></td>
-                            <td class="fw-semibold">{{ $c->type === 'percent' ? rtrim(rtrim(number_format((float)$c->value,2),'0'),'.').'% off' : tillora_rp($c->value) }}</td>
+                            <td class="fw-semibold">{{ $c->type === 'discount_percent' ? rtrim(rtrim(number_format((float)$c->value,2),'0'),'.').'% off' : tillora_rp($c->value) }}</td>
                             <td>{{ $c->customer?->name ?? '—' }}</td>
                             <td class="table-num">{{ number_format($c->used_count,0,',','.') }}{{ $c->max_usage ? ' / '.number_format($c->max_usage,0,',','.') : '' }}</td>
                             <td>{{ $c->valid_until ? \Carbon\Carbon::parse($c->valid_until)->format('d M Y') : '—' }}</td>
                             <td><span class="status-badge {{ $c->status === 'active' ? 'status-success' : ($c->status === 'expired' ? 'status-neutral' : 'status-info') }}">{{ ucfirst($c->status) }}</span></td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-ghost btn-sm" href="{{ route('promo.coupons.edit', $c) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
+                                <form method="POST" action="{{ route('promo.coupons.destroy', $c) }}" class="d-inline" onsubmit="return confirm('Hapus kupon {{ $c->code }}?')">
+                                    @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
                         </tr>
                         @empty
-                        <tr><td colspan="6" class="text-center text-muted py-4">Belum ada kupon di database.</td></tr>
+                        <tr><td colspan="7" class="text-center text-muted py-4">Belum ada kupon di database. <a href="/app/promo/coupons/baru">Tambah kupon</a>.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

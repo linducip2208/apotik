@@ -16,7 +16,7 @@
         <p class="page-subtitle">Rekap kehadiran hari ini {{ $todayDate }} dan riwayat 60 catatan terakhir.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" href="/app/attendances"><i class="bi bi-plus-lg"></i>Tambah</a>
+        <a class="btn btn-primary" href="/app/ops/attendances/baru"><i class="bi bi-plus-lg"></i>Tambah</a>
     </div>
 </div>
 
@@ -95,6 +95,7 @@
                     <th>Jam keluar</th>
                     <th>Outlet</th>
                     <th>Status</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
@@ -116,9 +117,14 @@
                     <td>{{ $a->clock_out ?: '—' }}</td>
                     <td>{{ optional($a->outlet)->name ?: '—' }}</td>
                     <td><span class="status-badge {{ $badge }}">{{ ucfirst($a->status ?: '—') }}</span></td>
+                    <td class="text-end">
+                        <form method="POST" action="{{ route('ops.attendances.destroy', $a) }}" class="d-inline" onsubmit="return confirm('Hapus catatan ini?')">
+                            @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
                 </tr>
                 @empty
-                <tr><td colspan="6" class="text-center text-muted py-4">Belum ada catatan kehadiran.</td></tr>
+                <tr><td colspan="7" class="text-center text-muted py-4">Belum ada catatan kehadiran. <a href="/app/ops/attendances/baru">Catat kehadiran</a>.</td></tr>
                 @endforelse
             </tbody>
         </table>

@@ -14,6 +14,10 @@
         <h1 class="page-title">Loyalty Program</h1>
         <p class="page-subtitle">Membership tiers, rewards and circulating points.</p>
     </div>
+    <div class="page-actions">
+        <a class="btn btn-primary" href="/app/promo/tiers/baru"><i class="bi bi-plus-lg"></i>Tambah tier</a>
+        <a class="btn btn-light" href="/app/promo/rewards/baru"><i class="bi bi-gift"></i>Tambah reward</a>
+    </div>
 </div>
 
 <div class="row g-app mb-4">
@@ -43,7 +47,7 @@
             <div class="table-toolbar"><h2 class="h6 mb-0">Membership tiers</h2></div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
-                    <thead><tr><th>Tier</th><th class="table-num">Min. spent</th><th class="table-num">Members</th><th class="table-num">Multiplier</th></tr></thead>
+                    <thead><tr><th>Tier</th><th class="table-num">Min. spent</th><th class="table-num">Members</th><th class="table-num">Multiplier</th><th></th></tr></thead>
                     <tbody>
                         @forelse($tiers as $t)
                         <tr>
@@ -51,9 +55,15 @@
                             <td class="table-num">Rp {{ number_format($t->min_spent,0,',','.') }}</td>
                             <td class="table-num">{{ number_format($t->customers_count) }}</td>
                             <td class="table-num">×{{ $t->point_multiplier }}</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-ghost btn-sm" href="{{ route('promo.tiers.edit', $t) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
+                                <form method="POST" action="{{ route('promo.tiers.destroy', $t) }}" class="d-inline" onsubmit="return confirm('Hapus tier {{ $t->name }}?')">
+                                    @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
                         </tr>
                         @empty
-                        <tr><td colspan="4" class="text-center text-muted py-4">Belum ada tier keanggotaan.</td></tr>
+                        <tr><td colspan="5" class="text-center text-muted py-4">Belum ada tier keanggotaan. <a href="/app/promo/tiers/baru">Tambah tier</a>.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -65,16 +75,22 @@
             <div class="table-toolbar"><h2 class="h6 mb-0">Rewards</h2></div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
-                    <thead><tr><th>Reward</th><th class="table-num">Points</th><th>Status</th></tr></thead>
+                    <thead><tr><th>Reward</th><th class="table-num">Points</th><th>Status</th><th></th></tr></thead>
                     <tbody>
                         @forelse($rewards as $rw)
                         <tr>
                             <td><span class="cell-title">{{ $rw->name }}</span><small class="d-block text-muted">{{ $rw->discount_type }} · {{ $rw->discount_value }}</small></td>
                             <td class="table-num">{{ number_format($rw->points_required) }}</td>
                             <td><span class="status-badge {{ $rw->active ? 'status-success' : 'status-neutral' }}">{{ $rw->active ? 'Active' : 'Inactive' }}</span></td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-ghost btn-sm" href="{{ route('promo.rewards.edit', $rw) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
+                                <form method="POST" action="{{ route('promo.rewards.destroy', $rw) }}" class="d-inline" onsubmit="return confirm('Hapus reward {{ $rw->name }}?')">
+                                    @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
                         </tr>
                         @empty
-                        <tr><td colspan="3" class="text-center text-muted py-4">Belum ada reward loyalitas.</td></tr>
+                        <tr><td colspan="4" class="text-center text-muted py-4">Belum ada reward loyalitas. <a href="/app/promo/rewards/baru">Tambah reward</a>.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

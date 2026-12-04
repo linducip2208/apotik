@@ -16,7 +16,7 @@
         <p class="page-subtitle">Piutang cicilan dan jadwal pembayaran dari database.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" href="/app/installments"><i class="bi bi-plus-lg"></i>Tambah</a>
+        <a class="btn btn-primary" href="/app/finance/installments/baru"><i class="bi bi-plus-lg"></i>Tambah</a>
     </div>
 </div>
 

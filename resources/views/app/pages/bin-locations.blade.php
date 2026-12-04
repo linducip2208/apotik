@@ -15,7 +15,7 @@
         <p class="page-subtitle">Lokasi rak/bin gudang beserta jumlah produk di tiap lokasi.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" href="/app/bin-locations"><i class="bi bi-plus-lg"></i>Tambah</a>
+        <a class="btn btn-primary" href="/app/supply/bins/baru"><i class="bi bi-plus-lg"></i>Tambah</a>
     </div>
 </div>
 
@@ -57,7 +57,7 @@
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
-                    <thead><tr><th>Kode</th><th>Nama</th><th>Zona</th><th>Outlet</th><th class="table-num">Produk</th><th>Status</th></tr></thead>
+                    <thead><tr><th>Kode</th><th>Nama</th><th>Zona</th><th>Outlet</th><th class="table-num">Produk</th><th>Status</th><th></th></tr></thead>
                     <tbody>
                         @forelse($bins as $b)
                         <tr>
@@ -73,9 +73,15 @@
                                 <span class="status-badge status-danger">Nonaktif</span>
                                 @endif
                             </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-ghost btn-sm" href="{{ route('supply.bins.edit', $b) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
+                                <form method="POST" action="{{ route('supply.bins.destroy', $b) }}" class="d-inline" onsubmit="return confirm('Hapus bin {{ $b->code }}?')">
+                                    @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
                         </tr>
                         @empty
-                        <tr><td colspan="6" class="text-center text-muted py-4">Belum ada lokasi bin.</td></tr>
+                        <tr><td colspan="7" class="text-center text-muted py-4">Belum ada lokasi bin. <a href="/app/supply/bins/baru">Tambah bin</a>.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

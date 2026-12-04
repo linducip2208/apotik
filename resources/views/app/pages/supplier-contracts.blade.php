@@ -15,7 +15,7 @@
         <p class="page-subtitle">Kontrak kerja sama supplier beserta nilai, masa berlaku, dan yang segera kedaluwarsa.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" href="/app/supplier-contracts"><i class="bi bi-plus-lg"></i>Tambah</a>
+        <a class="btn btn-primary" href="/app/supply/contracts/baru"><i class="bi bi-plus-lg"></i>Tambah</a>
     </div>
 </div>
 
@@ -83,7 +83,7 @@
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
-                    <thead><tr><th>Nomor Kontrak</th><th>Supplier</th><th>Status</th><th class="table-num">Nilai</th><th>Masa Berlaku</th></tr></thead>
+                    <thead><tr><th>Nomor Kontrak</th><th>Supplier</th><th>Status</th><th class="table-num">Nilai</th><th>Masa Berlaku</th><th></th></tr></thead>
                     <tbody>
                         @forelse($contracts as $ct)
                         <tr>
@@ -92,9 +92,15 @@
                             <td><span class="status-badge">{{ ucfirst($ct->status) }}</span></td>
                             <td class="table-num fw-semibold">{{ tillora_rp($ct->value) }}</td>
                             <td>{{ $ct->start_date?->format('d M Y') ?? '—' }} – {{ $ct->end_date?->format('d M Y') ?? '—' }}</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-ghost btn-sm" href="{{ route('supply.contracts.edit', $ct) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
+                                <form method="POST" action="{{ route('supply.contracts.destroy', $ct) }}" class="d-inline" onsubmit="return confirm('Hapus kontrak {{ $ct->contract_number }}?')">
+                                    @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
                         </tr>
                         @empty
-                        <tr><td colspan="5" class="text-center text-muted py-4">Belum ada kontrak supplier.</td></tr>
+                        <tr><td colspan="6" class="text-center text-muted py-4">Belum ada kontrak supplier. <a href="/app/supply/contracts/baru">Tambah kontrak</a>.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

@@ -14,6 +14,9 @@
         <h1 class="page-title">Stores</h1>
         <p class="page-subtitle">Outlet performance for {{ $month }}/{{ $year }} — {{ tillora_rp($totalRevenue) }} from {{ number_format($totalTrx) }} transactions.</p>
     </div>
+    <div class="page-actions">
+        <a class="btn btn-primary" href="/app/ops/outlets/baru"><i class="bi bi-plus-lg"></i>Tambah toko</a>
+    </div>
 </div>
 
 <div class="row g-app">
@@ -29,6 +32,12 @@
                     <span class="status-badge status-success no-dot">{{ $s['outlet']->code }}</span>
                 </div>
                 <p class="text-muted small mb-3">{{ $s['outlet']->address ?? '—' }} · {{ $s['outlet']->phone ?? '—' }}</p>
+                <div class="d-flex gap-2 mb-3">
+                    <a class="btn btn-ghost btn-sm" href="{{ route('ops.outlets.edit', $s['outlet']) }}"><i class="bi bi-pencil"></i>Ubah</a>
+                    @if(!$s['outlet']->active)
+                    <span class="status-badge status-neutral">Nonaktif</span>
+                    @endif
+                </div>
                 <div class="rank-bar mb-2"><span style="width: {{ $pct }}%"></span></div>
                 <ul class="legend-list">
                     <li><span>Revenue MTD</span><strong>{{ tillora_rp($s['revenue']) }}</strong></li>

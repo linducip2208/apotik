@@ -13,6 +13,9 @@
         <h1 class="page-title">Promotions</h1>
         <p class="page-subtitle">Paket bundle &amp; promo gift card yang sedang berjalan · data asli.</p>
     </div>
+    <div class="page-actions">
+        <a class="btn btn-primary" href="/app/promo/bundles/baru"><i class="bi bi-plus-lg"></i>Buat bundling</a>
+    </div>
 </div>
 
 <div class="row g-app mb-4">
@@ -40,7 +43,7 @@
     <div class="card-header"><div><h2 class="card-title">Bundles</h2><p class="card-subtitle">Paket hemat beserta hematnya vs harga normal · data asli</p></div></div>
     <div class="table-responsive">
         <table class="table table-hover align-middle">
-            <thead><tr><th class="col-main">Bundle</th><th class="table-num">Item</th><th class="table-num">Harga bundle</th><th class="table-num">Harga normal</th><th class="table-num">Hemat</th><th>Periode</th><th>Status</th></tr></thead>
+            <thead><tr><th class="col-main">Bundle</th><th class="table-num">Item</th><th class="table-num">Harga bundle</th><th class="table-num">Harga normal</th><th class="table-num">Hemat</th><th>Periode</th><th>Status</th><th></th></tr></thead>
             <tbody>
                 @forelse($bundles as $b)
                 <tr>
@@ -51,9 +54,14 @@
                     <td class="table-num text-success fw-semibold">{{ tillora_rp($b->saving) }} <small>({{ $b->saving_pct }}%)</small></td>
                     <td class="text-muted">{{ $b->start_date ? \Carbon\Carbon::parse($b->start_date)->format('d M Y') : '—' }} – {{ $b->end_date ? \Carbon\Carbon::parse($b->end_date)->format('d M Y') : '—' }}</td>
                     <td><span class="status-badge {{ $b->active ? 'status-success' : 'status-neutral' }}">{{ $b->active ? 'Active' : 'Inactive' }}</span></td>
+                    <td class="text-end">
+                        <form method="POST" action="{{ route('promo.bundles.destroy', $b) }}" class="d-inline" onsubmit="return confirm('Hapus bundling {{ $b->name }}?')">
+                            @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
                 </tr>
                 @empty
-                <tr><td colspan="7" class="text-center text-muted py-4">Belum ada bundle di database.</td></tr>
+                <tr><td colspan="8" class="text-center text-muted py-4">Belum ada bundle di database. <a href="/app/promo/bundles/baru">Buat bundling</a>.</td></tr>
                 @endforelse
             </tbody>
         </table>

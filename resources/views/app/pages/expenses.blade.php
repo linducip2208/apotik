@@ -14,7 +14,7 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-light" href="/app/budgets"><i class="bi bi-piggy-bank"></i> Anggaran</a>
-        <a class="btn btn-primary" href="/app/expenses"><i class="bi bi-plus-lg"></i> Tambah biaya</a>
+        <a class="btn btn-primary" href="/app/finance/expenses/baru"><i class="bi bi-plus-lg"></i> Tambah biaya</a>
     </div>
 </div>
 
@@ -67,7 +67,7 @@
     <div class="card-header"><div><h2 class="card-title">Pengeluaran terbaru</h2><p class="card-subtitle">60 terakhir · terbaru dulu</p></div></div>
     <div class="table-responsive" style="max-height:560px;overflow:auto;">
         <table class="table table-hover align-middle">
-            <thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Outlet</th><th>Oleh</th><th class="table-num">Jumlah</th></tr></thead>
+            <thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Outlet</th><th>Oleh</th><th class="table-num">Jumlah</th><th></th></tr></thead>
             <tbody>
                 @forelse($rows as $e)
                 <tr>
@@ -77,9 +77,15 @@
                     <td class="small text-muted">{{ $e->outlet ? $e->outlet->name : '-' }}</td>
                     <td class="small text-muted">{{ $e->user ? $e->user->name : '-' }}</td>
                     <td class="table-num fw-semibold">{{ tillora_rp($e->amount) }}</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-ghost btn-sm" href="{{ route('finance.expenses.edit', $e) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
+                        <form method="POST" action="{{ route('finance.expenses.destroy', $e) }}" class="d-inline" onsubmit="return confirm('Hapus biaya ini?')">
+                            @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
                 </tr>
                 @empty
-                <tr><td colspan="6" class="text-center text-muted py-4">Belum ada data pengeluaran.</td></tr>
+                <tr><td colspan="7" class="text-center text-muted py-4">Belum ada data pengeluaran. <a href="/app/finance/expenses/baru">Catat biaya pertama</a>.</td></tr>
                 @endforelse
             </tbody>
         </table>

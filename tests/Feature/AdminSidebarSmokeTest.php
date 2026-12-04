@@ -22,6 +22,10 @@ class AdminSidebarSmokeTest extends TestCase
         $this->actingAs($owner)->get('/admin/orders')->assertRedirect('/app/sales-list');
         $this->actingAs($owner)->get('/admin/users')->assertRedirect('/app/team/users');
         $this->actingAs($owner)->get('/admin/cms-pages')->assertRedirect('/app/website/pages');
+        $this->actingAs($owner)->get('/admin/journal-entries')->assertRedirect('/app/journal-entries');
+        $this->actingAs($owner)->get('/admin/gift-cards')->assertRedirect('/app/coupons');
+        $this->actingAs($owner)->get('/admin/outlets')->assertRedirect('/app/stores-list');
+        $this->actingAs($owner)->get('/admin/purchase-requisitions')->assertRedirect('/app/purchase-requisitions');
         $this->actingAs($owner)->get('/admin/tidak-ada-xyz')->assertRedirect('/app');
 
         // Halaman Tillora tujuan tetap merender data asli.

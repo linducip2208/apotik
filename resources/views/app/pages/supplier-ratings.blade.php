@@ -16,7 +16,7 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-light" href="/app/suppliers-list"><i class="bi bi-truck"></i>Suppliers</a>
-        <a class="btn btn-primary" href="/app/supplier-ratings"><i class="bi bi-plus-lg"></i>Tambah</a>
+        <a class="btn btn-primary" href="/app/supply/ratings/baru"><i class="bi bi-plus-lg"></i>Tambah</a>
     </div>
 </div>
 
@@ -81,7 +81,7 @@
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
-                    <thead><tr><th>Supplier</th><th class="table-num">Tepat Waktu</th><th class="table-num">Kualitas</th><th class="table-num">Harga</th><th class="table-num">Komunikasi</th><th class="table-num">Rata-rata</th><th>Tanggal</th></tr></thead>
+                    <thead><tr><th>Supplier</th><th class="table-num">Tepat Waktu</th><th class="table-num">Kualitas</th><th class="table-num">Harga</th><th class="table-num">Komunikasi</th><th class="table-num">Rata-rata</th><th>Tanggal</th><th></th></tr></thead>
                     <tbody>
                         @forelse($ratings as $rt)
                         <tr>
@@ -92,9 +92,14 @@
                             <td class="table-num">{{ number_format($rt->communication, 1) }}</td>
                             <td class="table-num fw-semibold">{{ number_format($rt->avg_score, 1) }} / 5</td>
                             <td>{{ $rt->created_at?->format('d M Y') }}</td>
+                            <td class="text-end">
+                                <form method="POST" action="{{ route('supply.ratings.destroy', $rt) }}" class="d-inline" onsubmit="return confirm('Hapus penilaian ini?')">
+                                    @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
                         </tr>
                         @empty
-                        <tr><td colspan="7" class="text-center text-muted py-4">Belum ada penilaian supplier.</td></tr>
+                        <tr><td colspan="8" class="text-center text-muted py-4">Belum ada penilaian supplier. <a href="/app/supply/ratings/baru">Nilai supplier</a>.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

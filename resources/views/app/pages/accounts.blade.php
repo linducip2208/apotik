@@ -14,7 +14,7 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-light" href="/app/journal-entries"><i class="bi bi-journal-text"></i> Jurnal</a>
-        <a class="btn btn-primary" href="/app/accounts"><i class="bi bi-plus-lg"></i> Tambah akun</a>
+        <a class="btn btn-primary" href="/app/finance/accounts/baru"><i class="bi bi-plus-lg"></i> Tambah akun</a>
     </div>
 </div>
 
@@ -66,7 +66,7 @@
             </div>
             <div class="table-responsive" style="max-height:560px;overflow:auto;">
                 <table class="table table-hover align-middle">
-                    <thead><tr><th>Kode</th><th>Nama</th><th>Tipe</th><th>Induk</th><th>Status</th><th class="table-num">Debit</th><th class="table-num">Kredit</th><th class="table-num">Saldo</th></tr></thead>
+                    <thead><tr><th>Kode</th><th>Nama</th><th>Tipe</th><th>Induk</th><th>Status</th><th class="table-num">Debit</th><th class="table-num">Kredit</th><th class="table-num">Saldo</th><th></th></tr></thead>
                     <tbody>
                         @forelse($rows as $a)
                         <tr>
@@ -84,9 +84,16 @@
                             <td class="table-num">{{ tillora_rp($a->total_debit) }}</td>
                             <td class="table-num">{{ tillora_rp($a->total_credit) }}</td>
                             <td class="table-num fw-semibold">{{ tillora_rp($a->saldo) }}</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-ghost btn-sm" href="{{ route('finance.accounts.edit', $a) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
+                                <form method="POST" action="{{ route('finance.accounts.destroy', $a) }}" class="d-inline" onsubmit="return confirm('Hapus akun {{ $a->code }}?')">
+                                    @csrf @method('DELETE')
+                                    <button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
                         </tr>
                         @empty
-                        <tr><td colspan="8" class="text-center text-muted py-4">Belum ada akun. Tambahkan akun baru melalui Filament.</td></tr>
+                        <tr><td colspan="9" class="text-center text-muted py-4">Belum ada akun. <a href="/app/finance/accounts/baru">Tambah akun pertama</a>.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

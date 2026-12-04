@@ -15,7 +15,7 @@
         <p class="page-subtitle">Perintah perakitan produk beserta bahan yang dipakai dan status pengerjaan.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" href="/app/assembly-orders"><i class="bi bi-plus-lg"></i>Buat baru</a>
+        <a class="btn btn-primary" href="/app/supply/assembly/baru"><i class="bi bi-plus-lg"></i>Buat baru</a>
     </div>
 </div>
 
@@ -64,7 +64,7 @@
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
-                    <thead><tr><th>Nomor</th><th>Produk</th><th>Outlet</th><th>Status</th><th class="table-num">Qty</th><th>Bahan</th><th>Selesai</th></tr></thead>
+                    <thead><tr><th>Nomor</th><th>Produk</th><th>Outlet</th><th>Status</th><th class="table-num">Qty</th><th>Bahan</th><th>Selesai</th><th></th></tr></thead>
                     <tbody>
                         @forelse($orders as $a)
                         <tr>
@@ -75,9 +75,16 @@
                             <td class="table-num">{{ number_format($a->quantity) }}</td>
                             <td><small class="text-muted">{{ $a->material_summary }}</small></td>
                             <td>{{ $a->completed_at?->format('d M Y') ?? '—' }}</td>
+                            <td class="text-end">
+                                @if($a->status === 'draft')
+                                <form method="POST" action="{{ route('supply.assembly.destroy', $a) }}" class="d-inline" onsubmit="return confirm('Hapus draft {{ $a->assembly_number }}?')">
+                                    @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                                </form>
+                                @endif
+                            </td>
                         </tr>
                         @empty
-                        <tr><td colspan="7" class="text-center text-muted py-4">Belum ada assembly order.</td></tr>
+                        <tr><td colspan="8" class="text-center text-muted py-4">Belum ada assembly order. <a href="/app/supply/assembly/baru">Buat order</a>.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

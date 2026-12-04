@@ -16,6 +16,7 @@
                     </div>
                     <div class="page-actions">
                         <a class="btn btn-light" href="/app/products-list"><i class="bi bi-box"></i>Products</a>
+                        <a class="btn btn-primary" href="/app/supply/serials/baru"><i class="bi bi-plus-lg"></i>Daftarkan</a>
                     </div>
                 </div>
 
@@ -56,7 +57,7 @@
                     </form>
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
-                            <thead><tr><th>Serial</th><th>Produk</th><th>Outlet</th><th>Status</th><th>Garansi s/d</th></tr></thead>
+                            <thead><tr><th>Serial</th><th>Produk</th><th>Outlet</th><th>Status</th><th>Garansi s/d</th><th></th></tr></thead>
                             <tbody>
                                 @forelse($serials as $s)
                                 <tr>
@@ -81,9 +82,15 @@
                                         @endif
                                     </td>
                                     <td>{{ $s->warranty_expires_at ? $s->warranty_expires_at->format('d M Y') : '-' }}</td>
+                                    <td class="text-end text-nowrap">
+                                        <a class="btn btn-ghost btn-sm" href="{{ route('supply.serials.edit', $s) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
+                                        <form method="POST" action="{{ route('supply.serials.destroy', $s) }}" class="d-inline" onsubmit="return confirm('Hapus seri ini?')">
+                                            @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </td>
                                 </tr>
                                 @empty
-                                <tr><td colspan="5" class="text-center text-muted py-4">Belum ada nomor seri yang cocok dengan pencarian.</td></tr>
+                                <tr><td colspan="6" class="text-center text-muted py-4">Belum ada nomor seri yang cocok dengan pencarian. <a href="/app/supply/serials/baru">Daftarkan seri</a>.</td></tr>
                                 @endforelse
                             </tbody>
                         </table>

@@ -14,7 +14,7 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-light" href="/app/accounts"><i class="bi bi-diagram-3"></i> Akun</a>
-        <a class="btn btn-primary" href="/app/journal-entries"><i class="bi bi-plus-lg"></i> Tambah jurnal</a>
+        <a class="btn btn-primary" href="/app/finance/journals/baru"><i class="bi bi-plus-lg"></i> Tambah jurnal</a>
     </div>
 </div>
 
@@ -65,7 +65,7 @@
     </div>
     <div class="table-responsive" style="max-height:560px;overflow:auto;">
         <table class="table table-hover align-middle">
-            <thead><tr><th>Nomor</th><th>Tanggal</th><th>Keterangan</th><th>Status</th><th class="table-num">Debit</th><th class="table-num">Kredit</th><th>Rincian akun</th></tr></thead>
+            <thead><tr><th>Nomor</th><th>Tanggal</th><th>Keterangan</th><th>Status</th><th class="table-num">Debit</th><th class="table-num">Kredit</th><th>Rincian akun</th><th></th></tr></thead>
             <tbody>
                 @forelse($rows as $j)
                 <tr>
@@ -88,9 +88,24 @@
                         <div>-</div>
                         @endforelse
                     </td>
+                    <td class="text-end text-nowrap">
+                        @if($j->status === 'draft')
+                        <a class="btn btn-ghost btn-sm" href="{{ route('finance.journals.edit', $j) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
+                        <form method="POST" action="{{ route('finance.journals.post', $j) }}" class="d-inline" onsubmit="return confirm('Posting jurnal {{ $j->journal_number }}?')">
+                            @csrf<button class="btn btn-ghost btn-sm text-success" type="submit" title="Posting"><i class="bi bi-check-circle"></i></button>
+                        </form>
+                        <form method="POST" action="{{ route('finance.journals.destroy', $j) }}" class="d-inline" onsubmit="return confirm('Hapus draft {{ $j->journal_number }}?')">
+                            @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                        </form>
+                        @elseif($j->status === 'posted')
+                        <form method="POST" action="{{ route('finance.journals.void', $j) }}" class="d-inline" onsubmit="return confirm('Void jurnal {{ $j->journal_number }}?')">
+                            @csrf<button class="btn btn-ghost btn-sm text-warning" type="submit" title="Void"><i class="bi bi-x-circle"></i></button>
+                        </form>
+                        @endif
+                    </td>
                 </tr>
                 @empty
-                <tr><td colspan="7" class="text-center text-muted py-4">Belum ada jurnal pada periode ini.</td></tr>
+                <tr><td colspan="8" class="text-center text-muted py-4">Belum ada jurnal pada periode ini. <a href="/app/finance/journals/baru">Buat jurnal pertama</a>.</td></tr>
                 @endforelse
             </tbody>
         </table>

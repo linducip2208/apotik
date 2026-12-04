@@ -15,7 +15,7 @@
         <p class="page-subtitle">Stok dan nilai bahan baku produksi beserta yang perlu restock.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" href="/app/raw-materials"><i class="bi bi-plus-lg"></i>Tambah</a>
+        <a class="btn btn-primary" href="/app/supply/materials/baru"><i class="bi bi-plus-lg"></i>Tambah</a>
     </div>
 </div>
 
@@ -64,7 +64,7 @@
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
-                    <thead><tr><th>Material</th><th>Outlet</th><th class="table-num">Stok</th><th class="table-num">Min</th><th class="table-num">Biaya / Satuan</th><th class="table-num">Nilai Stok</th><th>Status</th></tr></thead>
+                    <thead><tr><th>Material</th><th>Outlet</th><th class="table-num">Stok</th><th class="table-num">Min</th><th class="table-num">Biaya / Satuan</th><th class="table-num">Nilai Stok</th><th>Status</th><th></th></tr></thead>
                     <tbody>
                         @forelse($materials as $m)
                         <tr>
@@ -81,9 +81,15 @@
                                 <span class="status-badge status-success">Aman</span>
                                 @endif
                             </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-ghost btn-sm" href="{{ route('supply.materials.edit', $m) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
+                                <form method="POST" action="{{ route('supply.materials.destroy', $m) }}" class="d-inline" onsubmit="return confirm('Hapus {{ $m->name }}?')">
+                                    @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
                         </tr>
                         @empty
-                        <tr><td colspan="7" class="text-center text-muted py-4">Belum ada data bahan baku.</td></tr>
+                        <tr><td colspan="8" class="text-center text-muted py-4">Belum ada data bahan baku. <a href="/app/supply/materials/baru">Tambah bahan</a>.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

@@ -15,7 +15,7 @@
                         <p class="page-subtitle">{{ number_format($totalCount) }} provider pembayaran terdaftar.</p>
                     </div>
                     <div class="page-actions">
-                        <a class="btn btn-primary" href="/app/providers"><i class="bi bi-plus-lg"></i>Tambah</a>
+                        <a class="btn btn-primary" href="/app/ops/providers/baru"><i class="bi bi-plus-lg"></i>Tambah</a>
                     </div>
                 </div>
 
@@ -44,7 +44,7 @@
                     <div class="card-header"><h2 class="card-title h6 mb-0">Daftar provider</h2></div>
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
-                            <thead><tr><th>Provider</th><th>Tipe</th><th>Status</th><th>Default</th><th>Metode pembayaran</th></tr></thead>
+                            <thead><tr><th>Provider</th><th>Tipe</th><th>Status</th><th>Default</th><th>Metode pembayaran</th><th></th></tr></thead>
                             <tbody>
                                 @forelse($providers as $p)
                                 <tr>
@@ -71,9 +71,15 @@
                                         <span class="text-muted">Belum ada metode</span>
                                         @endforelse
                                     </td>
+                                    <td class="text-end text-nowrap">
+                                        <a class="btn btn-ghost btn-sm" href="{{ route('ops.providers.edit', $p) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
+                                        <form method="POST" action="{{ route('ops.providers.destroy', $p) }}" class="d-inline" onsubmit="return confirm('Hapus provider {{ $p->name }}?')">
+                                            @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </td>
                                 </tr>
                                 @empty
-                                <tr><td colspan="5" class="text-center text-muted py-4">Belum ada provider pembayaran. Tambahkan melalui halaman kelola provider.</td></tr>
+                                <tr><td colspan="6" class="text-center text-muted py-4">Belum ada provider pembayaran. <a href="/app/ops/providers/baru">Tambah provider</a>.</td></tr>
                                 @endforelse
                             </tbody>
                         </table>

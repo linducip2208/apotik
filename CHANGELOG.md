@@ -3,6 +3,29 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.0.0] - 2026-12-04
+
+### Fitur
+
+- CRUD Finance penuh di Tillora (`/app/finance/*`): akun (guard
+  anak/jurnal/terkunci), jurnal berimbang (draft→posting→void),
+  biaya (auto-post jurnal), anggaran (unik per outlet+tahun+bulan),
+  kurs (unik per mata uang+tanggal), aset (kode otomatis + depresiasi),
+  deposit (saldo pelanggan terkoreksi), cicilan (header + jadwal).
+- CRUD Supply di Tillora (`/app/supply/*`): PR (draft→diajukan),
+  kontrak, rating (rata-rata otomatis), konsinyasi, bahan baku,
+  assembly (header + bahan), bin (guard produk), serial/IMEI,
+  konversi satuan.
+- CRUD Promo/Loyalitas di Tillora (`/app/promo/*`): template diskon
+  (termasuk BOGO & happy hour), harga grosir, kupon (guard terpakai),
+  bundling (header + isi + estimasi hemat), varian (SKU otomatis),
+  tier (guard pelanggan), reward.
+- CRUD Operasional di Tillora (`/app/ops/*`): absensi, provider
+  (kunci terenkripsi), outlet (nonaktif bila terpakai, bukan hapus),
+  grup pelanggan (guard pelanggan); karyawan → Teams.
+- Peta redirect `/admin/*` dilengkapi 25 slug baru; badge status aset
+  & tipe kupon di daftar diperbaiki mengikuti enum DB.
+
 ## [1.9.0] - 2026-12-04
 
 ### Fitur

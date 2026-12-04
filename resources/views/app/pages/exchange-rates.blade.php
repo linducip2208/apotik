@@ -14,7 +14,7 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-light" href="/app/bank-statements"><i class="bi bi-bank"></i> Mutasi bank</a>
-        <a class="btn btn-primary" href="/app/exchange-rates"><i class="bi bi-plus-lg"></i> Tambah kurs</a>
+        <a class="btn btn-primary" href="/app/finance/rates/baru"><i class="bi bi-plus-lg"></i> Tambah kurs</a>
     </div>
 </div>
 
@@ -33,8 +33,8 @@
     </div>
     <div class="col-6 col-xl-4">
         <div class="card kpi-card grad-mint">
-            <div class="kpi-top"><div class="min-w-0"><div class="kpi-label">Kelola via Filament</div><div class="kpi-value">Admin</div></div><span class="icon-box tone-success"><i class="bi bi-gear"></i></span></div>
-            <div class="kpi-foot"><span>tambah / ubah kurs di panel admin</span></div>
+            <div class="kpi-top"><div class="min-w-0"><div class="kpi-label">Kelola di Tillora</div><div class="kpi-value">CRUD</div></div><span class="icon-box tone-success"><i class="bi bi-gear"></i></span></div>
+            <div class="kpi-foot"><span>tambah / ubah / hapus kurs di sini</span></div>
         </div>
     </div>
 </div>
@@ -60,16 +60,22 @@
             <div class="card-header"><div><h2 class="card-title">Riwayat kurs</h2><p class="card-subtitle">Tanggal berlaku terbaru dulu</p></div></div>
             <div class="table-responsive" style="max-height:560px;overflow:auto;">
                 <table class="table table-hover align-middle">
-                    <thead><tr><th>Mata uang</th><th class="table-num">Kurs (Rp)</th><th>Tanggal berlaku</th></tr></thead>
+                    <thead><tr><th>Mata uang</th><th class="table-num">Kurs (Rp)</th><th>Tanggal berlaku</th><th></th></tr></thead>
                     <tbody>
                         @forelse($rows as $x)
                         <tr>
                             <td><span class="badge bg-light text-dark">{{ $x->currency }}</span></td>
                             <td class="table-num fw-semibold">{{ tillora_rp($x->rate) }}</td>
                             <td>{{ $x->effective_date ? $x->effective_date->format('d M Y') : '-' }}</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-ghost btn-sm" href="{{ route('finance.rates.edit', $x) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
+                                <form method="POST" action="{{ route('finance.rates.destroy', $x) }}" class="d-inline" onsubmit="return confirm('Hapus kurs ini?')">
+                                    @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
                         </tr>
                         @empty
-                        <tr><td colspan="3" class="text-center text-muted py-4">Belum ada data kurs. Tambahkan melalui panel admin.</td></tr>
+                        <tr><td colspan="4" class="text-center text-muted py-4">Belum ada data kurs. <a href="/app/finance/rates/baru">Tambah kurs</a>.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

@@ -15,7 +15,7 @@
         <p class="page-subtitle">Permintaan pembelian dari outlet beserta item dan status persetujuan.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" href="/app/purchase-requisitions"><i class="bi bi-plus-lg"></i>Buat baru</a>
+        <a class="btn btn-primary" href="/app/supply/pr/baru"><i class="bi bi-plus-lg"></i>Buat baru</a>
     </div>
 </div>
 
@@ -69,7 +69,7 @@
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
-                    <thead><tr><th>Nomor PR</th><th>Outlet</th><th>Pemohon</th><th>Status</th><th class="table-num">Item</th><th>Items</th><th>Dibutuhkan</th></tr></thead>
+                    <thead><tr><th>Nomor PR</th><th>Outlet</th><th>Pemohon</th><th>Status</th><th class="table-num">Item</th><th>Items</th><th>Dibutuhkan</th><th></th></tr></thead>
                     <tbody>
                         @forelse($requisitions as $pr)
                         <tr>
@@ -80,9 +80,19 @@
                             <td class="table-num">{{ number_format($pr->items->count()) }}</td>
                             <td><small class="text-muted">{{ $pr->item_summary }}</small></td>
                             <td>{{ $pr->date_needed?->format('d M Y') ?? '—' }}</td>
+                            <td class="text-end text-nowrap">
+                                @if($pr->status === 'draft')
+                                <form method="POST" action="{{ route('supply.pr.submit', $pr) }}" class="d-inline" onsubmit="return confirm('Ajukan PR {{ $pr->pr_number }}?')">
+                                    @csrf<button class="btn btn-ghost btn-sm text-success" type="submit" title="Ajukan"><i class="bi bi-send"></i></button>
+                                </form>
+                                <form method="POST" action="{{ route('supply.pr.destroy', $pr) }}" class="d-inline" onsubmit="return confirm('Hapus draft PR {{ $pr->pr_number }}?')">
+                                    @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                                </form>
+                                @endif
+                            </td>
                         </tr>
                         @empty
-                        <tr><td colspan="7" class="text-center text-muted py-4">Belum ada permintaan pembelian.</td></tr>
+                        <tr><td colspan="8" class="text-center text-muted py-4">Belum ada permintaan pembelian. <a href="/app/supply/pr/baru">Buat PR pertama</a>.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

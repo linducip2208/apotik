@@ -315,6 +315,173 @@ Route::get('/app', [App\Http\Controllers\RetailDashboardController::class, 'inde
 Route::get('/app/{page}', [App\Http\Controllers\RetailPageController::class, 'show'])->name('tillora.page')->middleware('auth');
 Route::get('/tillora/{any}', fn ($any) => redirect('/app/'.$any))->where('any', '.*');
 
+// CRUD Finance di UI Tillora (akun, jurnal, biaya, anggaran, aset, ...).
+Route::prefix('/app/finance')->middleware('auth')->name('finance.')->group(function () {
+    Route::get('/accounts/baru', [App\Http\Controllers\FinanceController::class, 'accountCreate'])->name('accounts.create');
+    Route::post('/accounts', [App\Http\Controllers\FinanceController::class, 'accountStore'])->name('accounts.store');
+    Route::get('/accounts/{account}/ubah', [App\Http\Controllers\FinanceController::class, 'accountEdit'])->name('accounts.edit');
+    Route::put('/accounts/{account}', [App\Http\Controllers\FinanceController::class, 'accountUpdate'])->name('accounts.update');
+    Route::delete('/accounts/{account}', [App\Http\Controllers\FinanceController::class, 'accountDestroy'])->name('accounts.destroy');
+
+    Route::get('/journals/baru', [App\Http\Controllers\FinanceController::class, 'journalCreate'])->name('journals.create');
+    Route::post('/journals', [App\Http\Controllers\FinanceController::class, 'journalStore'])->name('journals.store');
+    Route::get('/journals/{journal}/ubah', [App\Http\Controllers\FinanceController::class, 'journalEdit'])->name('journals.edit');
+    Route::put('/journals/{journal}', [App\Http\Controllers\FinanceController::class, 'journalUpdate'])->name('journals.update');
+    Route::delete('/journals/{journal}', [App\Http\Controllers\FinanceController::class, 'journalDestroy'])->name('journals.destroy');
+    Route::post('/journals/{journal}/posting', [App\Http\Controllers\FinanceController::class, 'journalPost'])->name('journals.post');
+    Route::post('/journals/{journal}/void', [App\Http\Controllers\FinanceController::class, 'journalVoid'])->name('journals.void');
+
+    Route::get('/expenses/baru', [App\Http\Controllers\FinanceController::class, 'expenseCreate'])->name('expenses.create');
+    Route::post('/expenses', [App\Http\Controllers\FinanceController::class, 'expenseStore'])->name('expenses.store');
+    Route::get('/expenses/{expense}/ubah', [App\Http\Controllers\FinanceController::class, 'expenseEdit'])->name('expenses.edit');
+    Route::put('/expenses/{expense}', [App\Http\Controllers\FinanceController::class, 'expenseUpdate'])->name('expenses.update');
+    Route::delete('/expenses/{expense}', [App\Http\Controllers\FinanceController::class, 'expenseDestroy'])->name('expenses.destroy');
+
+    Route::get('/budgets/baru', [App\Http\Controllers\FinanceController::class, 'budgetCreate'])->name('budgets.create');
+    Route::post('/budgets', [App\Http\Controllers\FinanceController::class, 'budgetStore'])->name('budgets.store');
+    Route::get('/budgets/{budget}/ubah', [App\Http\Controllers\FinanceController::class, 'budgetEdit'])->name('budgets.edit');
+    Route::put('/budgets/{budget}', [App\Http\Controllers\FinanceController::class, 'budgetUpdate'])->name('budgets.update');
+    Route::delete('/budgets/{budget}', [App\Http\Controllers\FinanceController::class, 'budgetDestroy'])->name('budgets.destroy');
+
+    Route::get('/rates/baru', [App\Http\Controllers\FinanceController::class, 'rateCreate'])->name('rates.create');
+    Route::post('/rates', [App\Http\Controllers\FinanceController::class, 'rateStore'])->name('rates.store');
+    Route::get('/rates/{rate}/ubah', [App\Http\Controllers\FinanceController::class, 'rateEdit'])->name('rates.edit');
+    Route::put('/rates/{rate}', [App\Http\Controllers\FinanceController::class, 'rateUpdate'])->name('rates.update');
+    Route::delete('/rates/{rate}', [App\Http\Controllers\FinanceController::class, 'rateDestroy'])->name('rates.destroy');
+
+    Route::get('/assets/baru', [App\Http\Controllers\FinanceController::class, 'assetCreate'])->name('assets.create');
+    Route::post('/assets', [App\Http\Controllers\FinanceController::class, 'assetStore'])->name('assets.store');
+    Route::get('/assets/{asset}/ubah', [App\Http\Controllers\FinanceController::class, 'assetEdit'])->name('assets.edit');
+    Route::put('/assets/{asset}', [App\Http\Controllers\FinanceController::class, 'assetUpdate'])->name('assets.update');
+    Route::delete('/assets/{asset}', [App\Http\Controllers\FinanceController::class, 'assetDestroy'])->name('assets.destroy');
+
+    Route::get('/deposits/baru', [App\Http\Controllers\FinanceController::class, 'depositCreate'])->name('deposits.create');
+    Route::post('/deposits', [App\Http\Controllers\FinanceController::class, 'depositStore'])->name('deposits.store');
+
+    Route::get('/installments/baru', [App\Http\Controllers\FinanceController::class, 'installmentCreate'])->name('installments.create');
+    Route::post('/installments', [App\Http\Controllers\FinanceController::class, 'installmentStore'])->name('installments.store');
+});
+
+// CRUD Promo/Loyalitas di UI Tillora (diskon, grosir, kupon, bundling).
+Route::prefix('/app/promo')->middleware('auth')->name('promo.')->group(function () {
+    Route::get('/discounts/baru', [App\Http\Controllers\PromoController::class, 'discountCreate'])->name('discounts.create');
+    Route::post('/discounts', [App\Http\Controllers\PromoController::class, 'discountStore'])->name('discounts.store');
+    Route::get('/discounts/{discount}/ubah', [App\Http\Controllers\PromoController::class, 'discountEdit'])->name('discounts.edit');
+    Route::put('/discounts/{discount}', [App\Http\Controllers\PromoController::class, 'discountUpdate'])->name('discounts.update');
+    Route::delete('/discounts/{discount}', [App\Http\Controllers\PromoController::class, 'discountDestroy'])->name('discounts.destroy');
+
+    Route::get('/volumes/baru', [App\Http\Controllers\PromoController::class, 'volumeCreate'])->name('volumes.create');
+    Route::post('/volumes', [App\Http\Controllers\PromoController::class, 'volumeStore'])->name('volumes.store');
+    Route::get('/volumes/{volume}/ubah', [App\Http\Controllers\PromoController::class, 'volumeEdit'])->name('volumes.edit');
+    Route::put('/volumes/{volume}', [App\Http\Controllers\PromoController::class, 'volumeUpdate'])->name('volumes.update');
+    Route::delete('/volumes/{volume}', [App\Http\Controllers\PromoController::class, 'volumeDestroy'])->name('volumes.destroy');
+
+    Route::get('/coupons/baru', [App\Http\Controllers\PromoController::class, 'couponCreate'])->name('coupons.create');
+    Route::post('/coupons', [App\Http\Controllers\PromoController::class, 'couponStore'])->name('coupons.store');
+    Route::get('/coupons/{coupon}/ubah', [App\Http\Controllers\PromoController::class, 'couponEdit'])->name('coupons.edit');
+    Route::put('/coupons/{coupon}', [App\Http\Controllers\PromoController::class, 'couponUpdate'])->name('coupons.update');
+    Route::delete('/coupons/{coupon}', [App\Http\Controllers\PromoController::class, 'couponDestroy'])->name('coupons.destroy');
+
+    Route::get('/bundles/baru', [App\Http\Controllers\PromoController::class, 'bundleCreate'])->name('bundles.create');
+    Route::post('/bundles', [App\Http\Controllers\PromoController::class, 'bundleStore'])->name('bundles.store');
+    Route::delete('/bundles/{bundle}', [App\Http\Controllers\PromoController::class, 'bundleDestroy'])->name('bundles.destroy');
+
+    Route::get('/variants/baru', [App\Http\Controllers\PromoController::class, 'variantCreate'])->name('variants.create');
+    Route::post('/variants', [App\Http\Controllers\PromoController::class, 'variantStore'])->name('variants.store');
+    Route::get('/variants/{variant}/ubah', [App\Http\Controllers\PromoController::class, 'variantEdit'])->name('variants.edit');
+    Route::put('/variants/{variant}', [App\Http\Controllers\PromoController::class, 'variantUpdate'])->name('variants.update');
+    Route::delete('/variants/{variant}', [App\Http\Controllers\PromoController::class, 'variantDestroy'])->name('variants.destroy');
+
+    Route::get('/tiers/baru', [App\Http\Controllers\PromoController::class, 'tierCreate'])->name('tiers.create');
+    Route::post('/tiers', [App\Http\Controllers\PromoController::class, 'tierStore'])->name('tiers.store');
+    Route::get('/tiers/{tier}/ubah', [App\Http\Controllers\PromoController::class, 'tierEdit'])->name('tiers.edit');
+    Route::put('/tiers/{tier}', [App\Http\Controllers\PromoController::class, 'tierUpdate'])->name('tiers.update');
+    Route::delete('/tiers/{tier}', [App\Http\Controllers\PromoController::class, 'tierDestroy'])->name('tiers.destroy');
+
+    Route::get('/rewards/baru', [App\Http\Controllers\PromoController::class, 'rewardCreate'])->name('rewards.create');
+    Route::post('/rewards', [App\Http\Controllers\PromoController::class, 'rewardStore'])->name('rewards.store');
+    Route::get('/rewards/{reward}/ubah', [App\Http\Controllers\PromoController::class, 'rewardEdit'])->name('rewards.edit');
+    Route::put('/rewards/{reward}', [App\Http\Controllers\PromoController::class, 'rewardUpdate'])->name('rewards.update');
+    Route::delete('/rewards/{reward}', [App\Http\Controllers\PromoController::class, 'rewardDestroy'])->name('rewards.destroy');
+});
+
+// CRUD Operasional/Sistem di UI Tillora (absensi, provider, outlet, grup).
+Route::prefix('/app/ops')->middleware('auth')->name('ops.')->group(function () {
+    Route::get('/attendances/baru', [App\Http\Controllers\OpsController::class, 'attendanceCreate'])->name('attendances.create');
+    Route::post('/attendances', [App\Http\Controllers\OpsController::class, 'attendanceStore'])->name('attendances.store');
+    Route::delete('/attendances/{attendance}', [App\Http\Controllers\OpsController::class, 'attendanceDestroy'])->name('attendances.destroy');
+
+    Route::get('/providers/baru', [App\Http\Controllers\OpsController::class, 'providerCreate'])->name('providers.create');
+    Route::post('/providers', [App\Http\Controllers\OpsController::class, 'providerStore'])->name('providers.store');
+    Route::get('/providers/{provider}/ubah', [App\Http\Controllers\OpsController::class, 'providerEdit'])->name('providers.edit');
+    Route::put('/providers/{provider}', [App\Http\Controllers\OpsController::class, 'providerUpdate'])->name('providers.update');
+    Route::delete('/providers/{provider}', [App\Http\Controllers\OpsController::class, 'providerDestroy'])->name('providers.destroy');
+
+    Route::get('/outlets/baru', [App\Http\Controllers\OpsController::class, 'outletCreate'])->name('outlets.create');
+    Route::post('/outlets', [App\Http\Controllers\OpsController::class, 'outletStore'])->name('outlets.store');
+    Route::get('/outlets/{outlet}/ubah', [App\Http\Controllers\OpsController::class, 'outletEdit'])->name('outlets.edit');
+    Route::put('/outlets/{outlet}', [App\Http\Controllers\OpsController::class, 'outletUpdate'])->name('outlets.update');
+    Route::delete('/outlets/{outlet}', [App\Http\Controllers\OpsController::class, 'outletDestroy'])->name('outlets.destroy');
+
+    Route::get('/groups/baru', [App\Http\Controllers\OpsController::class, 'groupCreate'])->name('groups.create');
+    Route::post('/groups', [App\Http\Controllers\OpsController::class, 'groupStore'])->name('groups.store');
+    Route::get('/groups/{group}/ubah', [App\Http\Controllers\OpsController::class, 'groupEdit'])->name('groups.edit');
+    Route::put('/groups/{group}', [App\Http\Controllers\OpsController::class, 'groupUpdate'])->name('groups.update');
+    Route::delete('/groups/{group}', [App\Http\Controllers\OpsController::class, 'groupDestroy'])->name('groups.destroy');
+});
+
+// CRUD Supply/Pembelian di UI Tillora (PR, kontrak, rating, konsinyasi, bahan, assembly, ...).
+Route::prefix('/app/supply')->middleware('auth')->name('supply.')->group(function () {
+    Route::get('/pr/baru', [App\Http\Controllers\SupplyController::class, 'prCreate'])->name('pr.create');
+    Route::post('/pr', [App\Http\Controllers\SupplyController::class, 'prStore'])->name('pr.store');
+    Route::post('/pr/{requisition}/ajukan', [App\Http\Controllers\SupplyController::class, 'prSubmit'])->name('pr.submit');
+    Route::delete('/pr/{requisition}', [App\Http\Controllers\SupplyController::class, 'prDestroy'])->name('pr.destroy');
+
+    Route::get('/contracts/baru', [App\Http\Controllers\SupplyController::class, 'contractCreate'])->name('contracts.create');
+    Route::post('/contracts', [App\Http\Controllers\SupplyController::class, 'contractStore'])->name('contracts.store');
+    Route::get('/contracts/{contract}/ubah', [App\Http\Controllers\SupplyController::class, 'contractEdit'])->name('contracts.edit');
+    Route::put('/contracts/{contract}', [App\Http\Controllers\SupplyController::class, 'contractUpdate'])->name('contracts.update');
+    Route::delete('/contracts/{contract}', [App\Http\Controllers\SupplyController::class, 'contractDestroy'])->name('contracts.destroy');
+
+    Route::get('/ratings/baru', [App\Http\Controllers\SupplyController::class, 'ratingCreate'])->name('ratings.create');
+    Route::post('/ratings', [App\Http\Controllers\SupplyController::class, 'ratingStore'])->name('ratings.store');
+    Route::delete('/ratings/{rating}', [App\Http\Controllers\SupplyController::class, 'ratingDestroy'])->name('ratings.destroy');
+
+    Route::get('/consignments/baru', [App\Http\Controllers\SupplyController::class, 'consignmentCreate'])->name('consignments.create');
+    Route::post('/consignments', [App\Http\Controllers\SupplyController::class, 'consignmentStore'])->name('consignments.store');
+    Route::get('/consignments/{consignment}/ubah', [App\Http\Controllers\SupplyController::class, 'consignmentEdit'])->name('consignments.edit');
+    Route::put('/consignments/{consignment}', [App\Http\Controllers\SupplyController::class, 'consignmentUpdate'])->name('consignments.update');
+    Route::delete('/consignments/{consignment}', [App\Http\Controllers\SupplyController::class, 'consignmentDestroy'])->name('consignments.destroy');
+
+    Route::get('/materials/baru', [App\Http\Controllers\SupplyController::class, 'materialCreate'])->name('materials.create');
+    Route::post('/materials', [App\Http\Controllers\SupplyController::class, 'materialStore'])->name('materials.store');
+    Route::get('/materials/{material}/ubah', [App\Http\Controllers\SupplyController::class, 'materialEdit'])->name('materials.edit');
+    Route::put('/materials/{material}', [App\Http\Controllers\SupplyController::class, 'materialUpdate'])->name('materials.update');
+    Route::delete('/materials/{material}', [App\Http\Controllers\SupplyController::class, 'materialDestroy'])->name('materials.destroy');
+
+    Route::get('/assembly/baru', [App\Http\Controllers\SupplyController::class, 'assemblyCreate'])->name('assembly.create');
+    Route::post('/assembly', [App\Http\Controllers\SupplyController::class, 'assemblyStore'])->name('assembly.store');
+    Route::delete('/assembly/{assembly}', [App\Http\Controllers\SupplyController::class, 'assemblyDestroy'])->name('assembly.destroy');
+
+    Route::get('/bins/baru', [App\Http\Controllers\SupplyController::class, 'binCreate'])->name('bins.create');
+    Route::post('/bins', [App\Http\Controllers\SupplyController::class, 'binStore'])->name('bins.store');
+    Route::get('/bins/{bin}/ubah', [App\Http\Controllers\SupplyController::class, 'binEdit'])->name('bins.edit');
+    Route::put('/bins/{bin}', [App\Http\Controllers\SupplyController::class, 'binUpdate'])->name('bins.update');
+    Route::delete('/bins/{bin}', [App\Http\Controllers\SupplyController::class, 'binDestroy'])->name('bins.destroy');
+
+    Route::get('/serials/baru', [App\Http\Controllers\SupplyController::class, 'serialCreate'])->name('serials.create');
+    Route::post('/serials', [App\Http\Controllers\SupplyController::class, 'serialStore'])->name('serials.store');
+    Route::get('/serials/{serial}/ubah', [App\Http\Controllers\SupplyController::class, 'serialEdit'])->name('serials.edit');
+    Route::put('/serials/{serial}', [App\Http\Controllers\SupplyController::class, 'serialUpdate'])->name('serials.update');
+    Route::delete('/serials/{serial}', [App\Http\Controllers\SupplyController::class, 'serialDestroy'])->name('serials.destroy');
+
+    Route::get('/conversions/baru', [App\Http\Controllers\SupplyController::class, 'conversionCreate'])->name('conversions.create');
+    Route::post('/conversions', [App\Http\Controllers\SupplyController::class, 'conversionStore'])->name('conversions.store');
+    Route::get('/conversions/{conversion}/ubah', [App\Http\Controllers\SupplyController::class, 'conversionEdit'])->name('conversions.edit');
+    Route::put('/conversions/{conversion}', [App\Http\Controllers\SupplyController::class, 'conversionUpdate'])->name('conversions.update');
+    Route::delete('/conversions/{conversion}', [App\Http\Controllers\SupplyController::class, 'conversionDestroy'])->name('conversions.destroy');
+});
+
 // Master data di UI Tillora (kategori, brand, satuan, pembayaran).
 Route::prefix('/app/master')->middleware('auth')->name('master.')->group(function () {
     Route::get('/categories', [App\Http\Controllers\MasterDataController::class, 'categories'])->name('categories');

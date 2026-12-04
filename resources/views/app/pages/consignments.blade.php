@@ -15,7 +15,7 @@
         <p class="page-subtitle">Barang titipan supplier terbaru beserta ringkasan status dan nilai.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" href="/app/consignments"><i class="bi bi-plus-lg"></i>Buat baru</a>
+        <a class="btn btn-primary" href="/app/supply/consignments/baru"><i class="bi bi-plus-lg"></i>Buat baru</a>
     </div>
 </div>
 
@@ -70,7 +70,7 @@
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
-                    <thead><tr><th>Nomor</th><th>Supplier</th><th>Produk</th><th>Status</th><th class="table-num">Qty / Terjual</th><th class="table-num">Nilai Terjual</th><th>Tanggal</th></tr></thead>
+                    <thead><tr><th>Nomor</th><th>Supplier</th><th>Produk</th><th>Status</th><th class="table-num">Qty / Terjual</th><th class="table-num">Nilai Terjual</th><th>Tanggal</th><th></th></tr></thead>
                     <tbody>
                         @forelse($consignments as $c)
                         <tr>
@@ -81,9 +81,17 @@
                             <td class="table-num">{{ number_format($c->quantity) }} / {{ number_format($c->sold_quantity) }}</td>
                             <td class="table-num fw-semibold">{{ tillora_rp($c->sold_value) }}</td>
                             <td>{{ $c->start_date?->format('d M Y') ?? $c->created_at?->format('d M Y') }}</td>
+                            <td class="text-end text-nowrap">
+                                @if($c->status === 'active')
+                                <a class="btn btn-ghost btn-sm" href="{{ route('supply.consignments.edit', $c) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
+                                <form method="POST" action="{{ route('supply.consignments.destroy', $c) }}" class="d-inline" onsubmit="return confirm('Hapus konsinyasi {{ $c->consignment_number }}?')">
+                                    @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                                </form>
+                                @endif
+                            </td>
                         </tr>
                         @empty
-                        <tr><td colspan="7" class="text-center text-muted py-4">Belum ada data konsinyasi.</td></tr>
+                        <tr><td colspan="8" class="text-center text-muted py-4">Belum ada data konsinyasi. <a href="/app/supply/consignments/baru">Buat konsinyasi</a>.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

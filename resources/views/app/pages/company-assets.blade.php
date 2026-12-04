@@ -14,7 +14,7 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-light" href="/app/budgets"><i class="bi bi-piggy-bank"></i> Anggaran</a>
-        <a class="btn btn-primary" href="/app/company-assets"><i class="bi bi-plus-lg"></i> Tambah aset</a>
+        <a class="btn btn-primary" href="/app/finance/assets/baru"><i class="bi bi-plus-lg"></i> Tambah aset</a>
     </div>
 </div>
 
@@ -60,7 +60,7 @@
             <div class="card-header"><div><h2 class="card-title">Daftar aset</h2><p class="card-subtitle">Kode · kategori · tanggal beli · kondisi</p></div></div>
             <div class="table-responsive" style="max-height:560px;overflow:auto;">
                 <table class="table table-hover align-middle">
-                    <thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Tgl beli</th><th class="table-num">Nilai perolehan</th><th class="table-num">Nilai kini</th><th>Kondisi</th><th>Lokasi</th></tr></thead>
+                    <thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Tgl beli</th><th class="table-num">Nilai perolehan</th><th class="table-num">Nilai kini</th><th>Kondisi</th><th>Lokasi</th><th></th></tr></thead>
                     <tbody>
                         @forelse($rows as $a)
                         <tr>
@@ -71,20 +71,26 @@
                             <td class="table-num">{{ tillora_rp($a->purchase_value) }}</td>
                             <td class="table-num fw-semibold">{{ tillora_rp($a->current_value) }}</td>
                             <td>
-                                @if($a->status === 'baik')
-                                <span class="badge bg-success">Baik</span>
-                                @elseif($a->status === 'perlu_perbaikan')
-                                <span class="badge bg-warning text-dark">Perlu perbaikan</span>
-                                @elseif($a->status === 'rusak')
-                                <span class="badge bg-danger">Rusak</span>
+                                @if($a->status === 'active')
+                                <span class="badge bg-success">Aktif</span>
+                                @elseif($a->status === 'maintenance')
+                                <span class="badge bg-warning text-dark">Perawatan</span>
+                                @elseif($a->status === 'disposed')
+                                <span class="badge bg-secondary">Dilepas</span>
                                 @else
                                 <span class="badge bg-secondary">{{ $a->status ?: 'Unknown' }}</span>
                                 @endif
                             </td>
                             <td class="small text-muted">{{ $a->location ?: ($a->outlet ? $a->outlet->name : '-') }}</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-ghost btn-sm" href="{{ route('finance.assets.edit', $a) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
+                                <form method="POST" action="{{ route('finance.assets.destroy', $a) }}" class="d-inline" onsubmit="return confirm('Hapus aset {{ $a->asset_code }}?')">
+                                    @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
                         </tr>
                         @empty
-                        <tr><td colspan="8" class="text-center text-muted py-4">Belum ada aset tercatat.</td></tr>
+                        <tr><td colspan="9" class="text-center text-muted py-4">Belum ada aset tercatat. <a href="/app/finance/assets/baru">Tambah aset pertama</a>.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

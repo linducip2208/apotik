@@ -17,6 +17,7 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-light" href="/app/customers-list"><i class="bi bi-arrow-left"></i>Customers</a>
+        <a class="btn btn-primary" href="/app/ops/groups/baru"><i class="bi bi-plus-lg"></i>Tambah grup</a>
     </div>
 </div>
 
@@ -45,7 +46,13 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-start mb-2">
                     <h2 class="h6 mb-0">{{ $g->name }}</h2>
-                    <span class="status-badge status-primary no-dot">{{ $g->discount_percent }}% off</span>
+                    <div class="d-flex gap-1 align-items-center">
+                        <span class="status-badge status-primary no-dot">{{ $g->discount_percent }}% off</span>
+                        <a class="btn btn-ghost btn-icon btn-sm" href="{{ route('ops.groups.edit', $g) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
+                        <form method="POST" action="{{ route('ops.groups.destroy', $g) }}" class="d-inline" onsubmit="return confirm('Hapus grup {{ $g->name }}?')">
+                            @csrf @method('DELETE')<button class="btn btn-ghost btn-icon btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
                 </div>
                 <p class="text-muted small">{{ $g->description ?? '—' }}</p>
                 <div class="rank-bar mb-2"><span style="width: {{ $totalMembers > 0 ? round($g->customers_count / max($totalMembers,1) * 100) : 0 }}%"></span></div>
@@ -58,7 +65,7 @@
         </div>
     </div>
     @empty
-    <div class="col-12"><div class="card"><div class="card-body text-center text-muted py-4">Belum ada grup pelanggan.</div></div></div>
+    <div class="col-12"><div class="card"><div class="card-body text-center text-muted py-4">Belum ada grup pelanggan. <a href="/app/ops/groups/baru">Tambah grup pertama</a>.</div></div></div>
     @endforelse
 </div>
 @endsection

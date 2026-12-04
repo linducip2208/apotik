@@ -14,7 +14,7 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-light" href="/app/expenses"><i class="bi bi-wallet2"></i> Biaya</a>
-        <a class="btn btn-primary" href="/app/budgets"><i class="bi bi-plus-lg"></i> Tambah anggaran</a>
+        <a class="btn btn-primary" href="/app/finance/budgets/baru"><i class="bi bi-plus-lg"></i> Tambah anggaran</a>
     </div>
 </div>
 
@@ -54,7 +54,7 @@
     <div class="card-header"><div><h2 class="card-title">Daftar anggaran</h2><p class="card-subtitle">Progress realisasi per periode</p></div></div>
     <div class="table-responsive" style="max-height:560px;overflow:auto;">
         <table class="table table-hover align-middle">
-            <thead><tr><th>Periode</th><th>Outlet</th><th class="table-num">Target pendapatan</th><th class="table-num">Aktual</th><th>Progress</th><th class="table-num">Batas belanja</th><th class="table-num">Aktual belanja</th><th>Status</th></tr></thead>
+            <thead><tr><th>Periode</th><th>Outlet</th><th class="table-num">Target pendapatan</th><th class="table-num">Aktual</th><th>Progress</th><th class="table-num">Batas belanja</th><th class="table-num">Aktual belanja</th><th>Status</th><th></th></tr></thead>
             <tbody>
                 @forelse($rows as $b)
                 <tr>
@@ -74,9 +74,17 @@
                         <span class="badge bg-secondary">Berjalan</span>
                         @endif
                     </td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-ghost btn-sm" href="{{ route('finance.budgets.edit', $b) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
+                        <form method="POST" action="{{ route('finance.budgets.destroy', $b) }}" class="d-inline" onsubmit="return confirm('Hapus anggaran ini?')">
+                            @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
                 </tr>
                 @empty
-                <tr><td colspan="8" class="text-center text-muted py-4">Belum ada anggaran. Tambahkan periode anggaran melalui Filament.</td></tr>
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">Belum ada anggaran. <a href="/app/finance/budgets/baru">Tambah periode anggaran</a>.</td>
+                </tr>
                 @endforelse
             </tbody>
         </table>

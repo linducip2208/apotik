@@ -28,6 +28,10 @@ Legenda status:
 | Users & tim | /app/team/users, /app/team/roles | CRUD user, matriks permission |
 | Nav per role + gate halaman/aksi | — | pagePermissions + need() |
 | Redirect /admin→/app + logout | middleware + rute | peta eksplisit + fallback /app |
+| Finance CRUD | /app/finance/* | akun, jurnal, biaya, anggaran, kurs, aset, deposit, cicilan |
+| Supply CRUD | /app/supply/* | PR, kontrak, rating, konsinyasi, bahan, assembly, bin, serial, konversi |
+| Promo CRUD | /app/promo/* | diskon, grosir, kupon, bundling, varian, tier, reward |
+| Ops CRUD | /app/ops/* | absensi, provider, outlet, grup; karyawan via Teams |
 
 ## Redirect /admin → /app (single UI, v1.9.0)
 
@@ -40,14 +44,20 @@ URL lama receipt & image-progress hidup sebagai redirect kompatibel.
 
 ## Masih READ-only di /app (tulis via Filament)
 
-Master umum: products-list (kecuali edit), product-details (kecuali Ubah),
-variants, pricing, categories, suppliers-list/details, customers-list/details,
-employees, stores, purchase-orders/details, consignments, contracts, ratings,
-raw-materials, assembly, bins, serials, units(lihat), providers, accounts,
-journals, expenses, budgets, assets, bank, kursus, installments, deposits,
-attendance, notifications, audit-logs, loyalty, discounts, coupons, promotions,
-marketplace-orders, returns, held-carts, shifts, cash, registers, reports-*,
-business/store/sales-overview.
+Sudah DONE (v2.0.0) dan keluar dari daftar ini: accounts, journals,
+expenses, budgets, kurs, assets, deposits, installments, PR, contracts,
+ratings, consignments, raw-materials, assembly, bins, serials, conversions,
+discounts, volumes, coupons, bundles, variants, tiers, rewards, attendances,
+providers, stores, customer-groups (+ master data, produk, pelanggan,
+supplier, users/tim, CMS, blog — batch sebelumnya).
+
+Sisa READ-only: products-list (hapus; stok via opname), product-details
+(kecuali Ubah), product-pricing (daftar harga jual), product-categories
+(lihat; CRUD di master), suppliers-list/details (lihat; ubah via form),
+customers-list/details (lihat), purchase-orders/details (terima/retur),
+returns, held-carts, marketplace-orders (sinkron webhook), bank-statements
+(impor + rekonsiliasi otomatis), notifications (tandai baca), audit-logs,
+shifts, cash, registers, reports-*, business/store/sales-overview.
 
 ## Aturan main tiap batch migrasi
 
