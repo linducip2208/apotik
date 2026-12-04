@@ -62,8 +62,8 @@
                             <a class="mobile-nav-link" href="/app/pos-hold-orders"><i class="bi bi-pause-circle"></i>Held orders</a>
                         </div>
                     </div>
-                @endif
                 </div>
+                @endif
                 @if(auth()->user() && auth()->user()->hasPermission('view-transaksi'))
                 <div class="accordion-item">
                     <h2 class="accordion-header">
@@ -83,8 +83,8 @@
                             <a class="mobile-nav-link" href="/app/sales-payments"><i class="bi bi-wallet2"></i>Payments</a>
                         </div>
                     </div>
-                @endif
                 </div>
+                @endif
                 @if(auth()->user() && auth()->user()->hasAnyPermission(['view-inventori', 'view-master-data']))
                 <div class="accordion-item">
                     <h2 class="accordion-header">
@@ -110,8 +110,8 @@
                             <a class="mobile-nav-link" href="/app/inventory-history"><i class="bi bi-clock-history"></i>Movement history</a>
                         </div>
                     </div>
-                @endif
                 </div>
+                @endif
                 @if(auth()->user() && auth()->user()->hasPermission('view-pembelian'))
                 <div class="accordion-item">
                     <h2 class="accordion-header">
@@ -130,8 +130,8 @@
                             <a class="mobile-nav-link" href="/app/supplier-details"><i class="bi bi-building"></i>Supplier profile</a>
                         </div>
                     </div>
-                @endif
                 </div>
+                @endif
                 @if(auth()->user() && auth()->user()->hasAnyPermission(['view-master-data', 'view-loyalitas', 'view-operasional', 'view-sistem', 'view-finance']))
                 <div class="accordion-item">
                     <h2 class="accordion-header">
@@ -155,8 +155,8 @@
                             <a class="mobile-nav-link" href="/app/shift-management"><i class="bi bi-calendar-week"></i>Shifts</a>
                         </div>
                     </div>
-                @endif
                 </div>
+                @endif
                 @if(auth()->user() && auth()->user()->hasPermission('view-laporan'))
                 <div class="accordion-item">
                     <h2 class="accordion-header">
@@ -173,8 +173,8 @@
                             <a class="mobile-nav-link" href="/app/profit-margins"><i class="bi bi-percent"></i>Profit & margins</a>
                         </div>
                     </div>
-                @endif
                 </div>
+                @endif
                 @if(auth()->user() && auth()->user()->hasAnyPermission(['view-marketing', 'view-loyalitas']))
                 <div class="accordion-item">
                     <h2 class="accordion-header">
@@ -255,8 +255,8 @@
                             <a class="mobile-nav-link" href="/app/audit-logs"><i class="bi bi-shield-check"></i>Audit log</a>
                         </div>
                     </div>
-                @endif
                 </div>
+                @endif
                 @if(auth()->user() && auth()->user()->hasAnyPermission(['view-master-data', 'view-sistem', 'brand-manage', 'view-website', 'license-manage']))
                 <div class="accordion-item">
                     <h2 class="accordion-header">

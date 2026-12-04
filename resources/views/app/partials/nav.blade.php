@@ -105,7 +105,7 @@
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-box-seam"></i><span>Catalog</span></a>
                             <div class="dropdown-menu mega-menu has-feature">
-                                <div class="mega-grid" style="--mega-cols: 2;">
+                                <div class="mega-grid" style="--mega-cols: 3;">
                                 <div class="mega-col">
                                     <div class="mega-title">Products</div>
                                     <a class="mega-link" href="/app/products-list">
@@ -158,6 +158,25 @@
                                     <a class="mega-link" href="/app/inventory-history">
                                         <span class="mega-icon"><i class="bi bi-clock-history"></i></span>
                                         <span class="mega-text"><strong>Movement history</strong><span>Every stock movement</span></span>
+                                    </a>
+                                </div>
+                                <div class="mega-col">
+                                    <div class="mega-title">Master data</div>
+                                    <a class="mega-link" href="/app/master/categories">
+                                        <span class="mega-icon"><i class="bi bi-tags"></i></span>
+                                        <span class="mega-text"><strong>Kategori</strong><span>Kelola kategori</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/master/brands">
+                                        <span class="mega-icon"><i class="bi bi-award"></i></span>
+                                        <span class="mega-text"><strong>Brand</strong><span>Kelola brand</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/master/units">
+                                        <span class="mega-icon"><i class="bi bi-rulers"></i></span>
+                                        <span class="mega-text"><strong>Satuan</strong><span>Kelola unit</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/master/payment-methods">
+                                        <span class="mega-icon"><i class="bi bi-credit-card"></i></span>
+                                        <span class="mega-text"><strong>Pembayaran</strong><span>Metode bayar</span></span>
                                     </a>
                                 </div>
                                 <a class="mega-feature" href="/app/low-stock-alerts">
