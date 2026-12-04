@@ -198,4 +198,19 @@ class LicenseWhiteLabelTest extends TestCase
         $this->assertTrue($result['ok'], 'Aktivasi (penulisan lock) tetap ok.');
         $this->assertNull($this->client->verify(self::DOMAIN), 'Payload kedaluwarsa harus ditolak.');
     }
+
+    public function test_normalisasi_domain_www_dan_port(): void
+    {
+        $this->assertSame('toko-white.test', LicenseClient::normalizeDomain('WWW.Toko-White.Test'));
+        $this->assertSame('toko-white.test', LicenseClient::normalizeDomain('toko-white.test:8000'));
+        $this->assertSame('staging.toko.test', LicenseClient::normalizeDomain('Staging.Toko.Test'));
+
+        $this->fakeMarketplace();
+        $this->assertTrue($this->client->activate('ABCD-1234-EFGH', self::DOMAIN)['ok']);
+
+        // www ≡ apex: 1 lisensi berlaku dengan/tanpa www.
+        $this->assertNotNull($this->client->verify('www.' . self::DOMAIN), 'www harus memakai lisensi yang sama.');
+        // Subdomain lain = domain berbeda: ditolak.
+        $this->assertNull($this->client->verify('staging.' . self::DOMAIN), 'Subdomain lain butuh lisensi sendiri.');
+    }
 }

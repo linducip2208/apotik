@@ -94,6 +94,13 @@ class WebsiteController extends Controller
         SystemSetting::setValue('app_name', (string) $data['business_name']);
         SystemSetting::setValue('whatsapp_number', $wa);
 
+        try {
+            \Illuminate\Support\Facades\Artisan::call('app:refresh-pwa-manifest');
+        } catch (\Throwable $e) {
+            // Manifest PWA tidak boleh menggagalkan simpan brand.
+            \Illuminate\Support\Facades\Log::warning('Refresh PWA manifest gagal: ' . $e->getMessage());
+        }
+
         return back()->with('success', 'Identitas brand disimpan.');
     }
 
@@ -134,6 +141,11 @@ class WebsiteController extends Controller
             'landing_hero_title' => $g('landing_hero_title', 'Kelola Toko Lebih Mudah,<br>Lebih Cepat, Lebih Untung!'),
             'landing_hero_subtitle' => $g('landing_hero_subtitle', $g('hero_subheadline', '')),
             'landing_tagline' => $g('landing_tagline', 'Satu Sistem Semua Kebutuhan Retail Anda!'),
+            'landing_hero_image' => $g('landing_hero_image'),
+            'landing_cta_primary_label' => $g('landing_cta_primary_label', 'Coba Gratis'),
+            'landing_cta_primary_url' => $g('landing_cta_primary_url', '/docs'),
+            'landing_cta_secondary_label' => $g('landing_cta_secondary_label', 'Lihat Demo'),
+            'landing_cta_secondary_url' => $g('landing_cta_secondary_url', '/login'),
             'landing_show_stats' => $b('landing_show_stats'),
             'landing_show_testimonials' => $b('landing_show_testimonials'),
             'landing_show_press' => $b('landing_show_press'),
@@ -158,6 +170,11 @@ class WebsiteController extends Controller
             'landing_hero_title' => 'nullable|string|max:500',
             'landing_hero_subtitle' => 'nullable|string|max:500',
             'landing_tagline' => 'nullable|string|max:200',
+            'landing_hero_image' => 'nullable|image|mimes:jpeg,png,webp|max:5120',
+            'landing_cta_primary_label' => 'nullable|string|max:100',
+            'landing_cta_primary_url' => 'nullable|string|max:255',
+            'landing_cta_secondary_label' => 'nullable|string|max:100',
+            'landing_cta_secondary_url' => 'nullable|string|max:255',
             'landing_stat_1' => 'nullable|integer|min:0|max:1000000000',
             'landing_stat_2' => 'nullable|integer|min:0|max:1000000000',
             'landing_stat_3' => 'nullable|integer|min:0|max:1000000000',
@@ -172,6 +189,14 @@ class WebsiteController extends Controller
         SystemSetting::setValue('landing_hero_title', HtmlSanitizer::cleanInline($data['landing_hero_title'] ?? ''));
         SystemSetting::setValue('landing_hero_subtitle', (string) ($data['landing_hero_subtitle'] ?? ''));
         SystemSetting::setValue('landing_tagline', (string) ($data['landing_tagline'] ?? ''));
+        if ($request->hasFile('landing_hero_image')) {
+            $media = MediaService::store($request->file('landing_hero_image'), 'landing', auth()->id(), 'Hero homepage');
+            SystemSetting::setValue('landing_hero_image', $media->path);
+        }
+        SystemSetting::setValue('landing_cta_primary_label', (string) ($data['landing_cta_primary_label'] ?? ''));
+        SystemSetting::setValue('landing_cta_primary_url', (string) ($data['landing_cta_primary_url'] ?? ''));
+        SystemSetting::setValue('landing_cta_secondary_label', (string) ($data['landing_cta_secondary_label'] ?? ''));
+        SystemSetting::setValue('landing_cta_secondary_url', (string) ($data['landing_cta_secondary_url'] ?? ''));
 
         foreach (['landing_show_stats', 'landing_show_testimonials', 'landing_show_press', 'landing_show_faq', 'landing_show_pricing'] as $toggle) {
             SystemSetting::setValue($toggle, $request->boolean($toggle) ? '1' : '0');
@@ -181,6 +206,53 @@ class WebsiteController extends Controller
         }
 
         return back()->with('success', 'Pengaturan website disimpan.');
+    }
+
+    // ── Dashboard Website ───────────────────────────────────────
+
+    public function dashboard()
+    {
+        $this->need('view-website');
+
+        $client = app(LicenseClient::class);
+        $domain = strtolower(request()->getHost());
+
+        return view('app.pages.website-dashboard', [
+            'pageTotal' => CmsPage::count(),
+            'pagePublished' => CmsPage::where('status', 'published')->count(),
+            'articleTotal' => CmsArticle::count(),
+            'articlePublished' => CmsArticle::where('status', 'published')->count(),
+            'bannerActive' => CmsBanner::where('is_active', true)->count(),
+            'menuTotal' => CmsMenu::count(),
+            'menuItemTotal' => CmsMenuItem::count(),
+            'mediaTotal' => CmsMedia::count(),
+            'mediaBytes' => (int) CmsMedia::sum('size'),
+            'brandMissing' => BrandService::missingItems(),
+            'cmsEnabled' => SystemSetting::getBool('cms_enabled', true),
+            'licensePayload' => $client->payload($domain),
+            'recentPages' => CmsPage::orderByDesc('id')->limit(5)->get(),
+            'recentArticles' => CmsArticle::orderByDesc('id')->limit(5)->get(),
+        ]);
+    }
+
+    // ── Pratinjau draf (hanya berizin, tidak terindeks) ───────────
+
+    public function pagePreview(CmsPage $page)
+    {
+        $this->need('view-website');
+
+        return response()
+            ->view('pages.cms-page', ['page' => $page])
+            ->header('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    public function articlePreview(CmsArticle $article)
+    {
+        $this->need('view-website');
+
+        return response()
+            ->view('pages.cms-article', ['article' => $article->load('category')])
+            ->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
     // ── Halaman ──────────────────────────────────────────────────
@@ -417,6 +489,7 @@ class WebsiteController extends Controller
             'link_url' => 'nullable|url|max:255',
             'position' => 'required|in:'.implode(',', CmsBanner::POSITIONS),
             'sort_order' => 'nullable|integer|min:0',
+            'cta_text' => 'nullable|string|max:100',
             'starts_at' => 'nullable|date',
             'ends_at' => 'nullable|date',
         ]) + ['is_active' => $request->boolean('is_active')];
@@ -505,6 +578,9 @@ class WebsiteController extends Controller
         $this->need('view-website');
 
         $files = CmsMedia::when($request->q, fn ($q) => $q->where('filename', 'like', '%'.$request->q.'%'))
+            ->when($request->type === 'image', fn ($q) => $q->where('mime', 'like', 'image/%'))
+            ->when($request->type === 'video', fn ($q) => $q->where('mime', 'like', 'video/%'))
+            ->when($request->type === 'other', fn ($q) => $q->where('mime', 'not like', 'image/%')->where('mime', 'not like', 'video/%'))
             ->orderByDesc('id')->paginate(24)->withQueryString();
 
         return view('app.pages.website-media', compact('files'));
@@ -515,14 +591,36 @@ class WebsiteController extends Controller
         $this->need('create-website');
 
         $request->validate([
-            'file' => 'required|file|max:5120',
+            'file' => 'nullable|file|max:5120',
+            'files' => 'nullable|array|max:10',
+            'files.*' => 'file|max:5120',
             'folder' => 'required|string|max:50|regex:/^[a-z0-9\-_]+$/i',
             'alt' => 'nullable|string|max:255',
         ]);
 
-        MediaService::store($request->file('file'), $request->folder, auth()->id(), $request->alt);
+        $uploads = $request->hasFile('files') ? $request->file('files') : [];
+        if ($request->hasFile('file')) {
+            $uploads[] = $request->file('file');
+        }
+        abort_if(empty($uploads), 422, 'Pilih minimal 1 file.');
 
-        return back()->with('success', 'Media diunggah.');
+        $mimeBlock = ['application/x-php', 'text/x-php', 'application/x-sh', 'text/html'];
+        foreach ($uploads as $up) {
+            abort_if(in_array($up->getMimeType(), $mimeBlock, true), 422, 'Tipe file tidak diizinkan: ' . $up->getClientOriginalName());
+            MediaService::store($up, $request->folder, auth()->id(), $request->alt);
+        }
+
+        return back()->with('success', count($uploads) . ' file diunggah.');
+    }
+
+    public function mediaAltUpdate(Request $request, CmsMedia $media)
+    {
+        $this->need('edit-website');
+
+        $request->validate(['alt' => 'nullable|string|max:255']);
+        $media->update(['alt' => $request->alt]);
+
+        return back()->with('success', 'Alt text disimpan.');
     }
 
     public function mediaDestroy(CmsMedia $media)

@@ -338,6 +338,7 @@
                                 <div class="mega-grid" style="--mega-cols: 2;">
                                 <div class="mega-col">
                                     <div class="mega-title">Brand &amp; Website</div>
+                                    <a class="mega-link" href="/app/website"><span class="mega-icon"><i class="bi bi-speedometer2"></i></span><span class="mega-text"><strong>Dashboard website</strong><span>Ringkasan CMS & brand</span></span></a>
                                     <a class="mega-link" href="/app/website/brand"><span class="mega-icon"><i class="bi bi-palette"></i></span><span class="mega-text"><strong>Identitas brand</strong><span>Logo, warna, kontak</span></span></a>
                                     <a class="mega-link" href="/app/website/site"><span class="mega-icon"><i class="bi bi-sliders"></i></span><span class="mega-text"><strong>Pengaturan website</strong><span>CMS &amp; konten landing</span></span></a>
                                     <a class="mega-link" href="/app/website/license"><span class="mega-icon"><i class="bi bi-key"></i></span><span class="mega-text"><strong>Status lisensi</strong><span>Aktivasi &amp; domain</span></span></a>

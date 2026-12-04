@@ -24,7 +24,9 @@
                 @endif
                 <span>{{ \App\Services\BrandService::get('business_name') }}</span>
             </a>
+            <x-cms-menu location="header" class="flex items-center gap-5" link-class="text-sm text-slate-600 hover:text-blue-600 transition brand-link">
             <a href="{{ route('home') }}" class="text-sm text-slate-600 hover:text-blue-600 transition brand-link">Beranda</a>
+            </x-cms-menu>
         </div>
     </nav>
 
@@ -40,10 +42,28 @@
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 md:p-10 leading-relaxed text-slate-600 prose max-w-none">
             {!! $article->content !!}
         </div>
+        @if(($related ?? collect())->isNotEmpty())
+        <div class="mt-10">
+            <h2 class="text-xl font-bold text-slate-900 mb-4">Artikel terkait</h2>
+            <div class="grid md:grid-cols-3 gap-4">
+                @foreach($related as $rel)
+                <a href="{{ route('cms.article', $rel->slug) }}" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 hover:shadow-md transition">
+                    <p class="text-xs font-semibold text-blue-600 mb-1">{{ $rel->category?->name ?? 'Artikel' }}</p>
+                    <p class="font-bold text-slate-900">{{ $rel->title }}</p>
+                </a>
+                @endforeach
+            </div>
+        </div>
+        @endif
     </div>
 
     <footer class="bg-slate-900 text-slate-400 py-10 text-sm">
         <div class="max-w-6xl mx-auto px-4 text-center">
+            <x-cms-menu location="footer" class="flex items-center justify-center gap-5 mb-4 flex-wrap" link-class="hover:text-white transition">
+            <a href="/privacy" class="hover:text-white transition">Kebijakan Privasi</a>
+            <a href="/terms" class="hover:text-white transition">Syarat &amp; Ketentuan</a>
+            <a href="/contact" class="hover:text-white transition">Kontak</a>
+            </x-cms-menu>
             <p>&copy; {{ date('Y') }} {{ \App\Services\BrandService::get('business_name') }} &middot; {{ \App\Services\BrandService::get('legal_name') }}</p>
         </div>
     </footer>

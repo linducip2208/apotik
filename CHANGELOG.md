@@ -3,6 +3,39 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.5.0] - 2026-12-04
+
+### Fitur (finalisasi CMS + white-label, single UI Tillora)
+
+- Panel Filament dinonaktifkan (provider di-unregister; `route:list
+  --path=admin` hanya menyisakan 3 redirect kompat).
+- Upload foto produk di Tillora (buat + ubah, file lama dihapus);
+  repro test dimigrasi ke rute Tillora.
+
+### Fitur (finalisasi CMS + white-label, single UI Tillora)
+
+- Panel Filament dinonaktifkan (provider di-unregister; `route:list
+  --path=admin` hanya menyisakan 3 redirect kompat). GET `/admin/*`
+  tetap dialihkan ke `/app/*`.
+- Dashboard Website (`/app/website`): KPI halaman/artikel/banner/media,
+  jalan pintas, checklist brand belum lengkap, status lisensi, pratinjau.
+- Homepage builder: gambar hero (upload), CTA primer/sekunder (label+URL),
+  dirender di landing; fallback bila kosong.
+- Pratinjau draf halaman/artikel (gate view-website, header noindex);
+  publik tetap 404 untuk draf; tombol pratinjau gantikan "Lihat".
+- Media: multi-upload (≤10), filter tipe, kolom dimensi, ubah alt inline.
+- Banner: thumbnail di daftar, datalist picker + pratinjau live di form,
+  teks tombol CTA (`cta_text`, migrasi baru).
+- RTE lokal tanpa dependensi (bold/italic/judul/daftar/kutipan/link/gambar/
+  tabel/source) di form halaman, artikel, blog; sanitasi server tetap.
+- Menu CMS dirender dinamis di publik (komponen `x-cms-menu` + fallback
+  statis): nav + footer landing, nav + footer halaman/artikel/blog;
+  artikel terkait (3, kategori sama).
+- Lisensi: normalisasi domain (www ≡ apex, buang port); staging/dev =
+  domain berbeda; test ekuivalensi www.
+- Brand: manifest PWA diregenerasi dari brand setiap simpan
+  (`app:refresh-pwa-manifest`); subjek email laporan pakai brand.
+
 ## [2.4.0] - 2026-12-04
 
 ### Fitur

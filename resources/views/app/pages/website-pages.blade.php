@@ -37,7 +37,7 @@
                     <td><span class="badge {{ $page->status === 'published' ? 'bg-success' : 'bg-secondary' }}">{{ $page->status }}</span></td>
                     <td class="text-muted">{{ $page->published_at?->format('d M Y') ?? '—' }}</td>
                     <td class="col-actions text-end">
-                        <a class="btn btn-ghost btn-icon btn-sm" target="_blank" href="{{ route('cms.page', $page->slug) }}" title="Lihat"><i class="bi bi-eye"></i></a>
+                        <a class="btn btn-ghost btn-icon btn-sm" target="_blank" href="{{ route('website.pages.preview', $page) }}" title="Pratinjau (termasuk draf)"><i class="bi bi-eye"></i></a>
                         <a class="btn btn-ghost btn-icon btn-sm" href="{{ route('website.pages.edit', $page) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
                         <form method="POST" action="{{ route('website.pages.destroy', $page) }}" class="d-inline" onsubmit="return confirm('Hapus halaman ini?')">
                             @csrf @method('DELETE')

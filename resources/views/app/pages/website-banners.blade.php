@@ -25,10 +25,11 @@
 <div class="card table-card">
     <div class="table-responsive">
         <table class="table table-hover align-middle">
-            <thead><tr><th>Judul</th><th>Posisi</th><th>Aktif</th><th>Urutan</th><th></th></tr></thead>
+            <thead><tr><th></th><th>Judul</th><th>Posisi</th><th>Aktif</th><th>Urutan</th><th></th></tr></thead>
             <tbody>
                 @forelse($banners as $banner)
                 <tr>
+                    <td>@if($banner->image)<img src="{{ \Illuminate\Support\Facades\Storage::url($banner->image) }}" alt="" style="width:72px;height:44px;object-fit:cover;border-radius:8px;">@else <span class="text-muted">—</span>@endif</td>
                     <td class="fw-semibold">{{ $banner->title }}</td>
                     <td><span class="badge bg-secondary">{{ $banner->position }}</span></td>
                     <td>{!! $banner->is_active ? '<span class="badge bg-success">Ya</span>' : '<span class="badge bg-secondary">Tidak</span>' !!}</td>
@@ -42,7 +43,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="5" class="text-center text-muted py-4">Belum ada banner.</td></tr>
+                <tr><td colspan="6" class="text-center text-muted py-4">Belum ada banner.</td></tr>
                 @endforelse
             </tbody>
         </table>

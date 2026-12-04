@@ -27,8 +27,8 @@
         <form method="POST" action="{{ route('website.media.upload') }}" enctype="multipart/form-data" class="row g-3">
             @csrf
             <div class="col-md-5">
-                <label class="form-label">File *</label>
-                <input type="file" name="file" class="form-control" required>
+                <label class="form-label">File * (bisa pilih banyak, maks 10)</label>
+                <input type="file" name="files[]" multiple class="form-control" required>
             </div>
             <div class="col-md-3">
                 <label class="form-label">Folder</label>
@@ -49,12 +49,18 @@
     <div class="table-toolbar">
         <form method="GET" action="{{ route('website.media') }}" class="d-flex gap-2">
             <input name="q" class="form-control" placeholder="Cari nama file..." value="{{ request('q') }}">
+            <select name="type" class="form-select" onchange="this.form.submit()">
+                <option value="">Semua tipe</option>
+                <option value="image" {{ request('type') === 'image' ? 'selected' : '' }}>Gambar</option>
+                <option value="video" {{ request('type') === 'video' ? 'selected' : '' }}>Video</option>
+                <option value="other" {{ request('type') === 'other' ? 'selected' : '' }}>Lainnya</option>
+            </select>
             <button class="btn btn-light" type="submit"><i class="bi bi-search"></i></button>
         </form>
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle">
-            <thead><tr><th></th><th>Nama file</th><th>Path</th><th>Folder</th><th>Ukuran</th><th></th></tr></thead>
+            <thead><tr><th></th><th>Nama file</th><th>Path</th><th>Folder</th><th>Ukuran</th><th>Dimensi</th><th>Alt</th><th></th></tr></thead>
             <tbody>
                 @forelse($files as $file)
                 <tr>
@@ -69,6 +75,14 @@
                     <td><code class="small">{{ $file->path }}</code></td>
                     <td class="text-muted">{{ $file->folder }}</td>
                     <td class="text-muted">{{ number_format($file->size / 1024, 1) }} KB</td>
+                    <td class="text-muted small">{{ $file->width && $file->height ? $file->width . '×' . $file->height : '—' }}</td>
+                    <td style="min-width:140px">
+                        <form method="POST" action="{{ route('website.media.update', $file) }}" class="d-flex gap-1">
+                            @csrf @method('PUT')
+                            <input name="alt" class="form-control form-control-sm" value="{{ $file->alt }}" maxlength="255" placeholder="Alt text">
+                            <button class="btn btn-light btn-sm" type="submit" title="Simpan alt"><i class="bi bi-check"></i></button>
+                        </form>
+                    </td>
                     <td class="col-actions text-end">
                         <form method="POST" action="{{ route('website.media.destroy', $file) }}" class="d-inline" onsubmit="return confirm('Hapus file ini?')">
                             @csrf @method('DELETE')
@@ -77,7 +91,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="6" class="text-center text-muted py-4">Belum ada media.</td></tr>
+                <tr><td colspan="8" class="text-center text-muted py-4">Belum ada media.</td></tr>
                 @endforelse
             </tbody>
         </table>

@@ -19,6 +19,11 @@
         $landingBadge = \App\Models\SystemSetting::getValue('landing_hero_badge', 'POS Retail — Mudah • Cepat • Terpercaya');
         $landingTitle = \App\Models\SystemSetting::getValue('landing_hero_title', 'Kelola Toko Lebih Mudah,<br><span class="text-[#2563eb]">Lebih Cepat, Lebih Untung!</span>');
         $landingSubtitle = \App\Models\SystemSetting::getValue('landing_hero_subtitle', $heroSub);
+        $landingCta1Label = \App\Models\SystemSetting::getValue('landing_cta_primary_label', 'Jelajahi Fitur');
+        $landingCta1Url = \App\Models\SystemSetting::getValue('landing_cta_primary_url', '#fitur');
+        $landingCta2Label = \App\Models\SystemSetting::getValue('landing_cta_secondary_label', 'Hubungi Kami');
+        $landingCta2Url = \App\Models\SystemSetting::getValue('landing_cta_secondary_url', 'https://wa.me/' . $wa);
+        $landingHeroImage = \App\Models\SystemSetting::getValue('landing_hero_image', '');
         $landingTagline = \App\Models\SystemSetting::getValue('landing_tagline', 'Satu Sistem Semua Kebutuhan Retail Anda!');
         $showStats = \App\Models\SystemSetting::getBool('landing_show_stats', true);
         $showTestimonials = \App\Models\SystemSetting::getBool('landing_show_testimonials', true);
@@ -234,9 +239,11 @@
                 @endif
             </a>
             <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
-                <a href="#fitur" class="hover:text-[#2563eb] transition-colors">Fitur</a>
-                @if($showPricing)<a href="#harga" class="hover:text-[#2563eb] transition-colors">Harga</a>@endif
-                <a href="/docs" class="hover:text-[#2563eb] transition-colors">Dokumentasi</a>
+                <x-cms-menu location="header" class="contents" link-class="hover:text-[#2563eb] transition-colors">
+                    <a href="#fitur" class="hover:text-[#2563eb] transition-colors">Fitur</a>
+                    @if($showPricing)<a href="#harga" class="hover:text-[#2563eb] transition-colors">Harga</a>@endif
+                    <a href="/docs" class="hover:text-[#2563eb] transition-colors">Dokumentasi</a>
+                </x-cms-menu>
                 <a href="/login" class="px-5 py-2.5 bg-[#2563eb] text-white rounded-xl font-semibold hover:bg-[#1d4ed8] transition-all shadow-md shadow-blue-600/25">Login Admin</a>
             </div>
             <button type="button" @click="open = !open" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl text-slate-700 hover:bg-slate-100 transition" aria-label="Menu navigasi" :aria-expanded="open">
@@ -245,9 +252,11 @@
             </button>
         </div>
         <div x-show="open" x-cloak class="md:hidden pb-4 flex flex-col gap-1 text-sm font-medium text-slate-700" style="display:none">
-            <a href="#fitur" @click="open = false" class="px-3 py-2.5 rounded-lg hover:bg-slate-100 transition">Fitur</a>
-            @if($showPricing)<a href="#harga" @click="open = false" class="px-3 py-2.5 rounded-lg hover:bg-slate-100 transition">Harga</a>@endif
-            <a href="/docs" class="px-3 py-2.5 rounded-lg hover:bg-slate-100 transition">Dokumentasi</a>
+            <x-cms-menu location="header" class="contents" link-class="px-3 py-2.5 rounded-lg hover:bg-slate-100 transition">
+                <a href="#fitur" @click="open = false" class="px-3 py-2.5 rounded-lg hover:bg-slate-100 transition">Fitur</a>
+                @if($showPricing)<a href="#harga" @click="open = false" class="px-3 py-2.5 rounded-lg hover:bg-slate-100 transition">Harga</a>@endif
+                <a href="/docs" class="px-3 py-2.5 rounded-lg hover:bg-slate-100 transition">Dokumentasi</a>
+            </x-cms-menu>
             <a href="/login" class="mt-1 px-5 py-2.5 bg-[#2563eb] text-white rounded-xl font-semibold text-center hover:bg-[#1d4ed8] transition">Login Admin</a>
         </div>
     </div>
@@ -272,12 +281,12 @@
             </p>
             <p class="text-sm text-slate-500 italic mb-8">{{ $landingTagline }}</p>
             <div class="flex flex-col sm:flex-row gap-4 mb-8">
-                <a href="#fitur" class="px-8 py-3.5 btn-primary text-white rounded-xl font-bold text-base inline-flex items-center gap-2 justify-center">
-                    Jelajahi Fitur
+                <a href="{{ $landingCta1Url }}" class="px-8 py-3.5 btn-primary text-white rounded-xl font-bold text-base inline-flex items-center gap-2 justify-center">
+                    {{ $landingCta1Label }}
                     <x-ti name="arrow-right" class="w-5 h-5" />
                 </a>
-                <a href=https://wa.me/{{ $wa }}" target="_blank" rel="noopener" class="px-8 py-3.5 rounded-xl font-bold text-base inline-flex items-center gap-2 justify-center bg-[#10b981] text-white hover:bg-[#059669] transition-all shadow-lg shadow-emerald-500/30">
-                    Hubungi Kami
+                <a href="{{ $landingCta2Url }}" target="_blank" rel="noopener" class="px-8 py-3.5 rounded-xl font-bold text-base inline-flex items-center gap-2 justify-center bg-[#10b981] text-white hover:bg-[#059669] transition-all shadow-lg shadow-emerald-500/30">
+                    {{ $landingCta2Label }}
                     <x-ti name="arrow-right" class="w-5 h-5" />
                 </a>
             </div>
@@ -314,9 +323,13 @@
             </div>
         </div>
         <div class="relative flex items-end justify-center gap-4">
+            @if($landingHeroImage)
+            <img src="{{ \Illuminate\Support\Facades\Storage::url($landingHeroImage) }}" alt="Hero POS Retail" class="w-full max-w-xl rounded-[2rem] border-4 border-slate-900 shadow-2xl" loading="eager">
+            @else
             <img src="{{ asset('assets/posretail/05-dashboard-screen.png') }}" alt="Dashboard aplikasi POS Retail" class="w-40 md:w-48 rounded-[2rem] border-4 border-slate-900 shadow-2xl" loading="eager">
             <img src="{{ asset('assets/posretail/06-product-screen.png') }}" alt="Layar produk aplikasi POS Retail" class="w-44 md:w-56 rounded-[2rem] border-4 border-slate-900 shadow-2xl -mb-4" loading="lazy">
             <img src="{{ asset('assets/posretail/07-cart-checkout-screen.png') }}" alt="Keranjang dan checkout POS Retail" class="w-40 md:w-48 rounded-[2rem] border-4 border-slate-900 shadow-2xl hidden sm:block" loading="lazy">
+            @endif
             <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-white border border-slate-100 rounded-2xl shadow-lg px-4 py-2.5 text-sm font-bold text-slate-800 whitespace-nowrap">
                 <span class="text-[#2563eb]">●</span> Aplikasi Android &amp; Web
             </div>
@@ -948,12 +961,14 @@
             </div>
             <div>
                 <h4 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Menu</h4>
-                <ul class="space-y-2.5 text-sm">
-                    <li><a href="/" class="hover:text-white transition-colors">Beranda</a></li>
-                    <li><a href="#fitur" class="hover:text-white transition-colors">Fitur</a></li>
-                    @if($showPricing)<li><a href="#harga" class="hover:text-white transition-colors">Harga</a></li>@endif
-                    <li><a href="/docs" class="hover:text-white transition-colors">Dokumentasi</a></li>
-                </ul>
+                <x-cms-menu location="footer" class="space-y-2.5 text-sm" link-class="hover:text-white transition-colors block">
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="/" class="hover:text-white transition-colors">Beranda</a></li>
+                        <li><a href="#fitur" class="hover:text-white transition-colors">Fitur</a></li>
+                        @if($showPricing)<li><a href="#harga" class="hover:text-white transition-colors">Harga</a></li>@endif
+                        <li><a href="/docs" class="hover:text-white transition-colors">Dokumentasi</a></li>
+                    </ul>
+                </x-cms-menu>
             </div>
             <div>
                 <h4 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Akses</h4>

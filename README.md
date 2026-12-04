@@ -1,6 +1,6 @@
 # POS Retail
 
-**Sistem Point of Sale untuk Toko Ritel** — aplikasi kasir + admin panel terintegrasi untuk mengelola toko ritel modern.
+**Sistem Point of Sale untuk Toko Ritel** — aplikasi kasir + admin Tillora terintegrasi untuk mengelola toko ritel modern.
 
 ![Laravel](https://img.shields.io/badge/Laravel-13.x-FF2D20?logo=laravel)
 ![PHP](https://img.shields.io/badge/PHP-8.3+-777BB4?logo=php)
@@ -34,7 +34,7 @@ POS Retail adalah sistem manajemen toko ritel lengkap yang mencakup:
 | Layer | Teknologi |
 |-------|-----------|
 | Backend | Laravel 13, PHP 8.3+ |
-| Admin Panel | Filament 5, Livewire |
+| Admin Panel | Tillora (Blade + Bootstrap, satu UI) |
 | Frontend | TailwindCSS 4, Vite 8 |
 | Database | MySQL 8 / MariaDB 10.11+ |
 | Cache & Queue | Redis (opsional) |
@@ -83,7 +83,9 @@ php artisan storage:link
 php artisan serve --host=127.0.0.1 --port=8765
 ```
 
-Akses admin panel di **http://127.0.0.1:8765/admin**
+Akses aplikasi di **http://127.0.0.1:8765/app** (login → dashboard Tillora).
+Seluruh `GET /admin/*` dialihkan otomatis ke padanan `/app/*` — panel Filament
+sudah dinonaktifkan (provider di-unregister di `bootstrap/providers.php`).
 
 ---
 
@@ -167,7 +169,7 @@ Akses admin panel di **http://127.0.0.1:8765/admin**
 | Kasir | kasir@pos-retail.test | password | POS transaksi (outlet 1) |
 | Gudang | gudang@pos-retail.test | password | Inventori, stok, transfer |
 
-> **Login:** [http://127.0.0.1:8765/admin/login](http://127.0.0.1:8765/admin/login)
+> **Login:** [http://127.0.0.1:8765/login](http://127.0.0.1:8765/login)
 
 ---
 

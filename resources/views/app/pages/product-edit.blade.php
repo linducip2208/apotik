@@ -26,7 +26,7 @@
                 <div class="alert-strip danger mb-3"><i class="bi bi-exclamation-triangle"></i><div><strong>Produk gagal disimpan.</strong><ul class="mb-0 mt-1">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div></div>
                 @endif
 
-                <form id="productEditForm" method="POST" action="{{ route('tillora.store.product.update', $product) }}">
+                <form id="productEditForm" method="POST" action="{{ route('tillora.store.product.update', $product) }}" enctype="multipart/form-data">
                     @csrf @method('PUT')
                     <div class="row g-app">
                         <div class="col-xl-8">
@@ -88,6 +88,15 @@
                                                     <option value="1" {{ old('active', $product->active ?? true) ? 'selected' : '' }}>Aktif</option>
                                                     <option value="0" {{ ! old('active', $product->active ?? true) ? 'selected' : '' }}>Nonaktif</option>
                                                 </select>
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label" for="peImage">Foto produk (JPEG/PNG/WebP ≤ 5 MB)</label>
+                                                @if($product->image)
+                                                <div class="mb-2"><img src="{{ \Illuminate\Support\Facades\Storage::url($product->image) }}" alt="" style="max-height:90px;border-radius:8px;"></div>
+                                                @endif
+                                                <input type="file" name="image" id="peImage" accept="image/*" class="form-control @error('image') is-invalid @enderror">
+                                                <div class="form-text">Kosongkan untuk mempertahankan foto saat ini.</div>
+                                                @error('image')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                             </div>
                                         </div>
                                     </div>

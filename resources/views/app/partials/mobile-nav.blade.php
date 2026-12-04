@@ -206,6 +206,7 @@
                     <div id="mnav-website" class="accordion-collapse collapse" data-bs-parent="#mobileNavAccordion">
                         <div class="accordion-body">
                             <div class="mega-title">Brand &amp; Website</div>
+                            <a class="mobile-nav-link" href="/app/website"><i class="bi bi-speedometer2"></i>Dashboard website</a>
                             <a class="mobile-nav-link" href="/app/website/brand"><i class="bi bi-palette"></i>Identitas brand</a>
                             <a class="mobile-nav-link" href="/app/website/site"><i class="bi bi-sliders"></i>Pengaturan website</a>
                             <a class="mobile-nav-link" href="/app/website/license"><i class="bi bi-key"></i>Status lisensi</a>

@@ -9,6 +9,7 @@ use App\Models\PurchaseOrder;
 use App\Models\Supplier;
 use App\Models\SystemSetting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Aksi simpan sederhana untuk form POS Retail (100% POS Retail, tanpa Filament).
@@ -32,11 +33,18 @@ class RetailStoreController extends Controller
             'unit_id' => ['nullable', 'exists:units,id'],
             'current_stock' => ['nullable', 'integer', 'min:0'],
             'min_stock' => ['nullable', 'integer', 'min:0'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
         ]);
 
         $v['cost_price'] = $v['cost_price'] ?? 0;
         $v['current_stock'] = $v['current_stock'] ?? 0;
         $v['min_stock'] = $v['min_stock'] ?? 0;
+
+        if ($request->hasFile('image')) {
+            $v['image'] = $request->file('image')->store('products', 'public');
+        } else {
+            unset($v['image']);
+        }
 
         $product = Product::create($v);
 
@@ -164,9 +172,10 @@ class RetailStoreController extends Controller
             'min_stock' => 'nullable|integer|min:0',
             'max_stock' => 'nullable|integer|min:0',
             'active' => 'nullable|boolean',
+            'image' => 'nullable|image|mimes:jpeg,png,webp|max:5120',
         ]);
 
-        $product->update([
+        $payload = [
             'name' => $v['name'],
             'sku' => $v['sku'],
             'barcode' => $v['barcode'] ?? null,
@@ -180,7 +189,16 @@ class RetailStoreController extends Controller
             'min_stock' => $v['min_stock'] ?? 0,
             'max_stock' => $v['max_stock'] ?? 0,
             'active' => $request->boolean('active', true),
-        ]);
+        ];
+
+        if ($request->hasFile('image')) {
+            if ($product->image && Storage::disk('public')->exists($product->image)) {
+                Storage::disk('public')->delete($product->image);
+            }
+            $payload['image'] = $request->file('image')->store('products', 'public');
+        }
+
+        $product->update($payload);
 
         return redirect('/app/product-details?id=' . $product->id)->with('success', 'Produk "' . $product->name . '" berhasil diperbarui.');
     }

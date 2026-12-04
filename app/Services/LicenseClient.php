@@ -28,11 +28,30 @@ class LicenseClient
     }
 
     /**
+     * Normalisasi host untuk lisensi: lowercase, buang port, dan anggap
+     * www.example.com ≡ example.com (1 lisensi = 1 domain, dengan/tanpa www).
+     * Skema (http/https) tidak relevan karena getHost() tidak membawa skema.
+     * Staging/dev subdomain lain (staging., dev.) dianggap domain BERBEDA
+     * dan butuh instalasi + lisensi sendiri — kecuali bypass localhost.
+     */
+    public static function normalizeDomain(string $host): string
+    {
+        $host = strtolower(trim($host));
+        $host = preg_replace('/:\d+$/', '', $host) ?? $host;
+        if (str_starts_with($host, 'www.')) {
+            $host = substr($host, 4);
+        }
+
+        return $host;
+    }
+
+    /**
      * Returns decoded signed_payload data, or null if missing/tampered/invalid.
      * Performs heartbeat-on-stale (24h) with grace fallback (7d).
      */
     public function verify(string $domain): ?array
     {
+        $domain = self::normalizeDomain($domain);
         $payload = $this->readLock($domain);
         if (!$payload) return null;
 
@@ -64,6 +83,8 @@ class LicenseClient
      */
     public function activate(string $activationKey, string $domain): array
     {
+        $domain = self::normalizeDomain($domain);
+
         try {
             $resp = Http::timeout(config('license.http_timeout', 10))
                 ->acceptJson()
@@ -117,7 +138,7 @@ class LicenseClient
      */
     public function payload(string $domain): ?array
     {
-        return $this->readLock(strtolower($domain));
+        return $this->readLock(self::normalizeDomain($domain));
     }
 
     /**

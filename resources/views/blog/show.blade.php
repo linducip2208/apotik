@@ -27,9 +27,11 @@
                 <span><x-ti name="building-store" class="w-6 h-6" /></span> {{ config('app.name') }}
             </a>
             <div class="flex items-center gap-4">
+                <x-cms-menu location="header" class="contents" link-class="text-sm text-slate-600 hover:text-blue-600 transition">
                 <a href="{{ route('home') }}" class="text-sm text-slate-600 hover:text-blue-600 transition">Beranda</a>
                 <a href="{{ route('blog.index') }}" class="text-sm text-blue-600 font-semibold">Blog</a>
                 <a href="/docs" class="text-sm text-slate-600 hover:text-blue-600 transition">Dokumentasi</a>
+                </x-cms-menu>
                 <a href="{{ route('login') }}" class="text-sm px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Masuk</a>
             </div>
         </div>

@@ -34,7 +34,11 @@ class CmsController extends Controller
         abort_unless($this->cmsEnabled(), 404);
 
         $article = CmsArticle::with('category')->where('slug', $slug)->published()->firstOrFail();
+        $related = CmsArticle::with('category')
+            ->where('id', '!=', $article->id)
+            ->when($article->category_id, fn ($q) => $q->where('category_id', $article->category_id))
+            ->published()->orderByDesc('published_at')->limit(3)->get();
 
-        return view('pages.cms-article', ['article' => $article]);
+        return view('pages.cms-article', ['article' => $article, 'related' => $related]);
     }
 }

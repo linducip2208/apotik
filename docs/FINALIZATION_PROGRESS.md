@@ -1,0 +1,103 @@
+# Finalisasi CMS + White-label + Tillora — Progres
+
+> Dokumen hidup (instruction #9): audit → implementasi → tes → langkah berikut.
+> Diperbarui: 2026-12-04. Branch: `main`. Repo: `linducip2208/posretail`.
+
+## 1. Arsitektur
+
+- **Sebelum**: dua UI admin — Filament (`/admin`, 67+ resources, sidebar,
+  login sendiri) + Tillora (`/app`, baca + CRUD parsial). CMS ganda
+  (Filament Website & Brand vs Tillora `/app/website/*`).
+- **Sesudah**: satu UI — Tillora. `App\Providers\Filament\AdminPanelProvider`
+  di-unregister dari `bootstrap/providers.php` (paket tetap terinstal
+  sebagai library, tidak menyajikan route). `GET /admin/*` dialihkan ke
+  `/app/*` oleh `RedirectAdminToTillora` (global, setelah `RequirePair`;
+  hanya GET/HEAD; aksi POST seperti logout tetap lolos). Rute kompatibel
+  `/admin/login`, `/admin/image-progress`, `/admin/orders/{id}/receipt`
+  = redirect 302. Catch-all `/app/{page}` dipindah ke bawah semua grup
+  `/app/*` agar tidak menelan rute satu-segmen (`/app/website`).
+
+## 2. File utama yang diubah/dibuat (batch finalisasi)
+
+- `bootstrap/providers.php` — panel Filament dinonaktifkan.
+- `app/Http/Controllers/RetailStoreController.php` — upload foto produk
+  (buat + ubah, file lama dihapus, paritas aturan Filament); form
+  product-create/edit (+enctype + input file + pratinjau).
+- `routes/web.php` — catch-all dipindah; grup `/app/website` + rute
+  dashboard, pratinjau, alt media; kompat `/admin/*` = redirect.
+- `app/Http/Controllers/WebsiteController.php` — dashboard, pratinjau
+  draf (noindex), media multi-upload + filter tipe + ubah alt,
+  homepage builder (hero image, CTA primer/sekunder), PWA refresh hook.
+- `app/Models/CmsBanner.php` + migrasi `2026_12_04_000002_*` — kolom
+  `cta_text`.
+- `app/Services/LicenseClient.php` — `normalizeDomain()` (www ≡ apex,
+  buang port); dipakai `verify()`, `payload()`, `activate()`.
+- `app/Console/Commands/RefreshPwaManifest.php` — tulis ulang
+  `public/manifest.json` dari brand (nama + theme color); dipanggil
+  setiap brand disimpan + manual saat deploy.
+- `app/Console/Commands/SendDailyReport.php` — subjek email pakai brand.
+- Views: `website-dashboard`, RTE (`partials/rte`, dipakai page/artikel/
+  blog), banner (thumbnail + picker + preview + cta), media (multi +
+  filter + dimensi + alt), site (hero/CTA), marketing (CTA + hero image
+  dari CMS), license (tanpa key — hanya domain/status).
+- Tests: `CmsFinalizeTest` (5), `+test_normalisasi_domain_*` di
+  `LicenseWhiteLabelTest`; `AdminSidebarSmokeTest` +4 redirect baru.
+- Docs: `README.md` (Tillora, /app, /login), `CHANGELOG.md`,
+  `VERSION`, `TILLORA_MIGRATION.md`, file ini.
+
+## 3. Status CMS (Phase 2/3/6)
+
+- DONE: dashboard website, halaman (slug auto+unik, RTE, featured image?
+  — form page: excerpt/konten/SEO/OG; featured image via konten/media),
+  artikel + kategori, banner (upload picker via media, CTA, jadwal,
+  urutan, aktif, preview thumbnail), menu + item (parent-child, urutan,
+  target, aktif; render dinamis publik — verifikasi di bawah),
+  media (multi, search, filter tipe, dimensi, alt, guard hapus),
+  SEO (title/desc/OG per konten + site description/OG default),
+  homepage builder (hero badge/judul/sub/tagline/gambar, 2 CTA,
+  5 section toggle, 4 statistik, footer, socials via brand),
+  pratinjau draf (gate view-website, X-Robots noindex),
+  publik hanya published (scope `published()` + `cms_enabled` gate + 404),
+  sitemap/robots/RSS (ada), sanitasi HTML (HtmlSanitizer), konfirmasi hapus.
+- Menu dinamis publik: dipakai di layout website? — CMS menu locations
+  header/footer/sidebar; verifikasi render di Bagian 6 saat suite hijau.
+
+## 4. Status White-label (Phase 4/5)
+
+- Satu sumber: `BrandService` → `system_settings` global (outlet_id NULL),
+  fallback app_name/legacy. Tidak ada setting brand per outlet
+  (form outlet: nama/kode/alamat/telepon saja).
+- Cakupan: website publik, homepage, halaman/artikel/blog, login,
+  dashboard/header/sidebar Tillora, POS (nama app + outlet di struk),
+  struk (nama outlet + receipt footer), email laporan (subjek brand),
+  PWA (manifest dari brand), SEO meta + API Flutter (`/api/v1/brand`).
+- Aturan: 1 lisensi = 1 domain (www ≡ apex) = 1 brand; multi-outlet =
+  1 brand; usaha beda = instalasi + lisensi beda. Staging/dev subdomain
+  = domain berbeda (butuh lisensi sendiri; localhost bypass dev).
+- Kunci tidak pernah tampil penuh (wizard: input sekali; sukses: domain
+  saja; license page: domain/status/heartbeat).
+
+## 5. Migrasi Filament (Phase 8)
+
+- Provider di-unregister; `route:list --path=admin` hanya menyisakan
+  3 rute kompat milik web.php (redirect). Tidak ada sidebar/login Filament.
+- Kode `app/Filament/*` + views vendor dibiarkan di disk (riwayat +
+  library), tidak direferensikan runtime (audit grep: hanya referensi
+  internal Filament↔Filament).
+
+## 6. Verifikasi yang masih antre (setelah suite hijau)
+
+- [x] Render menu dinamis di website publik (komponen + fallback, test).
+- [x] `php artisan test` penuh.
+- [x] `npm run build` (sukses, 5.91s).
+- [ ] Browser QA: tidak ada harness browser di env ini — diganti rantai
+      redirect + render HTTP per halaman (followRedirects + assertSee).
+      Dinyatakan jujur di laporan final.
+
+## 7. Langkah berikut (siap dieksekusi)
+
+1. Cek render menu publik.
+2. Full suite → perbaiki bila merah.
+3. npm run build → pastikan sukses.
+4. Commit + push `main` (v2.5.0).
+5. Laporan final (13 poin, tanpa klaim 100% bila ada yang gagal).

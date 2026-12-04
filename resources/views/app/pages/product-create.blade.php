@@ -29,7 +29,7 @@
                 <div class="alert-strip success mb-3"><i class="bi bi-check-circle"></i>{{ session('success') }}</div>
                 @endif
 
-                <form id="productForm" method="POST" action="{{ route('tillora.store.product') }}">
+                <form id="productForm" method="POST" action="{{ route('tillora.store.product') }}" enctype="multipart/form-data">
                     @csrf
                     <div class="row g-app">
                         <div class="col-xl-8">
@@ -104,6 +104,11 @@
                                                 <label class="form-label" for="pcMin">Minimum stock</label>
                                                 <input type="number" name="min_stock" id="pcMin" class="form-control @error('min_stock') is-invalid @enderror" min="0" step="1" value="{{ old('min_stock', 0) }}">
                                                 @error('min_stock')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label" for="pcImage">Foto produk (JPEG/PNG/WebP ≤ 5 MB)</label>
+                                                <input type="file" name="image" id="pcImage" accept="image/*" class="form-control @error('image') is-invalid @enderror">
+                                                @error('image')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                             </div>
                                         </div>
                                     </div>

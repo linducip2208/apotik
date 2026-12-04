@@ -1,14 +1,14 @@
 {
-    "name": "POS Retail - Kasir Modern",
-    "short_name": "POS Retail",
-    "description": "Sistem Kasir Modern untuk Toko Retail Indonesia",
+    "name": "Toko Uji - Kasir Modern",
+    "short_name": "Toko Uji",
+    "description": "Sistem Kasir Modern Toko Uji",
     "id": "/",
     "scope": "/",
     "start_url": "/app",
     "display": "standalone",
     "orientation": "any",
     "background_color": "#ffffff",
-    "theme_color": "#4f46e5",
+    "theme_color": "#111111",
     "icons": [
         {
             "src": "/pwa/icon-192.png",
@@ -106,6 +106,9 @@
             ]
         }
     ],
-    "categories": ["business", "productivity"],
+    "categories": [
+        "business",
+        "productivity"
+    ],
     "lang": "id-ID"
 }

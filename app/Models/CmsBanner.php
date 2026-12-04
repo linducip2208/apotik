@@ -13,7 +13,7 @@ class CmsBanner extends Model
     public const POSITIONS = ['hero', 'sidebar', 'promo', 'popup'];
 
     protected $fillable = [
-        'title', 'subtitle', 'image', 'link_url', 'position',
+        'title', 'subtitle', 'image', 'link_url', 'cta_text', 'position',
         'sort_order', 'is_active', 'starts_at', 'ends_at',
     ];
 

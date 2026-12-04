@@ -21,7 +21,7 @@
 <div class="alert-strip is-danger mb-4"><i class="bi bi-exclamation-triangle"></i><span class="small">{{ $errors->first() }}</span></div>
 @endif
 
-<form method="POST" action="{{ route('website.site.update') }}">
+<form method="POST" action="{{ route('website.site.update') }}" enctype="multipart/form-data">
     @csrf @method('PUT')
     <div class="card mb-4">
         <div class="card-header"><div><h2 class="card-title">Website publik &amp; CMS</h2><p class="card-subtitle">Matikan CMS bila hanya butuh POS.</p></div></div>
@@ -51,6 +51,34 @@
             <div class="mb-3">
                 <label class="form-label" for="wsTagline">Tagline</label>
                 <input id="wsTagline" name="landing_tagline" class="form-control" value="{{ old('landing_tagline', $landing_tagline) }}" maxlength="200">
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="wsHeroImg">Gambar hero (opsional, ≤5 MB)</label>
+                    @if($landing_hero_image)
+                    <div class="mb-2"><img src="{{ \Illuminate\Support\Facades\Storage::url($landing_hero_image) }}" alt="Hero" style="max-height:90px;border-radius:8px;"></div>
+                    @endif
+                    <input id="wsHeroImg" type="file" name="landing_hero_image" accept="image/*" class="form-control">
+                    <div class="form-text">Kosongkan untuk mempertahankan gambar saat ini.</div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label" for="wsCta1L">Label CTA utama</label>
+                    <input id="wsCta1L" name="landing_cta_primary_label" class="form-control" value="{{ old('landing_cta_primary_label', $landing_cta_primary_label) }}" maxlength="100">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label" for="wsCta1U">URL CTA utama</label>
+                    <input id="wsCta1U" name="landing_cta_primary_url" class="form-control" value="{{ old('landing_cta_primary_url', $landing_cta_primary_url) }}" maxlength="255">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label" for="wsCta2L">Label CTA sekunder</label>
+                    <input id="wsCta2L" name="landing_cta_secondary_label" class="form-control" value="{{ old('landing_cta_secondary_label', $landing_cta_secondary_label) }}" maxlength="100">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label" for="wsCta2U">URL CTA sekunder</label>
+                    <input id="wsCta2U" name="landing_cta_secondary_url" class="form-control" value="{{ old('landing_cta_secondary_url', $landing_cta_secondary_url) }}" maxlength="255">
+                </div>
             </div>
             <div class="row">
                 @foreach(['landing_show_stats' => 'Statistik', 'landing_show_testimonials' => 'Testimoni', 'landing_show_press' => 'Liputan media', 'landing_show_faq' => 'FAQ', 'landing_show_pricing' => 'Harga'] as $key => $label)

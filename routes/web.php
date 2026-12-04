@@ -50,7 +50,7 @@ Route::get('/app/orders/{id}/receipt', [PosController::class, 'receipt'])->name(
 Route::get('/admin/orders/{id}/receipt', function (\Illuminate\Http\Request $request, $id) {
     $qs = $request->getQueryString();
 
-    return redirect()->to('/app/orders/'.$id.'/receipt'.($qs ? '?'.$qs : ''));
+    return redirect()->to('/app/orders/' . $id . '/receipt' . ($qs ? '?' . $qs : ''), 302);
 })->middleware('auth');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
@@ -312,7 +312,6 @@ Route::post('/logout', function (\Illuminate\Http\Request $request) {
 })->name('logout')->middleware('auth');
 
 Route::get('/app', [App\Http\Controllers\RetailDashboardController::class, 'index'])->name('tillora.dashboard')->middleware('auth');
-Route::get('/app/{page}', [App\Http\Controllers\RetailPageController::class, 'show'])->name('tillora.page')->middleware('auth');
 Route::get('/tillora/{any}', fn ($any) => redirect('/app/'.$any))->where('any', '.*');
 
 // CRUD Finance di UI Tillora (akun, jurnal, biaya, anggaran, aset, ...).
@@ -556,6 +555,7 @@ Route::prefix('/app/team')->middleware('auth')->name('team.')->group(function ()
 
 // Website & Brand di UI Tillora (cerminan panel Filament, satu antarmuka)
 Route::prefix('/app/website')->middleware('auth')->name('website.')->group(function () {
+    Route::get('/', [App\Http\Controllers\WebsiteController::class, 'dashboard'])->name('dashboard');
     Route::get('/brand', [App\Http\Controllers\WebsiteController::class, 'brand'])->name('brand');
     Route::put('/brand', [App\Http\Controllers\WebsiteController::class, 'brandUpdate'])->name('brand.update');
     Route::get('/site', [App\Http\Controllers\WebsiteController::class, 'site'])->name('site');
@@ -567,6 +567,7 @@ Route::prefix('/app/website')->middleware('auth')->name('website.')->group(funct
     Route::get('/pages/{page}/ubah', [App\Http\Controllers\WebsiteController::class, 'pageEdit'])->name('pages.edit');
     Route::put('/pages/{page}', [App\Http\Controllers\WebsiteController::class, 'pageUpdate'])->name('pages.update');
     Route::delete('/pages/{page}', [App\Http\Controllers\WebsiteController::class, 'pageDestroy'])->name('pages.destroy');
+    Route::get('/pages/{page}/pratinjau', [App\Http\Controllers\WebsiteController::class, 'pagePreview'])->name('pages.preview');
 
     Route::get('/articles', [App\Http\Controllers\WebsiteController::class, 'articles'])->name('articles');
     Route::post('/articles/kategori', [App\Http\Controllers\WebsiteController::class, 'categoryStore'])->name('categories.store');
@@ -576,6 +577,7 @@ Route::prefix('/app/website')->middleware('auth')->name('website.')->group(funct
     Route::get('/articles/{article}/ubah', [App\Http\Controllers\WebsiteController::class, 'articleEdit'])->name('articles.edit');
     Route::put('/articles/{article}', [App\Http\Controllers\WebsiteController::class, 'articleUpdate'])->name('articles.update');
     Route::delete('/articles/{article}', [App\Http\Controllers\WebsiteController::class, 'articleDestroy'])->name('articles.destroy');
+    Route::get('/articles/{article}/pratinjau', [App\Http\Controllers\WebsiteController::class, 'articlePreview'])->name('articles.preview');
 
     Route::get('/banners', [App\Http\Controllers\WebsiteController::class, 'banners'])->name('banners');
     Route::get('/banners/baru', [App\Http\Controllers\WebsiteController::class, 'bannerCreate'])->name('banners.create');
@@ -594,6 +596,7 @@ Route::prefix('/app/website')->middleware('auth')->name('website.')->group(funct
 
     Route::get('/media', [App\Http\Controllers\WebsiteController::class, 'media'])->name('media');
     Route::post('/media', [App\Http\Controllers\WebsiteController::class, 'mediaUpload'])->name('media.upload');
+    Route::put('/media/{media}', [App\Http\Controllers\WebsiteController::class, 'mediaAltUpdate'])->name('media.update');
     Route::delete('/media/{media}', [App\Http\Controllers\WebsiteController::class, 'mediaDestroy'])->name('media.destroy');
 
     Route::get('/blog/baru', [App\Http\Controllers\WebsiteController::class, 'blogCreate'])->name('blog.create');
@@ -607,6 +610,10 @@ Route::prefix('/app/website')->middleware('auth')->name('website.')->group(funct
     Route::get('/license', [App\Http\Controllers\WebsiteController::class, 'license'])->name('license');
     Route::post('/license/nonaktif', [App\Http\Controllers\WebsiteController::class, 'licenseDeactivate'])->name('license.deactivate');
 });
+
+// Catch-all halaman Tillora: HARUS di bawah semua grup /app/* agar tidak
+// menelan rute satu-segmen seperti /app/website.
+Route::get('/app/{page}', [App\Http\Controllers\RetailPageController::class, 'show'])->name('tillora.page')->middleware('auth');
 
 Route::post('/app/store/product', [App\Http\Controllers\RetailStoreController::class, 'storeProduct'])->name('tillora.store.product')->middleware('auth');
 Route::put('/app/store/product/{product}', [App\Http\Controllers\RetailStoreController::class, 'updateProduct'])->name('tillora.store.product.update')->middleware('auth');

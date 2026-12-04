@@ -54,7 +54,7 @@
             </div>
             <div class="mb-3">
                 <label class="form-label">Konten *</label>
-                <textarea name="content" rows="10" class="form-control font-monospace @error('content') is-invalid @enderror" required>{{ old('content', $article->content) }}</textarea>
+                @include('app.partials.rte', ['name' => 'content', 'value' => old('content', $article->content), 'rows' => 12])
                 @error('content')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="row">

@@ -58,7 +58,7 @@
             </div>
             <div class="mt-3">
                 <label class="form-label">Konten *</label>
-                <textarea name="content" rows="12" class="form-control font-monospace @error('content') is-invalid @enderror" required>{{ old('content', $post->content) }}</textarea>
+                @include('app.partials.rte', ['name' => 'content', 'value' => old('content', $post->content), 'rows' => 12])
                 <div class="form-text">HTML diizinkan; skrip berbahaya otomatis dibuang saat simpan.</div>
                 @error('content')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>

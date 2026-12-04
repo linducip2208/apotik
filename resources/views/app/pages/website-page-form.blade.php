@@ -39,9 +39,9 @@
             </div>
             <div class="mb-3">
                 <label class="form-label">Konten *</label>
-                <textarea name="content" rows="10" class="form-control font-monospace @error('content') is-invalid @enderror" required>{{ old('content', $page->content) }}</textarea>
-                <div class="form-text">HTML sederhana diizinkan; skrip berbahaya otomatis dibuang saat simpan.</div>
-                @error('content')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                @include('app.partials.rte', ['name' => 'content', 'value' => old('content', $page->content), 'rows' => 12])
+                <div class="form-text">Skrip berbahaya otomatis dibuang saat simpan.</div>
+                @error('content')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
             <div class="row">
                 <div class="col-md-4 mb-3">

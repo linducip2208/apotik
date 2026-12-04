@@ -33,11 +33,24 @@
                 </div>
             </div>
             <div class="mb-3">
-                <label class="form-label">Gambar (path media) *</label>
-                <input name="image" class="form-control @error('image') is-invalid @enderror" value="{{ old('image', $banner->image) }}" maxlength="255" required placeholder="cms/umum/promo.jpg">
+                <label class="form-label">Gambar * <small class="text-muted">(path media — pilih dari daftar atau unggah dulu di <a href="{{ route('website.media') }}" target="_blank">Pustaka Media</a>)</small></label>
+                <div class="input-group">
+                    <input id="bnImage" name="image" class="form-control @error('image') is-invalid @enderror" value="{{ old('image', $banner->image) }}" maxlength="255" required placeholder="cms/umum/promo.jpg" list="bnMediaList">
+                    <button type="button" class="btn btn-light" id="bnPreviewBtn">Pratinjau</button>
+                </div>
+                <datalist id="bnMediaList">
+                    @foreach(\App\Models\CmsMedia::where('mime', 'like', 'image/%')->orderByDesc('id')->limit(100)->get(['path']) as $m)
+                    <option value="{{ $m->path }}">
+                    @endforeach
+                </datalist>
+                <div class="mt-2"><img id="bnPreview" src="{{ old('image', $banner->image) ? \Illuminate\Support\Facades\Storage::url(old('image', $banner->image)) : '' }}" alt="" style="max-height:120px;border-radius:8px;{{ old('image', $banner->image) ? '' : 'display:none;' }}"></div>
                 @error('image')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Teks tombol CTA (opsional)</label>
+                    <input name="cta_text" class="form-control" value="{{ old('cta_text', $banner->cta_text) }}" maxlength="100" placeholder="Lihat Promo">
+                </div>
                 <div class="col-md-6 mb-3">
                     <label class="form-label">URL tujuan (opsional)</label>
                     <input name="link_url" type="url" class="form-control @error('link_url') is-invalid @enderror" value="{{ old('link_url', $banner->link_url) }}" maxlength="255">
@@ -76,3 +89,20 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+(function(){
+  var input = document.getElementById('bnImage'), img = document.getElementById('bnPreview');
+  function sync(){
+    var v = (input.value || '').trim();
+    if (!v) { img.style.display = 'none'; img.removeAttribute('src'); return; }
+    var base = {{ Js::from(asset('storage') . '/') }};
+    img.src = v.match(/^https?:\/\//) ? v : base + v.replace(/^\/+/, '');
+    img.style.display = '';
+  }
+  document.getElementById('bnPreviewBtn').addEventListener('click', sync);
+  input.addEventListener('change', sync);
+})();
+</script>
+@endpush

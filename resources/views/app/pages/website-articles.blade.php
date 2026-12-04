@@ -41,7 +41,7 @@
                             <td class="text-muted">{{ $article->category?->name ?? '—' }}</td>
                             <td><span class="badge {{ $article->status === 'published' ? 'bg-success' : 'bg-secondary' }}">{{ $article->status }}</span></td>
                             <td class="col-actions text-end">
-                                <a class="btn btn-ghost btn-icon btn-sm" target="_blank" href="{{ route('cms.article', $article->slug) }}" title="Lihat"><i class="bi bi-eye"></i></a>
+                                <a class="btn btn-ghost btn-icon btn-sm" target="_blank" href="{{ route('website.articles.preview', $article) }}" title="Pratinjau (termasuk draf)"><i class="bi bi-eye"></i></a>
                                 <a class="btn btn-ghost btn-icon btn-sm" href="{{ route('website.articles.edit', $article) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
                                 <form method="POST" action="{{ route('website.articles.destroy', $article) }}" class="d-inline" onsubmit="return confirm('Hapus artikel ini?')">
                                     @csrf @method('DELETE')
