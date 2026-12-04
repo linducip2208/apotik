@@ -31,6 +31,15 @@ class RetailPageController extends Controller
             abort(404);
         }
 
+        // Otorisasi halaman per role (single UI, menu dibedakan per role).
+        $required = self::pagePermissions()[$page] ?? null;
+        if ($required !== null) {
+            $allowed = is_array($required)
+                ? auth()->user()?->hasAnyPermission($required)
+                : auth()->user()?->hasPermission($required);
+            abort_unless($allowed, 403, 'Anda tidak memiliki akses ke halaman ini.');
+        }
+
         $view = 'app.pages.'.$page;
         if (! view()->exists($view)) {
             abort(404);
@@ -61,6 +70,76 @@ class RetailPageController extends Controller
             'employee-details' => 'employees-list',
             'purchase-order-details' => 'purchase-orders',
             'supplier-details' => 'suppliers-list',
+        ];
+    }
+
+    /**
+     * Permission minimum per halaman (string = wajib, array = salah satu).
+     * null = cukup login (landing & halaman pribadi).
+     *
+     * @return array<string,string|string[]|null>
+     */
+    public static function pagePermissions(): array
+    {
+        $t = 'view-transaksi';
+        $pos = 'pos-access';
+        $lap = 'view-laporan';
+        $inv = 'view-inventori';
+        $md = 'view-master-data';
+        $loy = 'view-loyalitas';
+        $ops = 'view-operasional';
+        $fin = 'view-finance';
+        $beli = 'view-pembelian';
+        $sys = 'view-sistem';
+        $mkt = 'view-marketing';
+        $int = 'view-integrasi';
+
+        return [
+            // Sales
+            'sales-list' => $t, 'sale-details' => $t,
+            'sales-returns' => $t, 'sales-invoices' => $t, 'sales-payments' => $t,
+            'cash-management' => $t, 'registers-list' => $t, 'shift-management' => $t,
+            // POS
+            'sales-create' => $pos, 'pos' => $pos, 'pos-product-search' => $pos,
+            'pos-cart' => $pos, 'pos-payment' => $pos, 'pos-receipt' => $pos,
+            'pos-refunds' => $pos, 'pos-hold-orders' => $pos,
+            // Reports
+            'sales-overview' => $lap, 'store-performance' => $lap, 'business-overview' => $lap,
+            'reports-overview' => $lap, 'sales-reports' => $lap, 'profit-margins' => $lap,
+            // Catalog + Inventory
+            'products-list' => $inv, 'product-details' => $inv, 'product-create' => $inv,
+            'product-categories' => $inv, 'product-variants' => $inv, 'product-pricing' => $inv,
+            'product-performance' => $inv, 'inventory-overview' => $inv, 'stock-levels' => $inv,
+            'stock-adjustments' => $inv, 'stock-transfers' => $inv, 'low-stock-alerts' => $inv,
+            'inventory-history' => $inv, 'inventory-reports' => $inv,
+            'raw-materials' => $inv, 'assembly-orders' => $inv, 'bin-locations' => $inv,
+            'serial-numbers' => $inv, 'unit-conversions' => $inv,
+            'cetak-label' => $inv, 'stock-take-mobile' => $inv,
+            // People + Stores
+            'customers-list' => $md, 'customer-details' => $md, 'customer-create' => $md,
+            'customer-groups' => $md, 'stores-list' => $md,
+            'loyalty-program' => $loy,
+            'employees-list' => $ops, 'employee-details' => $ops,
+            'users-roles' => $sys,
+            'customer-deposits' => $fin, 'installments' => $fin,
+            'marketplace-orders' => $ops,
+            // Purchasing
+            'purchase-orders' => $beli, 'purchase-order-details' => $beli, 'purchase-create' => $beli,
+            'purchase-requisitions' => $beli, 'consignments' => $beli, 'supplier-contracts' => $beli,
+            'suppliers-list' => [$md, $beli], 'supplier-details' => [$md, $beli],
+            'supplier-ratings' => [$md, $beli],
+            // Marketing
+            'discounts' => $loy, 'coupons' => $loy, 'promotions' => $loy,
+            'broadcast-wa' => $mkt, 'blog-posts' => $mkt,
+            // Finance & integrasi
+            'accounts' => $fin, 'journal-entries' => $fin, 'expenses' => $fin,
+            'budgets' => $fin, 'company-assets' => $fin, 'bank-statements' => $fin,
+            'exchange-rates' => $fin, 'providers' => $int,
+            // Sistem & utilitas
+            'attendances' => $sys, 'audit-logs' => $sys,
+            'settings-general' => $sys, 'settings-appearance' => $sys,
+            // Pribadi & notifikasi: cukup login
+            'profile' => null, 'notifications' => null,
         ];
     }
 

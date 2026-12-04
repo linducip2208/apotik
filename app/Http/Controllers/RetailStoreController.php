@@ -14,8 +14,14 @@ use Illuminate\Http\Request;
  */
 class RetailStoreController extends Controller
 {
+    private function need(string $perm): void
+    {
+        abort_unless((bool) auth()->user()?->hasPermission($perm), 403, 'Anda tidak memiliki akses untuk aksi ini.');
+    }
+
     public function storeProduct(Request $request)
     {
+        $this->need('create-inventori');
         $v = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'selling_price' => ['required', 'numeric', 'min:0'],
@@ -38,6 +44,7 @@ class RetailStoreController extends Controller
 
     public function storeCustomer(Request $request)
     {
+        $this->need('create-master-data');
         $request->merge(['email' => $request->input('email') ?: null]);
         $v = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -54,6 +61,7 @@ class RetailStoreController extends Controller
 
     public function storePurchaseOrder(Request $request)
     {
+        $this->need('create-pembelian');
         $v = $request->validate([
             'supplier_id' => ['required', 'exists:suppliers,id'],
             'notes' => ['nullable', 'string'],
@@ -89,6 +97,7 @@ class RetailStoreController extends Controller
 
     public function storeHeldCart(Request $request)
     {
+        $this->need('pos-access');
         $v = $request->validate([
             'label' => ['nullable', 'string', 'max:100'],
             'customer_id' => ['nullable', 'exists:customers,id'],
@@ -119,6 +128,7 @@ class RetailStoreController extends Controller
 
     public function storeBroadcast(Request $request)
     {
+        $this->need('create-marketing');
         $v = $request->validate([
             'customer_group_id' => ['nullable', 'exists:customer_groups,id'],
             'message' => ['required', 'string', 'max:1000'],
@@ -149,6 +159,7 @@ class RetailStoreController extends Controller
 
     public function storeStockTake(Request $request)
     {
+        $this->need('create-inventori');
         $v = $request->validate([
             'outlet_id' => ['required', 'exists:outlets,id'],
             'items' => ['required', 'array', 'min:1'],
@@ -212,6 +223,7 @@ class RetailStoreController extends Controller
 
     public function settingsUpdate(Request $request)
     {
+        $this->need('edit-sistem');
         $v = $request->validate([
             'app_name' => ['required', 'string', 'max:100'],
             'serial_tracking_default' => ['required', 'in:none,optional,required'],

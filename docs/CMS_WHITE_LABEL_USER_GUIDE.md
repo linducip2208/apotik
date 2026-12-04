@@ -77,12 +77,31 @@ Konten yang disimpan otomatis dibersihkan dari skrip berbahaya.
 
 ## 6. Hak akses (matriks)
 
+Satu antarmuka Tillora untuk semua — menu & halaman otomatis mengikuti role:
+
+/app                        | Owner | Manager | Admin | Kasir | Gudang
+---|---|---|---|---|---
+Dashboard (ringkasan)       | ✓ | ✓ | ✓ | ✓ | ✓
+POS (kasir, hold, refund)   | ✓ | ✓ | ✓ | ✓ | —
+Sales (transaksi, shift)    | ✓ | ✓ | ✓ | — | —
+Catalog & Inventori         | ✓ | ✓ | ✓ | lihat | ✓
+Purchasing                  | ✓ | ✓ | ✓ | — | ✓
+People (pelanggan, tim)     | ✓ | ✓ | ✓ | — | —
+Reports                     | ✓ | ✓ | ✓ | — | —
+Marketing                   | ✓ | ✓ | — | — | —
+Tools                       | ✓ | ✓ | ✓ | sebagian | ✓
+Website & CMS               | ✓ | isi | lihat | — | —
+Admin (pengaturan)          | ✓ | ✓ | — | — | —
+
 | Peran | Website | Brand | Lisensi |
 |---|---|---|---|
 | Owner | penuh | kelola | kelola |
 | Manager | lihat/buat/edit | — | — |
 | Admin | lihat | — | — |
 | Kasir/Gudang | — | — | — |
+
+Halaman di luar haknya mengembalikan 403. Kelola role & hak detail di
+**Admin → Users & tim** dan **Hak akses role** (butuh `edit-sistem`).
 
 ## 7. Backup & restore
 

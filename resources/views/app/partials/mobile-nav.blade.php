@@ -34,12 +34,15 @@
                     <div id="mnav-dashboard" class="accordion-collapse collapse show" data-bs-parent="#mobileNavAccordion">
                         <div class="accordion-body">
                             <a class="mobile-nav-link active" href="/app"><i class="bi bi-speedometer2"></i>Retail dashboard</a>
+                            @if(auth()->user() && auth()->user()->hasPermission('view-laporan'))
                             <a class="mobile-nav-link" href="/app/sales-overview"><i class="bi bi-graph-up-arrow"></i>Sales overview</a>
                             <a class="mobile-nav-link" href="/app/store-performance"><i class="bi bi-shop"></i>Store performance</a>
                             <a class="mobile-nav-link" href="/app/business-overview"><i class="bi bi-briefcase"></i>Business overview</a>
+                            @endif
                         </div>
                     </div>
                 </div>
+                @if(auth()->user() && auth()->user()->hasPermission('pos-access'))
                 <div class="accordion-item">
                     <h2 class="accordion-header">
                         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-pos" aria-expanded="false" aria-controls="mnav-pos">
@@ -59,7 +62,9 @@
                             <a class="mobile-nav-link" href="/app/pos-hold-orders"><i class="bi bi-pause-circle"></i>Held orders</a>
                         </div>
                     </div>
+                @endif
                 </div>
+                @if(auth()->user() && auth()->user()->hasPermission('view-transaksi'))
                 <div class="accordion-item">
                     <h2 class="accordion-header">
                         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-sales" aria-expanded="false" aria-controls="mnav-sales">
@@ -78,7 +83,9 @@
                             <a class="mobile-nav-link" href="/app/sales-payments"><i class="bi bi-wallet2"></i>Payments</a>
                         </div>
                     </div>
+                @endif
                 </div>
+                @if(auth()->user() && auth()->user()->hasAnyPermission(['view-inventori', 'view-master-data']))
                 <div class="accordion-item">
                     <h2 class="accordion-header">
                         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-catalog" aria-expanded="false" aria-controls="mnav-catalog">
@@ -103,7 +110,9 @@
                             <a class="mobile-nav-link" href="/app/inventory-history"><i class="bi bi-clock-history"></i>Movement history</a>
                         </div>
                     </div>
+                @endif
                 </div>
+                @if(auth()->user() && auth()->user()->hasPermission('view-pembelian'))
                 <div class="accordion-item">
                     <h2 class="accordion-header">
                         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-purchasing" aria-expanded="false" aria-controls="mnav-purchasing">
@@ -121,7 +130,9 @@
                             <a class="mobile-nav-link" href="/app/supplier-details"><i class="bi bi-building"></i>Supplier profile</a>
                         </div>
                     </div>
+                @endif
                 </div>
+                @if(auth()->user() && auth()->user()->hasAnyPermission(['view-master-data', 'view-loyalitas', 'view-operasional', 'view-sistem', 'view-finance']))
                 <div class="accordion-item">
                     <h2 class="accordion-header">
                         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-people" aria-expanded="false" aria-controls="mnav-people">
@@ -144,7 +155,9 @@
                             <a class="mobile-nav-link" href="/app/shift-management"><i class="bi bi-calendar-week"></i>Shifts</a>
                         </div>
                     </div>
+                @endif
                 </div>
+                @if(auth()->user() && auth()->user()->hasPermission('view-laporan'))
                 <div class="accordion-item">
                     <h2 class="accordion-header">
                         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-reports" aria-expanded="false" aria-controls="mnav-reports">
@@ -160,7 +173,9 @@
                             <a class="mobile-nav-link" href="/app/profit-margins"><i class="bi bi-percent"></i>Profit & margins</a>
                         </div>
                     </div>
+                @endif
                 </div>
+                @if(auth()->user() && auth()->user()->hasAnyPermission(['view-marketing', 'view-loyalitas']))
                 <div class="accordion-item">
                     <h2 class="accordion-header">
                         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-marketing" aria-expanded="false" aria-controls="mnav-marketing">
@@ -175,6 +190,7 @@
                         </div>
                     </div>
                 </div>
+                @endif
                 @if(auth()->user() && (auth()->user()->hasPermission('brand-manage') || auth()->user()->hasPermission('view-website')))
                 <div class="accordion-item">
                     <h2 class="accordion-header">
@@ -198,6 +214,7 @@
                     </div>
                 </div>
                 @endif
+                @if(auth()->user() && auth()->user()->hasAnyPermission(['view-transaksi', 'view-finance', 'view-inventori', 'view-pembelian', 'view-master-data', 'view-operasional', 'view-sistem', 'view-integrasi', 'view-loyalitas', 'view-marketing']))
                 <div class="accordion-item">
                     <h2 class="accordion-header">
                         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-tools" aria-expanded="false" aria-controls="mnav-tools">
@@ -238,7 +255,9 @@
                             <a class="mobile-nav-link" href="/app/audit-logs"><i class="bi bi-shield-check"></i>Audit log</a>
                         </div>
                     </div>
+                @endif
                 </div>
+                @if(auth()->user() && auth()->user()->hasAnyPermission(['view-master-data', 'view-sistem', 'brand-manage', 'view-website', 'license-manage']))
                 <div class="accordion-item">
                     <h2 class="accordion-header">
                         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-admin" aria-expanded="false" aria-controls="mnav-admin">
@@ -263,6 +282,7 @@
                         </div>
                     </div>
                 </div>
+                @endif
             </div>
         </div>
     </div>

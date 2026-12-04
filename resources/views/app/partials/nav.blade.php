@@ -6,11 +6,14 @@
                             <ul class="dropdown-menu nav-dropdown">
                                 <li class="dd-heading">Overview</li>
                                 <li><a class="dropdown-item nav-dd-item active" href="/app" aria-current="page"><span class="dd-icon"><i class="bi bi-speedometer2"></i></span><span><strong>Retail dashboard</strong><small>Today's sales, orders and alerts</small></span></a></li>
+                                @if(auth()->user() && auth()->user()->hasPermission('view-laporan'))
                                 <li><a class="dropdown-item nav-dd-item" href="/app/sales-overview"><span class="dd-icon"><i class="bi bi-graph-up-arrow"></i></span><span><strong>Sales overview</strong><small>Revenue, channels and basket size</small></span></a></li>
                                 <li><a class="dropdown-item nav-dd-item" href="/app/store-performance"><span class="dd-icon"><i class="bi bi-shop"></i></span><span><strong>Store performance</strong><small>Branch targets and comparisons</small></span></a></li>
                                 <li><a class="dropdown-item nav-dd-item" href="/app/business-overview"><span class="dd-icon"><i class="bi bi-briefcase"></i></span><span><strong>Business overview</strong><small>Executive KPIs and outlook</small></span></a></li>
+                                @endif
                             </ul>
                         </li>
+                        @if(auth()->user() && auth()->user()->hasPermission('pos-access'))
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-upc-scan"></i><span>POS</span></a>
                             <div class="dropdown-menu mega-menu has-feature">
@@ -58,6 +61,8 @@
                                 </div>
                             </div>
                         </li>
+                        @endif
+                        @if(auth()->user() && auth()->user()->hasPermission('view-transaksi'))
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-receipt"></i><span>Sales</span></a>
                             <div class="dropdown-menu mega-menu">
@@ -95,6 +100,8 @@
                                 </div>
                             </div>
                         </li>
+                        @endif
+                        @if(auth()->user() && auth()->user()->hasAnyPermission(['view-inventori', 'view-master-data']))
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-box-seam"></i><span>Catalog</span></a>
                             <div class="dropdown-menu mega-menu has-feature">
@@ -162,6 +169,8 @@
                                 </div>
                             </div>
                         </li>
+                        @endif
+                        @if(auth()->user() && auth()->user()->hasPermission('view-pembelian'))
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-truck"></i><span>Purchasing</span></a>
                             <div class="dropdown-menu mega-menu">
@@ -195,6 +204,8 @@
                                 </div>
                             </div>
                         </li>
+                        @endif
+                        @if(auth()->user() && auth()->user()->hasAnyPermission(['view-master-data', 'view-loyalitas', 'view-operasional', 'view-sistem', 'view-finance']))
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-people"></i><span>People</span></a>
                             <div class="dropdown-menu mega-menu has-feature">
@@ -254,6 +265,8 @@
                                 </div>
                             </div>
                         </li>
+                        @endif
+                        @if(auth()->user() && auth()->user()->hasPermission('view-laporan'))
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-pie-chart"></i><span>Reports</span></a>
                             <div class="dropdown-menu mega-menu mega-sm">
@@ -287,6 +300,8 @@
                                 </div>
                             </div>
                         </li>
+                        @endif
+                        @if(auth()->user() && auth()->user()->hasAnyPermission(['view-marketing', 'view-loyalitas']))
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"><i class="bi bi-megaphone"></i><span>Marketing</span></a>
                             <ul class="dropdown-menu nav-dropdown">
@@ -296,6 +311,7 @@
                                 <li><a class="dropdown-item nav-dd-item" href="/app/promotions"><span class="dd-icon"><i class="bi bi-megaphone"></i></span><span><strong>Campaigns</strong><small>Seasonal promotions</small></span></a></li>
                             </ul>
                         </li>
+                        @endif
                         @if(auth()->user() && (auth()->user()->hasPermission('brand-manage') || auth()->user()->hasPermission('view-website')))
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-globe"></i><span>Website</span></a>
@@ -319,6 +335,7 @@
                             </div>
                         </li>
                         @endif
+                        @if(auth()->user() && auth()->user()->hasAnyPermission(['view-transaksi', 'view-finance', 'view-inventori', 'view-pembelian', 'view-master-data', 'view-operasional', 'view-sistem', 'view-integrasi', 'view-loyalitas', 'view-marketing']))
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-tools"></i><span>Tools</span></a>
                             <div class="dropdown-menu mega-menu">
@@ -362,6 +379,8 @@
                                 </div>
                             </div>
                         </li>
+                        @endif
+                        @if(auth()->user() && auth()->user()->hasAnyPermission(['view-master-data', 'view-sistem', 'brand-manage', 'view-website', 'license-manage']))
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-gear"></i><span>Admin</span></a>
                             <div class="dropdown-menu mega-menu">
@@ -411,6 +430,7 @@
                                 </div>
                             </div>
                         </li>
+                        @endif
                         @if(auth()->user() && (auth()->user()->hasPermission('brand-manage') || auth()->user()->hasPermission('view-website') || auth()->user()->hasPermission('view-sistem')))
                         <li class="nav-item">
                             <a class="nav-link" href="/admin/products"><i class="bi bi-grid"></i><span>Panel Admin</span></a>

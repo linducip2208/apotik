@@ -39,11 +39,26 @@ trait HasRoles
 
     public function hasAnyPermission(array $slugs): bool
     {
+        if (($this->getAttribute('role') ?? null) === 'owner') {
+            return true;
+        }
+
+        if ($this->hasPermission('*')) {
+            return true;
+        }
+
         return $this->permissions()->whereIn('slug', $slugs)->isNotEmpty();
     }
 
     public function hasAllPermissions(array $slugs): bool
     {
+        if (($this->getAttribute('role') ?? null) === 'owner') {
+            return true;
+        }
+
+        if ($this->hasPermission('*')) {
+            return true;
+        }
         $userSlugs = $this->permissions()->pluck('slug')->toArray();
         return empty(array_diff($slugs, $userSlugs));
     }
