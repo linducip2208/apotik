@@ -33,16 +33,16 @@ class HtmlSanitizer
         $clean = preg_replace_callback('/<(span|strong|em)\s+([^>]*?)>/i', function ($m) {
             $attrs = '';
             if (preg_match('/\bclass\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', $m[2], $mm)) {
-                $attrs .= ' class=' . $mm[1];
+                $attrs .= ' class='.$mm[1];
             }
             if (preg_match('/\bstyle\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', $m[2], $mm)) {
                 $style = trim($mm[1], '"\'');
                 if (! preg_match('/(expression|javascript|url\s*\()/i', $style)) {
-                    $attrs .= ' style="' . htmlspecialchars($style, ENT_QUOTES) . '"';
+                    $attrs .= ' style="'.htmlspecialchars($style, ENT_QUOTES).'"';
                 }
             }
 
-            return '<' . $m[1] . $attrs . '>';
+            return '<'.$m[1].$attrs.'>';
         }, $clean ?? '');
 
         return trim((string) $clean);
