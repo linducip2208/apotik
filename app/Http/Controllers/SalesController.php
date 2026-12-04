@@ -120,6 +120,7 @@ class SalesController extends Controller
     {
         $this->need('edit-transaksi');
         abort_if($retur->status === 'completed', 422, 'Retur sudah selesai sebelumnya.');
+        abort_if($retur->status !== 'pending', 422, 'Hanya retur pending yang bisa diselesaikan.');
 
         $retur->update(['status' => 'completed']);
 

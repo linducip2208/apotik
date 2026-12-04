@@ -275,7 +275,6 @@
                         <div class="accordion-body">
                             <div class="mega-title">Administration</div>
                             <a class="mobile-nav-link" href="/app/stores-list"><i class="bi bi-shop-window"></i>Stores & branches</a>
-                            <a class="mobile-nav-link" href="/app/team/users"><i class="bi bi-shield-lock"></i>Users & roles</a>
                             <a class="mobile-nav-link" href="/app/team/users"><i class="bi bi-person-gear"></i>Users & tim</a>
                             <a class="mobile-nav-link" href="/app/team/roles"><i class="bi bi-key"></i>Hak akses role</a>
                             <div class="mega-title">Settings</div>

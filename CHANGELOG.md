@@ -3,7 +3,31 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
-## [2.13.1] - 2026-12-05
+## [2.14.0] - 2026-12-04
+
+### Finalisasi (audit otonom penuh)
+- API aditif (kompatibel mundur): `POST purchase-orders/{id}/order|cancel`,
+  `GET stock-transfers|opnames|returns/{id}`, `POST returns/{id}/reject`,
+  `DELETE suppliers/{id}` (guard dipakai). Guard status: receive wajib
+  `ordered`, retur complete/reject wajib `pending`, opname approve wajib
+  `pending`, transfer receive wajib `sent` (API + web selaras).
+- Keamanan: `authorizeOutlet` fail-closed + flag opsional; export wajib
+  `view-laporan`; filter jurnal `order_split/return/payment*`; split-bill
+  lock + guard status + cek outlet service-level; daily report owner/star;
+  level notifikasi di-whitelist; skema URL sosial dibatasi; logo
+  tulis-dulu-baru-hapus; outlet aktif saja untuk non-owner.
+- Sanitizer SVG: tanpa `LIBXML_NOENT`, tolak DOCTYPE/ENTITY, hapus
+  animate*/set/use, cek URL semua atribut, pertahankan `url(#grad)` internal.
+- Hapus: aset `public/css+js/filament` (4.3 MB), `outletIdOrNull`,
+  `sales-create.blade.php`, `detail-picker` + service, duplikat nav +
+  redirect key; komentar Filament basi; banner HISTORIS di 9 dokumen.
+- UX: konfirmasi broadcast-wa, hint format logo/favicon.
+- Dokumen: API + parity + DEPLOYMENT + TESTING + README + CHANGELOG
+  diselaraskan; laporan final `docs/FINALIZATION_REPORT.md`.
+- Tes: `ApiWriteActionsTest` (7), `SecurityRegressionTest`,
+  `ExportOutletIsolationTest`; suite 414 hijau, 0 risky; QA 3 viewport 9/9.
+
+## [2.13.1] - 2026-12-04
 
 ### Perbaikan upload logo & favicon
 - Penyebab: aturan `image` menolak file `.ico` (kontradiksi dengan
@@ -18,7 +42,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 - Tes `BrandUploadTest` (6): PNG tampil di `/app`, SVG jahat disanitasi,
   favicon SVG tampil di layout, ICO asli diterima, file lama dihapus.
 
-## [2.13.0] - 2026-12-05
+## [2.13.0] - 2026-12-04
 
 ### Filament Dihapus Penuh
 - Paket composer `filament/*` dihapus (`composer remove` setara +
@@ -36,7 +60,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 - 5 tes risky `SchedulerTest` diperbaiki (`Artisan::call` + asersi nyata,
   0 risky) — upaya sebelumnya via PendingCommand di-revert karena fatal.
 
-## [2.12.0] - 2026-12-05
+## [2.12.0] - 2026-12-04
 
 ### Notifikasi & Dead Code
 - Penerima notifikasi operasional kini memakai `User::notifyTargets()`
@@ -53,7 +77,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 - Skrip browser QA mendukung `QA_VIEWPORT=tablet` (768×1024) + prefix
   screenshot `t-`; sentuhan (`hasTouch`) aktif untuk mobile/tablet.
 
-## [2.11.0] - 2026-12-05
+## [2.11.0] - 2026-12-04
 
 ### Keamanan
 - Upload SVG ditolak (media library + logo/brand): cegah stored XSS dari

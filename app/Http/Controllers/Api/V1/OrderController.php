@@ -235,8 +235,16 @@ class OrderController extends Controller
         foreach ($request->orders as $entry) {
             $uuid = (string) $entry['client_uuid'];
             // Idempotency: lookup persis via kolom unique (bukan LIKE ke notes).
-            $existing = Order::where('client_uuid', $uuid)->first();
+            // Global scope dilepas: uuid asing harus terdeteksi sebagai duplikat
+            // lintas outlet (bukan dicoba-insert lalu 500).
+            $existing = Order::withoutGlobalScope(OutletScope::class)
+                ->where('client_uuid', $uuid)
+                ->first();
             if ($existing) {
+                if (! $user->hasPermission('*') && ! in_array((int) $existing->outlet_id, $outletIds, true)) {
+                    $results[] = ['client_uuid' => $uuid, 'status' => 'failed', 'message' => 'client_uuid sudah dipakai order lain.'];
+                    continue;
+                }
                 $results[] = ['client_uuid' => $uuid, 'status' => 'duplicate', 'order_number' => $existing->order_number, 'id' => $existing->id];
                 continue;
             }

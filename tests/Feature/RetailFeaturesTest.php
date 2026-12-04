@@ -494,6 +494,14 @@ class RetailFeaturesTest extends TestCase
             'order_status' => 'completed',
         ]);
 
+        // Export butuh izin view-laporan (gate laporan).
+        $role = \App\Models\Role::firstOrCreate(['slug' => 'kasir'], ['name' => 'Kasir']);
+        $perm = \App\Models\Permission::firstOrCreate(
+            ['slug' => 'view-laporan'], ['name' => 'Lihat Laporan', 'group' => 'laporan']
+        );
+        $role->permissions()->syncWithoutDetaching([$perm->id]);
+        $this->user->roles()->syncWithoutDetaching([$role->id]);
+
         $this->actingAs($this->user);
 
         $response = $this->get('/export/laporan/piutang?outlet_id='.$this->outlet->id);

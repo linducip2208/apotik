@@ -119,7 +119,7 @@
 4. Commit + push `main` (v2.5.0).
 5. Laporan final (13 poin, tanpa klaim 100% bila ada yang gagal).
 
-## 8. Master audit & hardening v2.11.0 (2026-12-05)
+## 8. Master audit & hardening v2.11.0 (2026-12-04)
 
 Empat agen audit paralel (API Flutter, isolasi outlet, dead-code, security)
 + audit langsung (lisensi, brand, CheckoutService, JournalService).
@@ -147,7 +147,7 @@ Empat agen audit paralel (API Flutter, isolasi outlet, dead-code, security)
 ### Verifikasi
 - Suite + build + browser QA: lihat seksi 9 (diisi setelah final run).
 
-## 9. Verifikasi final v2.11.0 (2026-12-05)
+## 9. Verifikasi final v2.11.0 (2026-12-04)
 
 - `php artisan test`: **391 passed / 0 failed / 1750 assertions**
   (377 baseline + 4 SplitBillTest + 1 anti-enumerasi + 9 ApiOutletIsolationTest).
@@ -158,14 +158,14 @@ Empat agen audit paralel (API Flutter, isolasi outlet, dead-code, security)
 - `php -l` semua file yang diubah dalam 3 jam terakhir: bersih.
 - QA linken internal: `TilloraPageAuditTest` hijau (bagian dari 391).
 
-## 10. Lanjutan v2.12.0 (2026-12-05)
+## 10. Lanjutan v2.12.0 (2026-12-04)
 
 - `User::notifyTargets()` + 6 call-site notifikasi operasional; hapus
   `TablerFilamentIcons` + helper ikon mati; komentar Filament dibersihkan.
 - Suite: **393 passed / 0 failed / 1757 assertions** (+2 NotificationRecipientsTest).
 - Browser QA tablet 768×1024: **9/9, 0 JS errors** (desktop + mobile tetap 9/9).
 
-## 11. Filament dihapus penuh v2.13.0 (2026-12-05)
+## 11. Filament dihapus penuh v2.13.0 (2026-12-04)
 
 - `composer.json`: `filament/filament` + hook `filament:upgrade` dibuang;
   `composer update` + `composer install` bersih (lock 0 referensi filament,

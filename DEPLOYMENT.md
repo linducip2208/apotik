@@ -53,7 +53,12 @@ Edit `.env` dan sesuaikan:
 | `DB_USERNAME` | User database | `root` |
 | `DB_PASSWORD` | Password database | `***` |
 | `SANCTUM_STATEFUL_DOMAINS` | Domain untuk SPA auth | `posretail.test` |
-| `CORS_ALLOWED_ORIGINS` | Origins yang diizinkan | `*` |
+| `SANCTUM_TOKEN_EXPIRATION` | Umur token API (menit) | `43200` |
+| `CORS_ALLOWED_ORIGINS` | Origins yang diizinkan (WAJIB eksplisit, jangan `*`) | `https://kasir.toko.id` |
+| `SESSION_SECURE_COOKIE` | Cookie hanya via HTTPS (WAJIB `true` di produksi) | `true` |
+| `SESSION_LIFETIME` | Umur sesi (menit) | `720` |
+| `MARKETPLACE_WEBHOOK_TOKEN` | Token webhook marketplace (WAJIB diisi di produksi) | acak 32+ karakter |
+| `LICENSE_HEARTBEAT_INTERVAL` / `LICENSE_HEARTBEAT_GRACE` | Interval/grace heartbeat lisensi (detik) | `86400` / `604800` |
 | `QUEUE_CONNECTION` | Queue driver | `database` |
 | `SESSION_DRIVER` | Session driver | `database` |
 | `MAIL_MAILER` | Mail driver | `smtp` |
@@ -279,15 +284,16 @@ php artisan about
 
 Verifikasi endpoint:
 - `GET /` → Landing page (200)
-- `GET /admin/login` → Login admin (200)
+- `GET /admin/login` → redirect 302 ke `/login` (panel dihapus)
 - `GET /docs` → Dokumentasi (200)
+- `GET /docs/api` → Dokumentasi API (200)
 - `GET /sitemap.xml` → Sitemap XML (200)
 - `GET /robots.txt` → Robots (200)
 - `GET /manifest.json` → Manifest PWA valid (200, `Cache-Control: no-cache`)
 - `GET /sw.js` → Service worker (200, `Cache-Control: no-cache`)
 - `GET /pwa/icon-512.png` → Ikon PWA (200)
 - `POST /api/v1/login` → API login endpoint
-- `GET /pos` → POS Kasir (redirect ke login jika belum auth)
+- `GET /pos` → POS Kasir (302 ke login bila belum auth)
 - Login akun demo (`*@pos-retail.test`) → **gagal** (kredensial tidak valid)
 
 ---
@@ -400,9 +406,7 @@ Sisa grace          —
 
 ## 11. Backup Strategy
 
-### Database backup (daily):
-
-Tambahkan ke `app/Console/Kernel.php` schedule atau supervisor cron:
+### Database backup (daily, via scheduler di `routes/console.php` + cron sistem):
 
 ```bash
 0 2 * * * mysqldump -u root -p'password' pos_retail | gzip > /var/backups/posretail-$(date +\%Y\%m\%d).sql.gz
@@ -552,7 +556,11 @@ Lalu isi brand pertama via admin: **Website & Brand → Identitas Brand**.
 | `QUEUE_CONNECTION` | `database` | Queue driver |
 | `SESSION_DRIVER` | `database` | Session storage |
 | `SANCTUM_STATEFUL_DOMAINS` | — | Domain SPA auth |
-| `CORS_ALLOWED_ORIGINS` | `*` | CORS origins |
+| `SANCTUM_TOKEN_EXPIRATION` | `43200` | Umur token API (menit) |
+| `CORS_ALLOWED_ORIGINS` | `https://kasir.toko.id` (WAJIB eksplisit) | CORS origins |
+| `SESSION_SECURE_COOKIE` | `true` (WAJIB di produksi HTTPS) | Cookie Secure |
+| `SESSION_LIFETIME` | `720` | Umur sesi (menit) |
+| `MARKETPLACE_WEBHOOK_TOKEN` | wajib diisi | Token webhook marketplace |
 | `MAIL_MAILER` | `log` | Mail driver |
 | `MAIL_HOST` | — | SMTP host |
 | `MAIL_PORT` | — | SMTP port |

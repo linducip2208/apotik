@@ -44,6 +44,20 @@ class StockTransferController extends Controller
         return $this->envelope($query->paginate($this->perPage($request)));
     }
 
+    public function show(Request $request, StockTransfer $stockTransfer): JsonResponse
+    {
+        if ($deny = $this->denyGroup($request, 'inventori')) {
+            return $deny;
+        }
+        $ids = $this->outletIds($request);
+        if (! in_array((int) $stockTransfer->from_outlet_id, $ids, true)
+            && ! in_array((int) $stockTransfer->to_outlet_id, $ids, true)) {
+            return response()->json(['message' => 'Akses ditolak untuk outlet ini.'], 403);
+        }
+
+        return response()->json(['data' => $stockTransfer->load(['fromOutlet', 'toOutlet', 'user', 'stockTransferItems.product'])]);
+    }
+
     public function store(Request $request): JsonResponse
     {
         if ($deny = $this->denyGroup($request, 'inventori', 'create')) {
@@ -114,6 +128,9 @@ class StockTransferController extends Controller
         }
         if ($stockTransfer->status === 'received') {
             return response()->json(['data' => $stockTransfer, 'message' => 'Transfer sudah diterima sebelumnya.']);
+        }
+        if ($stockTransfer->status !== 'sent') {
+            return response()->json(['message' => 'Hanya transfer yang sudah dikirim yang bisa diterima.'], 422);
         }
 
         DB::transaction(function () use ($stockTransfer) {

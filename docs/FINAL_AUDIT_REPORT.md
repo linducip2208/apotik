@@ -1,5 +1,8 @@
 # Laporan Audit & Finalisasi — POS Retail
 
+> **DOKUMEN HISTORIS** — snapshot 19 Oktober 2026 (era Filament, sebelum migrasi
+> Tillora selesai). Status terkini lihat `docs/FINALIZATION_PROGRESS.md`.
+
 **Tanggal:** 19 Oktober 2026
 **Repositori:**
 - Backend: `D:\project laravel\pos-retail` (Laravel, PHP 8.3, Filament 5, Sanctum)

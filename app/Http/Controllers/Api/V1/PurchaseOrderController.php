@@ -121,8 +121,53 @@ class PurchaseOrderController extends Controller
         if ($purchaseOrder->status === 'received') {
             return response()->json(['data' => $purchaseOrder, 'message' => 'PO sudah diterima sebelumnya.']);
         }
+        if ($purchaseOrder->status !== 'ordered') {
+            return response()->json(['message' => 'Hanya PO yang sudah dipesan (ordered) yang bisa diterima.'], 422);
+        }
 
         $purchaseOrder->update(['status' => 'received']);
+
+        return response()->json(['data' => $purchaseOrder->fresh()]);
+    }
+
+    /** Kirim PO ke supplier: draft → ordered (paritas alur web). */
+    public function order(Request $request, PurchaseOrder $purchaseOrder): JsonResponse
+    {
+        if ($deny = $this->denyGroup($request, 'pembelian', 'edit')) {
+            return $deny;
+        }
+        if (! in_array((int) $purchaseOrder->outlet_id, $this->outletIds($request), true)) {
+            return response()->json(['message' => 'Akses ditolak untuk outlet ini.'], 403);
+        }
+        if ($purchaseOrder->status === 'ordered') {
+            return response()->json(['data' => $purchaseOrder, 'message' => 'PO sudah dipesan sebelumnya.']);
+        }
+        if ($purchaseOrder->status !== 'draft') {
+            return response()->json(['message' => 'Hanya PO draft yang bisa dipesan.'], 422);
+        }
+
+        $purchaseOrder->update(['status' => 'ordered']);
+
+        return response()->json(['data' => $purchaseOrder->fresh()], 200);
+    }
+
+    /** Batalkan PO: draft/ordered → cancelled (paritas alur web). */
+    public function cancel(Request $request, PurchaseOrder $purchaseOrder): JsonResponse
+    {
+        if ($deny = $this->denyGroup($request, 'pembelian', 'edit')) {
+            return $deny;
+        }
+        if (! in_array((int) $purchaseOrder->outlet_id, $this->outletIds($request), true)) {
+            return response()->json(['message' => 'Akses ditolak untuk outlet ini.'], 403);
+        }
+        if ($purchaseOrder->status === 'cancelled') {
+            return response()->json(['data' => $purchaseOrder, 'message' => 'PO sudah dibatalkan sebelumnya.']);
+        }
+        if (! in_array($purchaseOrder->status, ['draft', 'ordered'], true)) {
+            return response()->json(['message' => 'PO yang sudah diterima tidak bisa dibatalkan.'], 422);
+        }
+
+        $purchaseOrder->update(['status' => 'cancelled']);
 
         return response()->json(['data' => $purchaseOrder->fresh()]);
     }

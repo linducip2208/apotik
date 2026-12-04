@@ -16,10 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(\App\Http\Middleware\RequestId::class);
 
         // Gate lisensi paripurna: berjalan PALING AWAL untuk semua grup
-        // (web, api, panel Filament). Panel memakai stack middleware
-        // sendiri sehingga append ke grup `web` tidak menjaganya.
-        // Prioritas di atas middleware auth: instalasi belum pairing
-        // langsung diarahkan ke wizard walau belum login.
+        // (web, api). Prioritas di atas middleware auth: instalasi belum
+        // pairing langsung diarahkan ke wizard walau belum login.
         $middleware->prepend(\App\Http\Middleware\RequirePair::class);
         $middleware->prependToPriorityList(
             \Illuminate\Auth\Middleware\Authenticate::class,

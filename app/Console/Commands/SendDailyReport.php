@@ -39,8 +39,13 @@ class SendDailyReport extends Command
         }
         $message = implode("\n", $lines);
 
-        // 1. Notifikasi database ke owner/manager.
-        $recipients = User::notifyTargets(['*', 'view-laporan'])->get();
+        // 1. Notifikasi database. Ringkasan bersifat GLOBAL (semua outlet),
+        // jadi hanya untuk owner / pemegang '*' agar tidak membocorkan
+        // omzet outlet lain ke user terbatas. Detail per-outlet tetap
+        // tersedia di /app (laporan + export yang sudah di-scope).
+        $recipients = User::where('active', true)->where(function ($w) {
+            $w->where('role', 'owner')->orWhereHas('roles.permissions', fn ($p) => $p->where('permissions.slug', '*'));
+        })->get();
         foreach ($recipients as $user) {
             $user->notify(new OperationalAlert("Laporan Harian {$summary['date']}", $message, 'success'));
         }

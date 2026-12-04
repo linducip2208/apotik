@@ -1,5 +1,8 @@
 # Audit UI/UX Redesign — POS Retail
 
+> **DOKUMEN HISTORIS** — audit era panel Filament (Okt 2026). Panel tersebut
+> sudah dihapus penuh; UI tunggal kini Tillora (`/app`).
+
 Tanggal: 2026-10-20. Branch: `main` (bersih, sinkron `origin/main`). Baseline tes: **131 passed / 326 assertions** (sqlite `:memory:`, `RefreshDatabase`).
 
 ## 1. Stack terkonfirmasi (dari file proyek, bukan asumsi)

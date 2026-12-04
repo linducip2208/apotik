@@ -1,5 +1,8 @@
 # Implementasi UI/UX Redesign — POS Retail Enterprise
 
+> **DOKUMEN HISTORIS** — implementasi era panel Filament (Okt 2026).
+> Panel tersebut sudah dihapus penuh; UI tunggal kini Tillora (`/app`).
+
 Tanggal: 2026-10-20. Branch: `main`.
 
 ## 1. Token & shell (`theme.css`, `AdminPanelProvider.php`)

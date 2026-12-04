@@ -41,7 +41,9 @@ Semua endpoint baru: `auth:sanctum` + scoping outlet via `getAccessibleOutletIds
 - `POST /api/v1/purchase-orders` — body: `supplier_id`, `outlet_id`, `items[{product_id, quantity, unit_price}]`
 - `GET /api/v1/purchase-orders/{id}` — detail + items
 - `POST /api/v1/purchase-orders/{id}/receive` — terima (ubah status → event model posting jurnal; stok & payable dicatat manual seperti alur web)
-- Workflow status: `draft → dipesan → dikirim → diterima`
+- `POST /api/v1/purchase-orders/{id}/order` — pesan ke supplier (`draft → ordered`, idempoten)
+- `POST /api/v1/purchase-orders/{id}/cancel` — batalkan (`draft/ordered → cancelled`, idempoten)
+- Workflow status aktual: `draft → ordered → received`, `cancelled` terminal
 - Role: owner, manager, admin, gudang (kasir: tidak)
 
 ### 2. Suppliers — prioritas TINGGI
@@ -52,17 +54,18 @@ Semua endpoint baru: `auth:sanctum` + scoping outlet via `getAccessibleOutletIds
 
 ### 3. Stock Opnames — prioritas TINGGI
 - `GET /api/v1/stock-opnames` — list (`status`, `outlet_id`)
-- `POST /api/v1/stock-opnames` — body: `outlet_id`, `notes`
-- `POST /api/v1/stock-opnames/{id}/items` — body: `items[{product_id, physical_stock}]`
+- `POST /api/v1/stock-opnames` — body: `outlet_id`, `notes`, `items[{product_id, actual_stock}]` (items inline wajib)
+- `GET /api/v1/stock-opnames/{id}` — detail + items (v2.14)
 - `POST /api/v1/stock-opnames/{id}/approve` — terapkan koreksi (butuh `edit-inventori`)
-- Workflow status: `draft → dihitung → disetujui → selesai`
+- Workflow status aktual: `pending → completed`
 - Role: owner, manager, admin, gudang
 
 ### 4. Stock Transfers — prioritas TINGGI
 - `GET /api/v1/stock-transfers` — list (`status`, `from_outlet_id`, `to_outlet_id`)
 - `POST /api/v1/stock-transfers` — body: `from_outlet_id`, `to_outlet_id`, `items[{product_id, quantity}]`
+- `GET /api/v1/stock-transfers/{id}` — detail + items (v2.14)
 - `POST /api/v1/stock-transfers/{id}/send`, `POST /api/v1/stock-transfers/{id}/receive`
-- Workflow status: `draft → dikirim → diterima`
+- Workflow status aktual: `draft → sent → received`
 - Role: owner, manager, admin, gudang
 
 ### 5. Stock Movements — prioritas SEDANG
@@ -72,14 +75,16 @@ Semua endpoint baru: `auth:sanctum` + scoping outlet via `getAccessibleOutletIds
 
 ### 6. Returns — prioritas SEDANG
 - `GET /api/v1/returns` — list (`status`, `outlet_id`)
-- `POST /api/v1/returns` — body: `order_id`, `items[{order_item_id, quantity}]`, `reason` (wajib)
+- `POST /api/v1/returns` — body: `order_id`, `items[{product_id, quantity, unit_price?}]`, `reason` (wajib)
+- `GET /api/v1/returns/{id}` — detail + items (v2.14)
 - `POST /api/v1/returns/{id}/approve` — setujui (status completed → event model kembalikan stok + movement + refund, idempoten)
+- `POST /api/v1/returns/{id}/reject` — tolak (`pending → rejected`, tanpa efek stok, idempoten, v2.14)
 - Workflow status: `pending → completed` (approve) — efek samping otomatis via event model `Retur`
 - Role: owner, manager, admin, kasir (ajukan); approve: owner, manager
 
 ### 7. Held Carts — prioritas SEDANG
 - `GET /api/v1/held-carts` — list keranjang tertahan user login
-- `POST /api/v1/held-carts` — body: `label`, `items` (JSON keranjang), auto-expire 24 jam
+- `POST /api/v1/held-carts` — body: `outlet_id` (wajib), `customer_id?`, `label?`, `items[]` (tanpa auto-expire server; client yang mengelola umur keranjang)
 - `POST /api/v1/held-carts/{id}/resume` — kembalikan ke keranjang aktif
 - `DELETE /api/v1/held-carts/{id}`
 - Role: owner, manager, admin, kasir
@@ -98,7 +103,7 @@ Semua endpoint baru: `auth:sanctum` + scoping outlet via `getAccessibleOutletIds
 - Role: owner, manager, admin, kasir
 
 ### 10. Loyalty — prioritas SEDANG
-- `GET /api/v1/loyalty/summary?customer_id=` — poin, tier, grup
+- `GET /api/v1/loyalty/summary?customer_id=` — `{customer_id,name,total_points,points_earned,points_redeemed,total_spent}` (tanpa tier/grup)
 - `GET /api/v1/loyalty/rewards` — katalog reward aktif + `points_required`
 - `POST /api/v1/loyalty/redeem` — body: `customer_id`, `reward_id`
 - Poin earned otomatis per order completed (event model, bukan endpoint)
@@ -106,21 +111,21 @@ Semua endpoint baru: `auth:sanctum` + scoping outlet via `getAccessibleOutletIds
 
 ### 11. Raw Materials — prioritas RENDAH
 - `GET /api/v1/raw-materials` — list (search, `low_stock` flag)
-- `POST /api/v1/raw-materials` — body: `name`, `unit_id`, `cost_per_unit`, `current_stock`, `min_stock`
-- `GET /api/v1/raw-materials/{id}` — detail + recipe pemakaian
+- `POST /api/v1/raw-materials` — body: `name`, `code` (wajib, unik), `outlet_id` (wajib), `unit_id?`, `cost_per_unit?`, `current_stock?`, `min_stock?`
+- `GET /api/v1/raw-materials/{id}` — detail + relasi outlet/unit (tanpa recipe)
 - Role: owner, manager, admin, gudang
 
 ### 12. Users & Roles — prioritas RENDAH
 - `GET /api/v1/users` — list user se-outlet (tanpa password hash)
 - `GET /api/v1/users/me` — alias `/api/v1/user` yang sudah ada
-- `GET /api/v1/roles` — daftar role + permission (read-only, untuk badge UI)
+- `GET /api/v1/roles` — daftar role `{id,name,slug,description}` (tanpa daftar permission; read-only, untuk badge UI)
 - Role: owner, manager (kasir/gudang: hanya `/user`)
 
 ### 13. Attendances — prioritas RENDAH
-- `POST /api/v1/attendances/clock-in` — body: `outlet_id` (+ GPS opsional)
+- `POST /api/v1/attendances/clock-in` — body: `outlet_id`, `notes?` (tanpa GPS; status otomatis `present`/`late` batas 08:00)
 - `POST /api/v1/attendances/clock-out`
 - `GET /api/v1/attendances/today` — status kehadiran user hari ini
-- Workflow status: `hadir / terlambat / izin / sakit`
+- Workflow status aktual: `present` / `late`
 - Role: semua role login (data sendiri); rekap: owner, manager
 
 ### 14. Reports — prioritas TINGGI
@@ -155,6 +160,6 @@ Semua endpoint baru: `auth:sanctum` + scoping outlet via `getAccessibleOutletIds
 - [ ] Probe dengan token kasir: outlet lain → 403 (isolasi outlet)
 - [ ] List: `search` + `page` + `per_page=1` mengembalikan envelope `{data, meta}`
 - [ ] Laporan: rentang > 93 hari → 422
-- [ ] Workflow: PO draft→diterima posting jurnal; retur approve mengembalikan stok; opname approve koreksi stok; approve order mengubah status
+- [ ] Workflow: PO draft→ordered→received posting jurnal; retur approve mengembalikan stok; opname approve koreksi stok
 - [ ] Rate limit: > 120 req/menit → 429
 - [ ] Tidak ada perubahan kontrak endpoint lama (Flutter lama tetap jalan)

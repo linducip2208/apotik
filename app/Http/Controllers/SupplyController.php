@@ -591,7 +591,7 @@ class SupplyController extends Controller
         // Paritas API: catat mutasi keluar/masuk per outlet + status received.
         $this->need('edit-inventori');
         abort_if($transfer->status === 'received', 422, 'Transfer sudah diterima sebelumnya.');
-        abort_if($transfer->status === 'cancelled', 422, 'Transfer yang dibatalkan tidak bisa diterima.');
+        abort_if($transfer->status !== 'sent', 422, 'Hanya transfer yang sudah dikirim yang bisa diterima.');
 
         DB::transaction(function () use ($transfer) {
             foreach ($transfer->stockTransferItems as $item) {
@@ -825,7 +825,7 @@ class SupplyController extends Controller
             'warranty_expires_at' => 'nullable|date',
             'notes' => 'nullable|string|max:1000',
         ]);
-        $this->authorizeOutlet($data['outlet_id'] ?? null);
+        $this->authorizeOutlet($data['outlet_id'] ?? null, false);
 
         return $data;
     }

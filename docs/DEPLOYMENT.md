@@ -1,5 +1,8 @@
 # Deployment POS Retail
 
+> Runbook server lengkap (Nginx, Supervisor, env, verifikasi):
+> [`DEPLOYMENT.md`](../DEPLOYMENT.md). Panduan ini hanya untuk alur rilis versi.
+
 Server referensi: `/var/www/pos-retail` — Nginx + PHP 8.3 FPM + Supervisor
 (lihat `AGENTS.md`). Panduan ini melengkapi, bukan menggantikan, runbook server.
 

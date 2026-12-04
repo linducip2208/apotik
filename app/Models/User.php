@@ -138,7 +138,7 @@ class User extends Authenticatable implements CanResetPasswordContract
             return Outlet::pluck('id')->toArray();
         }
 
-        return $this->outlets()->pluck('outlets.id')->toArray();
+        return $this->outlets()->where('active', true)->pluck('outlets.id')->toArray();
     }
 
     /**

@@ -76,6 +76,9 @@ class MobileParityApiTest extends TestCase
         $this->getJson('/api/v1/purchase-orders')->assertOk()->assertJsonPath('meta.total', 1);
         $this->getJson('/api/v1/purchase-orders/' . $res['id'])->assertOk();
 
+        // Alur benar: draft → ordered → received.
+        $this->postJson('/api/v1/purchase-orders/' . $res['id'] . '/order')->assertOk()
+            ->assertJsonPath('data.status', 'ordered');
         $this->postJson('/api/v1/purchase-orders/' . $res['id'] . '/receive')->assertOk()
             ->assertJsonPath('data.status', 'received');
         $this->assertDatabaseHas('purchase_orders', ['id' => $res['id'], 'status' => 'received']);

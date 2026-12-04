@@ -71,6 +71,7 @@ class WebsiteController extends Controller
         foreach (['logo' => 'primary_logo', 'secondary_logo' => 'secondary_logo', 'favicon' => 'favicon'] as $input => $key) {
             if ($request->hasFile($input)) {
                 $ext = strtolower($request->file($input)->getClientOriginalExtension());
+                $old = (string) (BrandService::get($key) ?? '');
                 if ($ext === 'svg') {
                     // SVG disanitasi server-side sebelum disimpan (anti stored-XSS).
                     $raw = file_get_contents($request->file($input)->getRealPath());
@@ -78,21 +79,17 @@ class WebsiteController extends Controller
                     if ($clean === null) {
                         return back()->withErrors([$input => 'File SVG tidak valid atau mengandung konten berbahaya.'])->withInput();
                     }
-                    $old = (string) (BrandService::get($key) ?? '');
-                    if ($old && Storage::disk('public')->exists($old)) {
-                        Storage::disk('public')->delete($old);
-                    }
                     $path = 'settings/' . date('Ymd-His') . '-' . \Illuminate\Support\Str::random(8) . '.svg';
                     Storage::disk('public')->put($path, $clean);
-                    BrandService::set($key, $path);
-
-                    continue;
+                } else {
+                    $path = $request->file($input)->store('settings', 'public');
                 }
-                $old = (string) (BrandService::get($key) ?? '');
-                if ($old && Storage::disk('public')->exists($old)) {
+                // Tulis DB dulu, hapus file lama setelahnya (gagal tulis
+                // tidak boleh menghilangkan logo yang sedang tayang).
+                BrandService::set($key, $path);
+                if ($old && $old !== $path && Storage::disk('public')->exists($old)) {
                     Storage::disk('public')->delete($old);
                 }
-                BrandService::set($key, $request->file($input)->store('settings', 'public'));
             }
         }
 
@@ -132,6 +129,11 @@ class WebsiteController extends Controller
             [$label, $url] = explode('|', $line, 2);
             $url = trim($url);
             if ($url === '') {
+                continue;
+            }
+            // Hanya skema aman (anti javascript:/data: tersimpan sebagai sosial).
+            $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+            if ($scheme !== '' && ! in_array($scheme, ['http', 'https', 'mailto', 'tel', 'whatsapp'], true)) {
                 continue;
             }
             $out[] = ['label' => trim($label) ?: 'Link', 'url' => $url];

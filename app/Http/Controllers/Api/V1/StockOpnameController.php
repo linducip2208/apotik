@@ -42,6 +42,18 @@ class StockOpnameController extends Controller
         return $this->envelope($query->paginate($this->perPage($request)));
     }
 
+    public function show(Request $request, StockOpname $stockOpname): JsonResponse
+    {
+        if ($deny = $this->denyGroup($request, 'inventori')) {
+            return $deny;
+        }
+        if (! in_array((int) $stockOpname->outlet_id, $this->outletIds($request), true)) {
+            return response()->json(['message' => 'Akses ditolak untuk outlet ini.'], 403);
+        }
+
+        return response()->json(['data' => $stockOpname->load(['outlet', 'user', 'stockOpnameItems.product'])]);
+    }
+
     public function store(Request $request): JsonResponse
     {
         if ($deny = $this->denyGroup($request, 'inventori', 'create')) {
@@ -104,6 +116,9 @@ class StockOpnameController extends Controller
         }
         if ($stockOpname->status === 'completed') {
             return response()->json(['data' => $stockOpname, 'message' => 'Opname sudah selesai sebelumnya.']);
+        }
+        if ($stockOpname->status !== 'pending') {
+            return response()->json(['message' => 'Hanya opname pending yang bisa disetujui.'], 422);
         }
 
         DB::transaction(function () use ($stockOpname) {

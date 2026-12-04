@@ -1,5 +1,8 @@
 # Feature Scorecard — POS Retail
 
+> **DOKUMEN HISTORIS** — snapshot 19 Oktober 2026. Status terkini lihat
+> `docs/FINALIZATION_PROGRESS.md` dan `CHANGELOG.md`.
+
 **Tanggal:** 19 Oktober 2026
 **Metode:** setiap status harus punya bukti (test, perintah, atau file). ⛔ NOT TESTED diberi nilai 0 sampai diuji — bukan diasumsikan berhasil.
 

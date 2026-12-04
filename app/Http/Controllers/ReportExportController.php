@@ -9,14 +9,30 @@ use App\Services\AdvancedReportService;
 use App\Services\ReportPdfService;
 use App\Services\SimpleXlsxService;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-class ReportExportController extends Controller
+class ReportExportController extends Controller implements HasMiddleware
 {
     public function __construct(
         protected ReportPdfService $pdfService,
     ) {}
+
+    /**
+     * Semua export laporan butuh izin lihat laporan (bukan sekadar login).
+     * Isolasi outlet per baris tetap ditangani global scope + filter eksplisit.
+     */
+    public static function middleware(): array
+    {
+        return [
+            new Middleware(function ($request, $next) {
+                abort_unless($request->user()?->hasPermission('view-laporan'), 403, 'Anda tidak memiliki akses.');
+                return $next($request);
+            }),
+        ];
+    }
 
     public function sales(Request $request): mixed
     {
@@ -654,10 +670,31 @@ class ReportExportController extends Controller
     {
         $ids = is_array($outletId) ? array_values($outletId) : [(int) $outletId];
         $query->where(function ($q) use ($ids) {
+            // Penjualan & pembatalannya.
             $q->where(function ($sub) use ($ids) {
                 $sub->whereIn('journal_entries.reference_type', ['order', 'order_cancel'])
                     ->whereIn('journal_entries.reference_id', function ($inner) use ($ids) {
                         $inner->select('id')->from('orders')->whereIn('outlet_id', $ids);
+                    });
+            // Split-bill: jurnal penyeimbang milik anak order outlet ini.
+            })->orWhere(function ($sub) use ($ids) {
+                $sub->where('journal_entries.reference_type', 'order_split')
+                    ->whereIn('journal_entries.reference_id', function ($inner) use ($ids) {
+                        $inner->select('id')->from('orders')->whereIn('outlet_id', $ids);
+                    });
+            // Retur penjualan: via retur outlet ini.
+            })->orWhere(function ($sub) use ($ids) {
+                $sub->where('journal_entries.reference_type', 'return')
+                    ->whereIn('journal_entries.reference_id', function ($inner) use ($ids) {
+                        $inner->select('id')->from('returns')->whereIn('outlet_id', $ids);
+                    });
+            // Pembayaran & refund: via order outlet ini.
+            })->orWhere(function ($sub) use ($ids) {
+                $sub->whereIn('journal_entries.reference_type', ['payment', 'payment_refund'])
+                    ->whereIn('journal_entries.reference_id', function ($inner) use ($ids) {
+                        $inner->select('payments.id')->from('payments')
+                            ->join('orders', 'orders.id', '=', 'payments.order_id')
+                            ->whereIn('orders.outlet_id', $ids);
                     });
             })->when(Schema::hasTable('expenses'), function ($q) use ($ids) {
                 $q->orWhere(function ($sub) use ($ids) {
@@ -695,11 +732,6 @@ class ReportExportController extends Controller
         ]);
     }
 
-    protected function outletIdOrNull(?string $outletId): ?int
-    {
-        return $outletId ? (int) $outletId : null;
-    }
-
     /**
      * Id outlet efektif untuk laporan: pilihan user bila ada (sudah
      * divalidasi), semua outlet bila owner/'*', atau daftar outlet
@@ -713,7 +745,8 @@ class ReportExportController extends Controller
             return (int) $outletId;
         }
         $user = auth()->user();
-        if (! $user || $user->hasPermission('*')) {
+        abort_if(! $user, 401, 'Unauthenticated.');
+        if ($user->hasPermission('*')) {
             return null;
         }
 

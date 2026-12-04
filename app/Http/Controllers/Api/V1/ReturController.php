@@ -37,6 +37,18 @@ class ReturController extends Controller
         return $this->envelope($query->paginate($this->perPage($request)));
     }
 
+    public function show(Request $request, Retur $retur): JsonResponse
+    {
+        if ($deny = $this->denyGroup($request, 'transaksi')) {
+            return $deny;
+        }
+        if (! in_array((int) $retur->outlet_id, $this->outletIds($request), true)) {
+            return response()->json(['message' => 'Akses ditolak untuk outlet ini.'], 403);
+        }
+
+        return response()->json(['data' => $retur->load(['order', 'outlet', 'user', 'returnItems.product'])]);
+    }
+
     public function store(Request $request): JsonResponse
     {
         if ($deny = $this->denyGroup($request, 'transaksi', 'create')) {
@@ -116,8 +128,32 @@ class ReturController extends Controller
         if ($retur->status === 'completed') {
             return response()->json(['data' => $retur, 'message' => 'Retur sudah selesai sebelumnya.']);
         }
+        if ($retur->status !== 'pending') {
+            return response()->json(['message' => 'Hanya retur pending yang bisa disetujui.'], 422);
+        }
 
         $retur->update(['status' => 'completed']);
+
+        return response()->json(['data' => $retur->fresh()->load('returnItems')]);
+    }
+
+    /** Tolak retur: pending → rejected (terminal, tanpa efek stok/jurnal). */
+    public function reject(Request $request, Retur $retur): JsonResponse
+    {
+        if ($deny = $this->denyGroup($request, 'transaksi', 'edit')) {
+            return $deny;
+        }
+        if (! in_array((int) $retur->outlet_id, $this->outletIds($request), true)) {
+            return response()->json(['message' => 'Akses ditolak untuk outlet ini.'], 403);
+        }
+        if ($retur->status === 'rejected') {
+            return response()->json(['data' => $retur, 'message' => 'Retur sudah ditolak sebelumnya.']);
+        }
+        if ($retur->status !== 'pending') {
+            return response()->json(['message' => 'Hanya retur pending yang bisa ditolak.'], 422);
+        }
+
+        $retur->update(['status' => 'rejected']);
 
         return response()->json(['data' => $retur->fresh()->load('returnItems')]);
     }

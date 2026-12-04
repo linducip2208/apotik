@@ -306,11 +306,24 @@ class CheckoutService
     public function splitBill(Order $order, array $moves, int $userId, array $payments = []): Order
     {
         return DB::transaction(function () use ($order, $moves, $userId, $payments) {
+            // Kunci baris induk (anti-race antar split paralel) + baca ulang.
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
             $order->loadMissing('orderItems');
             $moveMap = collect($moves)->keyBy('order_item_id');
 
             if ($moveMap->isEmpty()) {
                 throw ValidationException::withMessages(['splits' => 'Item split wajib diisi.']);
+            }
+
+            // Hanya order aktif yang bisa di-split (batal/kadaluarsa tidak).
+            if (in_array($order->order_status, ['cancelled', 'refunded', 'void'], true)) {
+                throw ValidationException::withMessages(['splits' => 'Order ini sudah tidak aktif.']);
+            }
+
+            // Otorisasi outlet di level service (tidak hanya mengandalkan caller).
+            $user = \App\Models\User::find($userId);
+            if ($user && ! in_array((int) $order->outlet_id, $user->getAccessibleOutletIds(), true)) {
+                throw ValidationException::withMessages(['splits' => 'Anda tidak memiliki akses ke outlet ini.']);
             }
 
             // Semua item harus milik order ini (anti IDOR lintas order).

@@ -18,10 +18,17 @@ class SvgSanitizer
         if (strlen($svg) > 2 * 1024 * 1024) {
             return null;
         }
+        // Tolak mentah: DOCTYPE/ENTITY = vektor XXE & billion-laughs.
+        // ENTITY tidak pernah dibutuhkan untuk logo.
+        if (preg_match('/<!\s*(DOCTYPE|ENTITY)/i', $svg)) {
+            return null;
+        }
 
         $prev = libxml_use_internal_errors(true);
         $doc = new \DOMDocument();
-        $ok = $doc->loadXML($svg, LIBXML_NONET | LIBXML_NOENT);
+        // Tanpa LIBXML_NOENT: entitas TIDAK di-expand (anti XXE/DoS).
+        // NONET: blokir fetch jaringan saat parsing.
+        $ok = $doc->loadXML($svg, LIBXML_NONET | LIBXML_COMPACT);
         libxml_clear_errors();
         libxml_use_internal_errors($prev);
 
@@ -36,32 +43,36 @@ class SvgSanitizer
 
         $xp = new \DOMXPath($doc);
 
-        // Elemen aktif/berisiko — hapus seluruhnya.
-        foreach (['script', 'foreignobject', 'iframe', 'audio', 'video', 'handler', 'listener'] as $tag) {
-            foreach (iterator_to_array($xp->query('//*[local-name()="' . $tag . '"]')) as $node) {
+        // Elemen aktif/animasi — hapus seluruhnya. <use>/<image> dengan
+        // href eksternal/berbahaya dibersihkan di pass atribut di bawah;
+        // <animate*> dihapus karena bisa memuat href jarak jauh.
+        foreach (['script', 'foreignobject', 'iframe', 'audio', 'video', 'handler', 'listener', 'animate', 'animateTransform', 'animateMotion', 'set'] as $tag) {
+            foreach (iterator_to_array($xp->query('//*[translate(local-name(), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")="' . $tag . '"]')) as $node) {
                 $node->parentNode?->removeChild($node);
             }
         }
 
         /** @var \DOMElement $el */
         foreach ($xp->query('//*') as $el) {
-            // Hapus atribut event handler (on* — termasuk varian case/whitespace).
             $drop = [];
+            $urlAttrs = [];
             foreach ($el->attributes ?? [] as $attr) {
                 $name = strtolower(preg_replace('/\s+/', '', $attr->nodeName));
+                // Namespace (mis. xlink:href) dinormalisasi via localName.
+                $local = strtolower($attr->localName ?? $attr->nodeName);
                 if (str_starts_with($name, 'on')) {
                     $drop[] = $attr->nodeName;
+                }
+                if (in_array($local, ['href', 'src', 'background', 'action', 'formaction', 'poster', 'data', 'lowsrc'], true)) {
+                    $urlAttrs[] = $attr->nodeName;
                 }
             }
             foreach ($drop as $name) {
                 $el->removeAttribute($name);
             }
 
-            // Bersihkan URL berbahaya pada href/src/xlink:href/background.
-            foreach (['href', 'src', 'xlink:href', 'background', 'action', 'formaction'] as $urlAttr) {
-                if (! $el->hasAttribute($urlAttr)) {
-                    continue;
-                }
+            // Bersihkan URL berbahaya pada ATRIBUT APA PUN yang bernilai URL.
+            foreach ($urlAttrs as $urlAttr) {
                 $v = trim($el->getAttribute($urlAttr));
                 $lower = strtolower(preg_replace('/[\s\x00-\x1F]+/', '', $v));
                 if ($lower === ''
@@ -75,18 +86,21 @@ class SvgSanitizer
                 }
             }
 
-            // Style: buang properti ekspresi/behavior/binding.
+            // Style: buang properti ekspresi/behavior/binding/url jarak jauh.
+            // (fill:url(#grad) internal tetap diizinkan.)
             if ($el->hasAttribute('style')) {
                 $style = (string) $el->getAttribute('style');
-                if (preg_match('/expression\s*\(|javascript\s*:|behaviour|behavior\s*:|-moz-binding|url\s*\(/i', $style)) {
+                if (preg_match('/expression\s*\(|javascript\s*:|behaviour|behavior\s*:|-moz-binding/i', $style)
+                    || preg_match('/url\s*\(\s*["\']?\s*(https?:|\/\/|data:text\/html)/i', $style)) {
                     $el->removeAttribute('style');
                 }
             }
         }
 
-        // Hapus <style> berisi url(/ekspresi.
+        // Hapus <style> yang memuat ekspresi/URL jarak jauh berbahaya.
         foreach (iterator_to_array($xp->query('//*[local-name()="style"]')) as $styleNode) {
-            if (preg_match('/expression\s*\(|javascript\s*:|behaviour|behavior\s*:|-moz-binding|url\s*\(/i', $styleNode->textContent)) {
+            if (preg_match('/expression\s*\(|javascript\s*:|behaviour|behavior\s*:|-moz-binding/i', $styleNode->textContent)
+                || preg_match('/url\s*\(\s*["\']?\s*(https?:|\/\/|data:text\/html)/i', $styleNode->textContent)) {
                 $styleNode->parentNode?->removeChild($styleNode);
             }
         }

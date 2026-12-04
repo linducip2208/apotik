@@ -36,7 +36,7 @@ Aturan:
 
 ## Stack & perintah
 
-- Laravel 13 + Filament 5 + Tailwind 4 + Alpine, aset Vite.
+- Laravel 13 + Tillora UI (Blade + Tailwind 4 + Alpine), aset Vite. Paket Filament/Livewire DIBUANG (v2.13.0) — jangan pasang kembali.
 - `npm run build` wajib setelah mengubah `resources/css/**` atau
   `resources/js/**` (hasil build di `public/build/` ikut di-commit).
 - CSS dashboard retail di `public/app-assets/css/app.css` dipakai langsung

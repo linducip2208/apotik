@@ -144,6 +144,26 @@ class BrandUploadTest extends TestCase
         Storage::disk('public')->assertExists((string) BrandService::get('primary_logo'));
     }
 
+    public function test_sanitizer_menolak_xxe_dan_doctype(): void
+    {
+        $xxe = '<svg xmlns="http://www.w3.org/2000/svg"><!DOCTYPE svg [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><text>&xxe;</text></svg>';
+        $this->assertNull(SvgSanitizer::clean($xxe));
+
+        $laughs = '<svg xmlns="http://www.w3.org/2000/svg"><!DOCTYPE l [<!ENTITY a "1234567890">]><text>a</text></svg>';
+        $this->assertNull(SvgSanitizer::clean($laughs));
+    }
+
+    public function test_sanitizer_buang_animate_dan_href_asing_tapi_pertahankan_gradien(): void
+    {
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g"><stop offset="0" stop-color="#fff"/></linearGradient></defs>'
+            . '<rect width="10" height="10" fill="url(#g)"/>'
+            . '<animate attributeName="x" values="0;10" dur="1s"/>'
+            . '<use href="https://evil.example/x.svg#y"/></svg>';
+        $clean = (string) SvgSanitizer::clean($svg);
+        $this->assertStringNotContainsStringIgnoringCase('<animate', $clean);
+        $this->assertStringNotContainsString('evil.example', $clean);
+        $this->assertStringContainsString('url(#g)', $clean);
+    }
     public function test_sanitizer_menolak_non_svg(): void
     {
         $this->assertNull(SvgSanitizer::clean('<html><body>x</body></html>'));

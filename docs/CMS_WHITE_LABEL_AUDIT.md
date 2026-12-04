@@ -1,5 +1,8 @@
 # CMS White Label — Repository Audit Report
 
+> **DOKUMEN HISTORIS** — audit pra-implementasi (menyebut panel/resources Filament).
+> CMS kini berjalan di Tillora; panel Filament dihapus penuh (v2.13.0).
+
 **Project:** POS Retail (`https://github.com/linducip2208/posretail.git`)
 **Date:** 2026-12-04
 **Scope:** Full repository audit before CMS White Label implementation.

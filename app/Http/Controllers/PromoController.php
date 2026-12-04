@@ -68,7 +68,7 @@ class PromoController extends Controller
         ]);
         $data['min_purchase'] = $data['min_purchase'] ?? 0;
         $data['active'] = $request->boolean('active', true);
-        $this->authorizeOutlet($data['outlet_id'] ?? null);
+        $this->authorizeOutlet($data['outlet_id'] ?? null, false);
 
         return $data;
     }

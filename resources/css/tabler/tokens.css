@@ -1,7 +1,7 @@
 /**
  * TABLER DESIGN TOKENS — POS Retail
  * Satu-satunya source of truth warna, radius, shadow, dan tipografi.
- * Dipakai oleh app.css (halaman publik/POS) dan theme Filament (admin).
+ * Dipakai oleh app.css (halaman publik/POS) dan seluruh UI Tillora.
  * Jangan hardcode warna di file lain; pakai variabel atau kelas utilitas ini.
  */
 :root {
@@ -51,7 +51,7 @@
     --tb-font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
-/* ===== komponen Tabler generik (dipakai di luar Filament) ===== */
+/* ===== komponen Tabler generik (seluruh UI Tillora) ===== */
 .tb-card {
     background: var(--tb-card);
     border: 1px solid var(--tb-border);
@@ -166,7 +166,7 @@
     .tb-btn { min-height: 44px; }
 }
 
-/* ===== dark mode dasar (halaman non-Filament) ===== */
+/* ===== dark mode dasar ===== */
 .dark {
     --tb-body: #e6e9ee;
     --tb-muted: #9aa3b2;

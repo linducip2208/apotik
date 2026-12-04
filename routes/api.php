@@ -67,18 +67,23 @@ Route::prefix('v1')->group(function () {
         Route::post('/purchase-orders', [\App\Http\Controllers\Api\V1\PurchaseOrderController::class, 'store']);
         Route::get('/purchase-orders/{purchaseOrder}', [\App\Http\Controllers\Api\V1\PurchaseOrderController::class, 'show']);
         Route::post('/purchase-orders/{purchaseOrder}/receive', [\App\Http\Controllers\Api\V1\PurchaseOrderController::class, 'receive']);
+        Route::post('/purchase-orders/{purchaseOrder}/order', [\App\Http\Controllers\Api\V1\PurchaseOrderController::class, 'order']);
+        Route::post('/purchase-orders/{purchaseOrder}/cancel', [\App\Http\Controllers\Api\V1\PurchaseOrderController::class, 'cancel']);
         Route::get('/suppliers', [\App\Http\Controllers\Api\V1\SupplierController::class, 'index']);
         Route::post('/suppliers', [\App\Http\Controllers\Api\V1\SupplierController::class, 'store']);
         Route::get('/suppliers/{supplier}', [\App\Http\Controllers\Api\V1\SupplierController::class, 'show']);
         Route::match(['put', 'patch'], '/suppliers/{supplier}', [\App\Http\Controllers\Api\V1\SupplierController::class, 'update']);
         Route::post('/suppliers/{supplier}', [\App\Http\Controllers\Api\V1\SupplierController::class, 'update']);
+        Route::delete('/suppliers/{supplier}', [\App\Http\Controllers\Api\V1\SupplierController::class, 'destroy']);
 
         // Mobile parity: inventory operations
         Route::get('/stock-opnames', [\App\Http\Controllers\Api\V1\StockOpnameController::class, 'index']);
         Route::post('/stock-opnames', [\App\Http\Controllers\Api\V1\StockOpnameController::class, 'store']);
+        Route::get('/stock-opnames/{stockOpname}', [\App\Http\Controllers\Api\V1\StockOpnameController::class, 'show']);
         Route::post('/stock-opnames/{stockOpname}/approve', [\App\Http\Controllers\Api\V1\StockOpnameController::class, 'approve']);
         Route::get('/stock-transfers', [\App\Http\Controllers\Api\V1\StockTransferController::class, 'index']);
         Route::post('/stock-transfers', [\App\Http\Controllers\Api\V1\StockTransferController::class, 'store']);
+        Route::get('/stock-transfers/{stockTransfer}', [\App\Http\Controllers\Api\V1\StockTransferController::class, 'show']);
         Route::post('/stock-transfers/{stockTransfer}/send', [\App\Http\Controllers\Api\V1\StockTransferController::class, 'send']);
         Route::post('/stock-transfers/{stockTransfer}/receive', [\App\Http\Controllers\Api\V1\StockTransferController::class, 'receive']);
         Route::get('/stock-movements', [\App\Http\Controllers\Api\V1\InventoryReadController::class, 'movements']);
@@ -91,7 +96,9 @@ Route::prefix('v1')->group(function () {
         // Mobile parity: sales extras
         Route::get('/returns', [\App\Http\Controllers\Api\V1\ReturController::class, 'index']);
         Route::post('/returns', [\App\Http\Controllers\Api\V1\ReturController::class, 'store']);
+        Route::get('/returns/{retur}', [\App\Http\Controllers\Api\V1\ReturController::class, 'show']);
         Route::post('/returns/{retur}/approve', [\App\Http\Controllers\Api\V1\ReturController::class, 'approve']);
+        Route::post('/returns/{retur}/reject', [\App\Http\Controllers\Api\V1\ReturController::class, 'reject']);
         Route::get('/held-carts', [\App\Http\Controllers\Api\V1\HeldCartController::class, 'index']);
         Route::post('/held-carts', [\App\Http\Controllers\Api\V1\HeldCartController::class, 'store']);
         Route::post('/held-carts/{heldCart}/resume', [\App\Http\Controllers\Api\V1\HeldCartController::class, 'resume']);

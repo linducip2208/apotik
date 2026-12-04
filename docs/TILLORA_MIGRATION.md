@@ -1,5 +1,8 @@
 # Audit Migrasi Tillora 100% — peta cakupan /app vs Filament
 
+> **DOKUMEN HISTORIS** — snapshot status migrasi per 2026-12-04.
+> Migrasi selesai total (v2.13.0): tidak ada lagi kode Filament runtime.
+
 Tanggal: 2026-12-04. Target: satu UI (Tillora `/app`); Filament dinonaktifkan
 setelah seluruh CRUD punya pengganti fungsional.
 

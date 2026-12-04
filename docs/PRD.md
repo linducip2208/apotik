@@ -1,6 +1,9 @@
 # Product Requirements Document (PRD)
 ## POS Retail — Sistem Point of Sale untuk Toko Ritel
 
+> **DOKUMEN HISTORIS** — PRD awal era panel Filament. Implementasi berjalan
+> memakai UI tunggal Tillora (`/app`); panel Filament dihapus penuh (v2.13.0).
+
 ---
 
 ### Versi Dokumen

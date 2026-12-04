@@ -7,26 +7,27 @@ Setiap response membawa header `X-Request-ID` untuk pelacakan log.
 ## Konvensi
 
 - Format sukses list: `{ "data": [...] }`, products/customers: `{ "data": [...], "meta": {...} }`
-- Envelope list standar (`ShopApi`): `{data, meta:{current_page,last_page,per_page,total}}`;
-  `GET /products` & `GET /customers` kini juga memuat `meta.per_page`.
+- Envelope list standar (`ShopApi`): `{data, meta:{current_page,last_page,per_page,total}}`
+  untuk SEMUA list berpaginasi (bukan hanya products/customers).
   Pengecualian yang disengaja: `GET /categories` → `{categories:[...]}`;
   `GET /user` → objek bare; `forecast` → `{weeks,forecast,low_stock}`;
   `payment/*` → passthrough gateway.
-- `per_page` di-cap 100 (min 1); nilai di luar rentang dipotong, bukan 422.
+- `per_page` di-cap 100 ke atas, `min:1` (nilai <1 atau non-integer → `422`,
+  bukan dipotong). Tanpa `per_page` tiap endpoint punya default sendiri.
 - Format error validasi: `422 { "message": "...", "errors": { "field": [...] } }`
-- Kode umum: `400` validasi umum · `401` token salah/kedaluwarsa ·
-  `403` tanpa akses outlet/ability · `404` tidak ditemukan ·
-  `422` validasi · `429` throttle
-- **Isolasi outlet**: user terbatas hanya melihat outletnya. `outlet_id`
-  yang diisi tetapi di luar akses → `403` (tidak lagi disenyapkan):
-  berlaku untuk `orders/today`, `orders/history`, `reports/*`,
-  `inventory/forecast`, `supplier-payables`, `installments`,
-  `raw-materials`, `marketplace-orders`, `deliveries`, `held-carts`.
-  Daftar global tanpa filter outlet (`payment-methods`, `units`,
-  `brands`, `customer-groups`, `gift-cards`, `categories`) hanya berisi
-  master data non-transaksional.
-- Idempotency: `client_uuid` ganda → `200 {data, duplicate:true}`;
-  operasi yang sudah final (`approve`/`receive`/clock-in) → `200 {data,message}`.
+- Kode umum: `400` validasi umum · `401` token salah/kedaluwarsa · `403` tanpa akses outlet/ability · `404` tidak ditemukan · `422` validasi · `429` throttle
+- **Isolasi outlet**: user terbatas hanya melihat outletnya.
+  `outlet_id` eksplisit di luar akses → `403`: `orders/today`, `orders/history`,
+  `reports/sales`, `reports/finance`, `inventory/forecast`, `installments`,
+  `deliveries`, `raw-materials/{id}`. Tanpa param pun data terisolasi:
+  `reports/stock` (scope implisit + `outlet_scope`), `supplier-payables`
+  (via PO), `marketplace-orders` (via order tertaut), `held-carts`
+  (user + outlet sendiri). Daftar global tanpa filter outlet
+  (`payment-methods`, `units`, `brands`, `customer-groups`, `gift-cards`,
+  `categories`) hanya berisi master data non-transaksional.
+- Idempotency: `client_uuid` ganda → `200 {data, duplicate:true}` (lintas
+  outlet yang tak berhak → `failed`/`422`, bukan duplikat);
+  operasi yang sudah final (`approve`/`receive`/`order`/`cancel`/`reject`/clock-in/out) → `200 {data,message}`.
 - Token ability: login menerbitkan `['pos-access', <role>]`.
   `POST /orders`, `POST /orders/sync-batch`, & `POST /orders/{id}/split`
   menolak token tanpa `pos-access`/role (`403`).
@@ -42,6 +43,8 @@ Setiap response membawa header `X-Request-ID` untuk pelacakan log.
 | GET | `/user` | ya | — | `200 {id,name,email,role,outlets[]}` |
 | GET | `/outlets` | ya | — | `200 {data:[{id,name,code}]}` outlet aktif milik user |
 | POST | `/logout` | ya | — | `200` + token saat ini dicabut |
+| GET | `/tokens` | ya | — | `200 {data:[{id,name,abilities,last_used_at,created_at,expires_at,is_current}]}` token sendiri |
+| DELETE | `/tokens` | ya | — | `200` + semua token milik user dicabut |
 
 Login salah → `422 {errors:{email:[...]}}`. Rate limit login: 10/menit.
 
@@ -72,11 +75,11 @@ Catatan: tidak ada field `has_variants` — Flutter menurunkannya dari `variants
 |---|---|---|---|
 | POST | `/orders` | lihat di bawah | `201 {data:order}` |
 | GET | `/orders/today` | `outlet_id?` | `200 {data:[order]}` |
-| GET | `/orders/history` | `start_date?`, `end_date?` (maks 93 hari), `outlet_id?` | `200 {data:[order]}` (limit 500) |
+| GET | `/orders/history` | `start_date?`, `end_date?` (maks 93 hari; default 7 hari terakhir), `outlet_id?` | `200 {data:[order]}` (limit 500) |
 | GET | `/orders/{order}` | — | `200 {data:order}` (403 bila beda outlet) |
 | POST | `/orders/sync-batch` | `{orders:[...≤50]}` | `200 {data:[{client_uuid,status,order_number?,id?,message?}]}` |
-| POST | `/orders/{order}/split` | `{moves:[{order_item_id,quantity}], payments?}` | `200` |
-| POST | `/orders/{order}/refund` | `{items:[{order_item_id,quantity}], reason?}` | `201` (butuh izin hapus-transaksi) |
+| POST | `/orders/{order}/split` | `{moves:[{order_item_id,quantity}], payments?}` | `201 {data:childOrder}` (induk dikurangi; butuh ability `pos-access`) |
+| POST | `/orders/{order}/refund` | `{items:[{order_item_id,quantity}], reason?}` | `201 {data:retur}` (butuh `hapus-transaksi` pada order) |
 
 ### POST /orders
 
@@ -137,6 +140,12 @@ Semua validasi akses outlet user (403 bila tak berhak).
 - `GET /raw-materials/{id}` — detail bahan baku (butuh `inventori/view`,
   403 bila outlet di luar akses).
 - `GET /users/me` — alias `GET /user` (profil + outlet milik token).
+- `GET /stock-opnames/{id}`, `GET /stock-transfers/{id}`, `GET /returns/{id}` —
+  detail + items (403 bila outlet di luar akses).
+- `POST /purchase-orders/{id}/order` (`draft→ordered`), `.../cancel`
+  (`draft|ordered→cancelled`), `.../receive` — semua idempoten + 403 outlet.
+- `POST /returns/{id}/reject` (`pending→rejected`, tanpa efek stok/jurnal).
+- `DELETE /suppliers/{id}` — hanya bila belum dipakai PO/utang/retur (422 bila sudah dipakai).
 - Endpoint `GET /tables` **tidak ada** (fitur restoran dihapus):
   aplikasi kasir tidak boleh memanggilnya.
 

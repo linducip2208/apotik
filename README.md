@@ -83,8 +83,7 @@ php artisan serve --host=127.0.0.1 --port=8765
 ```
 
 Akses aplikasi di **http://127.0.0.1:8765/app** (login → dashboard Tillora).
-Seluruh `GET /admin/*` dialihkan otomatis ke padanan `/app/*` — panel admin
-lama dihapus penuh (provider, view, CSS, + paket composer Filament dibuang;
+Seluruh `GET /admin/*` yang dikenal dialihkan otomatis ke padanan `/app/*` (kompatibilitas: login, struk, image-progress, + peta puluhan path lama; unknown path → `/app`) — panel admin lama dihapus penuh (provider, view, CSS, + paket composer Filament dibuang;
 notifikasi memakai `App\Notifications\OperationalAlert`).
 
 ---
@@ -155,7 +154,7 @@ notifikasi memakai `App\Notifications\OperationalAlert`).
 | Entity Relationship Diagram | [docs/ERD.md](docs/ERD.md) |
 | Architecture Guide | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Deployment Guide | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
-| API Documentation | `/docs` (public page) |
+| API Documentation | [`docs/API.md`](docs/API.md) + UI di `/docs/api` |
 
 ---
 
@@ -175,7 +174,7 @@ notifikasi memakai `App\Notifications\OperationalAlert`).
 
 ## Deployment
 
-Lihat panduan deployment lengkap di [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) untuk:
+Lihat panduan deployment lengkap di [DEPLOYMENT.md](DEPLOYMENT.md) untuk:
 - Server requirements & setup
 - Nginx configuration
 - Supervisor for queue workers & scheduler
@@ -187,7 +186,7 @@ Lihat panduan deployment lengkap di [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) unt
 
 ## Scheduler / Automation
 
-Didefinisikan di `routes/console.php` (butuh cron `* * * * * php artisan schedule:run` — lihat [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)):
+Didefinisikan di `routes/console.php` (cron `* * * * * php artisan schedule:run` atau Supervisor `schedule:work` — lihat [DEPLOYMENT.md](DEPLOYMENT.md)):
 
 | Command | Schedule | Deskripsi |
 |---------|----------|-----------|
@@ -204,6 +203,7 @@ Didefinisikan di `routes/console.php` (butuh cron `* * * * * php artisan schedul
 | `pos:send-daily-report` | Harian 07:00 | Ringkasan laporan harian + file XLSX |
 | `pos:send-reminders` | Harian 08:00 | Reminder stok menipis & order pending |
 | `pos:birthday-rewards` | Harian 08:30 | Poin loyalty untuk pelanggan yang ulang tahun |
+| `sanctum:prune-expired` | Harian 01:30 | Hapus token API kedaluwarsa (>24 jam) |
 
 ---
 

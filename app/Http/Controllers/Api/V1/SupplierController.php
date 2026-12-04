@@ -77,4 +77,24 @@ class SupplierController extends Controller
 
         return response()->json(['data' => $supplier]);
     }
+
+    /**
+     * Hapus supplier yang belum pernah dipakai (tanpa PO/utang/retur).
+     * Data yang sudah dipakai tidak boleh dihapus (jaga integritas).
+     */
+    public function destroy(Request $request, Supplier $supplier): JsonResponse
+    {
+        if ($deny = $this->denyGroup($request, 'master-data', 'edit')) {
+            return $deny;
+        }
+        if ($supplier->purchaseOrders()->exists()
+            || $supplier->payables()->exists()
+            || $supplier->supplierReturns()->exists()) {
+            return response()->json(['message' => 'Supplier sudah dipakai transaksi; nonaktifkan saja.'], 422);
+        }
+
+        $supplier->delete();
+
+        return response()->json(['message' => 'Supplier dihapus.']);
+    }
 }

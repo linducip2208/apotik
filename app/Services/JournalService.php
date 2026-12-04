@@ -21,6 +21,15 @@ class JournalService
     /**
      * Post journal saat order completed.
      * Debit: Piutang Usaha / Kas    Credit: Pendapatan
+     *
+     * KONVENSI AKUNTANSI (jangan diubah tanpa restatement):
+     * - Pendapatan dicatat sebesar total_amount (= subtotal − diskon + pajak);
+     *   tidak ada akun kewajiban pajak terpisah (pajak sudah termasuk).
+     * - Piutang dicatat NETO setelah diskon (total − diskon) dengan debit
+     *   penyeimbang ke akun Diskon Penjualan. Laba-rugi bersih tetap benar
+     *   (Pendapatan − Diskon − HPP); hanya AR yang tersaji neto.
+     * - Semua jurnal turunan (cancel/split/return) memakai mirror terbalik
+     *   yang sama persis agar neto konsisten.
      */
     public static function postOrderRevenue(Order $order): ?JournalEntry
     {

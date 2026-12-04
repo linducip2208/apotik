@@ -4,17 +4,19 @@
 
 | Lapisan | Perintah | Cakupan |
 |---|---|---|
-| PHP unit + feature | `php artisan test` | 369 tes: CRUD per modul, permission per role, redirect `/admin`→`/app`, lisensi, CMS, API Flutter, POS, impor |
+| PHP unit + feature | `php artisan test` | 394 tes (2026-12-04): CRUD per modul, permission per role, redirect `/admin`→`/app`, lisensi, CMS, API Flutter, POS, impor; hitung ulang dengan menjalankan suite |
 | Browser QA (Chrome asli) | `npm run qa:browser` | Login, dashboard website, CRUD halaman + RTE, pratinjau draf, upload media, brand/site, hapus-bersih, semua menu 200, logout; 0 JS error |
 | Lint PHP | `php -l <file>` | dijalankan per file yang diubah |
 | Frontend build | `npm run build` | Vite build harus hijau sebelum rilis |
-| Cache view | `php artisan view:clear` | sebelum full suite agar blade baru ikut |
+| Cache view | `php artisan view:clear` | sebelum full suite agar blade baru ikut (jangan `view:cache` saat pengembangan) |
 
 ## Browser QA
 
 - Membutuhkan server lokal: `php artisan serve --host=127.0.0.1 --port=8765`
-  dan Chrome terinstal (`C:/Program Files/Google/Chrome/Application/chrome.exe`
-  — ubah path di `tests/Browser/tillora-qa.js` bila beda).
+  dan Chrome (dipakai via `puppeteer-core` — skrip memakai Chrome yang
+  terinstal; tanpa hard-coded path).
+- Viewport: default desktop 1366×900; `QA_VIEWPORT=mobile` (390×844) atau
+  `QA_VIEWPORT=tablet` (768×1024, prefix screenshot `t-`).
 - Memakai akun demo `owner@pos-retail.test / password` pada database lokal.
 - Membuat 1 halaman CMS `QA Browser <timestamp>` + 1 file media `pixel.png`
   lalu **menghapus keduanya** — tidak meninggalkan data.

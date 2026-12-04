@@ -1,5 +1,9 @@
 # CMS White Label — Architecture
 
+> **DOKUMEN HISTORIS** — rencana pra-implementasi (masih menyebut grup Filament).
+> Implementasi berjalan memakai UI tunggal Tillora (`/app/website/*`); panel
+> Filament dihapus penuh (v2.13.0).
+
 **Date:** 2026-12-04. Business rule: 1 LICENSE = 1 DOMAIN = 1 INSTALLATION = 1 BRAND = MULTIPLE OUTLETS. No SaaS, no multi-tenant, no per-outlet brands.
 
 ## 1. Design decisions

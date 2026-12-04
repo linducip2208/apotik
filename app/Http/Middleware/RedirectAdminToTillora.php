@@ -96,7 +96,6 @@ class RedirectAdminToTillora
             'website-settings' => '/app/website/site',
             'license-status' => '/app/website/license',
             // Toko & utilitas
-            'outlets' => '/app/stores-list',
             'image-progress' => '/app/image-progress',
         ];
     }

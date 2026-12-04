@@ -341,7 +341,7 @@ class FinanceController extends Controller
             $uniqueYear->ignore($ignoreId);
         }
         $request->validate(['year' => $uniqueYear]);
-        $this->authorizeOutlet($data['outlet_id'] ?? null);
+        $this->authorizeOutlet($data['outlet_id'] ?? null, false);
 
         return $data;
     }

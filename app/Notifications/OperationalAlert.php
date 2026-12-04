@@ -6,7 +6,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 
 /**
- * Notifikasi operasional database-native (pengganti Filament Notifications).
+ * Notifikasi operasional database-native (pengganti notifikasi konsol lama).
  *
  * Payload `data` memakai kunci generik `title`/`body`/`level` yang sudah
  * dipahami halaman /app/notifications (UtilityData::notifications),
@@ -19,8 +19,12 @@ class OperationalAlert extends Notification
     public function __construct(
         public string $title,
         public string $body,
-        public string $level = 'info', // info|success|warning|danger
-    ) {}
+        public string $level = 'info',
+    ) {
+        if (! in_array($this->level, ['info', 'success', 'warning', 'danger'], true)) {
+            throw new \InvalidArgumentException('Level notifikasi tidak valid.');
+        }
+    }
 
     /**
      * @return array<int, string>
