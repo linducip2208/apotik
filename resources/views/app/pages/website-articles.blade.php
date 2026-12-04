@@ -50,7 +50,20 @@
                             </td>
                         </tr>
                         @empty
-                        <tr><td colspan="4" class="text-center text-muted py-4">Belum ada artikel.</td></tr>
+                        <tr><td colspan="4">
+                            @include('app.partials.empty-cms', [
+                                'icon' => 'bi-newspaper',
+                                'title' => 'Belum ada artikel',
+                                'body' => 'Artikel dipakai untuk konten dinamis yang terbit berkala (berita, promo, tips) di alamat /artikel/judul-artikel dan tampil di halaman Blog.',
+                                'steps' => [
+                                    'klik "Artikel baru", pilih kategori, isi konten + gambar utama.',
+                                    'simpan sebagai Draf, cek lewat Pratinjau.',
+                                    'ubah status ke Published + isi tanggal terbit agar tampil publik.',
+                                ],
+                                'createUrl' => route('website.articles.create'),
+                                'createLabel' => 'Tulis artikel pertama',
+                            ])
+                        </td></tr>
                         @endforelse
                     </tbody>
                 </table>

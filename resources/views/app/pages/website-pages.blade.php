@@ -46,7 +46,20 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="5" class="text-center text-muted py-4">Belum ada halaman.</td></tr>
+                <tr><td colspan="5">
+                    @include('app.partials.empty-cms', [
+                        'icon' => 'bi-file-earmark-text',
+                        'title' => 'Belum ada halaman — wajar untuk instalasi baru',
+                        'body' => 'Halaman dipakai untuk konten statis website publik (profil usaha, syarat & ketentuan, kebijakan privasi, FAQ, halaman promo) yang tampil di alamat /halaman/nama-halaman. Daftar ini kosong karena belum ada halaman yang dibuat di instalasi ini.',
+                        'steps' => [
+                            'klik "Halaman baru" dan isi judul + konten (bisa pakai toolbar editor).',
+                            'simpan sebagai Draf dulu, lalu cek lewat tombol Pratinjau (mata).',
+                            'ubah status ke Published + isi tanggal terbit agar tampil publik.',
+                        ],
+                        'createUrl' => route('website.pages.create'),
+                        'createLabel' => 'Buat halaman pertama',
+                    ])
+                </td></tr>
                 @endforelse
             </tbody>
         </table>

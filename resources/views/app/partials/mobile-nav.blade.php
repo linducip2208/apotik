@@ -205,17 +205,18 @@
                     </h2>
                     <div id="mnav-website" class="accordion-collapse collapse" data-bs-parent="#mobileNavAccordion">
                         <div class="accordion-body">
-                            <div class="mega-title">Brand &amp; Website</div>
-                            <a class="mobile-nav-link" href="/app/website"><i class="bi bi-speedometer2"></i>Dashboard website</a>
-                            <a class="mobile-nav-link" href="/app/website/brand"><i class="bi bi-palette"></i>Identitas brand</a>
-                            <a class="mobile-nav-link" href="/app/website/site"><i class="bi bi-sliders"></i>Pengaturan website</a>
-                            <a class="mobile-nav-link" href="/app/website/license"><i class="bi bi-key"></i>Status lisensi</a>
-                            <div class="mega-title">Konten</div>
-                            <a class="mobile-nav-link" href="/app/website/pages"><i class="bi bi-file-earmark-text"></i>Halaman</a>
-                            <a class="mobile-nav-link" href="/app/website/articles"><i class="bi bi-newspaper"></i>Artikel CMS</a>
-                            <a class="mobile-nav-link" href="/app/website/banners"><i class="bi bi-image"></i>Banner</a>
-                            <a class="mobile-nav-link" href="/app/website/menus"><i class="bi bi-menu-button"></i>Menu navigasi</a>
-                            <a class="mobile-nav-link" href="/app/website/media"><i class="bi bi-images"></i>Pustaka media</a>
+                            <div class="mega-title">Langkah 1 · Fondasi</div>
+                            <a class="mobile-nav-link" href="/app/website"><i class="bi bi-speedometer2"></i>Mulai di sini</a>
+                            <a class="mobile-nav-link" href="/app/website/brand"><i class="bi bi-palette"></i>1. Identitas brand</a>
+                            <a class="mobile-nav-link" href="/app/website/license"><i class="bi bi-key"></i>2. Status lisensi</a>
+                            <div class="mega-title">Langkah 2 · Homepage</div>
+                            <a class="mobile-nav-link" href="/app/website/site"><i class="bi bi-sliders"></i>3. Builder homepage</a>
+                            <a class="mobile-nav-link" href="/app/website/banners"><i class="bi bi-image"></i>4. Banner &amp; promo</a>
+                            <a class="mobile-nav-link" href="/app/website/menus"><i class="bi bi-menu-button"></i>5. Menu navigasi</a>
+                            <div class="mega-title">Langkah 3 · Konten rutin</div>
+                            <a class="mobile-nav-link" href="/app/website/pages"><i class="bi bi-file-earmark-text"></i>6. Halaman</a>
+                            <a class="mobile-nav-link" href="/app/website/articles"><i class="bi bi-newspaper"></i>7. Artikel &amp; berita</a>
+                            <a class="mobile-nav-link" href="/app/website/media"><i class="bi bi-images"></i>8. Pustaka media</a>
                         </div>
                     </div>
                 </div>

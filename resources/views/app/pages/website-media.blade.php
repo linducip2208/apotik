@@ -91,7 +91,20 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="8" class="text-center text-muted py-4">Belum ada media.</td></tr>
+                <tr><td colspan="8">
+                    @include('app.partials.empty-cms', [
+                        'icon' => 'bi-images',
+                        'title' => 'Belum ada media',
+                        'body' => 'Pustaka media menyimpan semua gambar/dokumen website (banner, hero, gambar artikel). Path file dipakai di form banner/artikel/halaman.',
+                        'steps' => [
+                            'klik Unggah, pilih sampai 10 file sekaligus (maks 5 MB/file), pilih folder.',
+                            'isi teks alt agar gambar ramah SEO dan aksesibilitas.',
+                            'salin path file untuk ditempel di form banner/artikel; file yang dipakai konten terbit tidak bisa dihapus.',
+                        ],
+                        'createUrl' => null,
+                        'createLabel' => '',
+                    ])
+                </td></tr>
                 @endforelse
             </tbody>
         </table>

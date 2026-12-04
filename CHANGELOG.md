@@ -3,6 +3,14 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.7.0] - 2026-12-04
+
+### Fitur
+
+- Menu Website disusun ikut alur bisnis (Langkah 1 Fondasi → 2 Homepage →
+  3 Konten rutin, bernomor 1–8) di desktop & mobile.
+- Empty state CMS memandu (guna modul + 3 langkah pertama + CTA).
+
 ## [2.6.0] - 2026-12-04
 
 ### Fitur

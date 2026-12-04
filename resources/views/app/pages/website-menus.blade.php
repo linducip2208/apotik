@@ -40,14 +40,27 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="4" class="text-center text-muted py-4">Belum ada menu.</td></tr>
+                <tr><td colspan="4">
+                    @include('app.partials.empty-cms', [
+                        'icon' => 'bi-menu-button',
+                        'title' => 'Belum ada menu navigasi',
+                        'body' => 'Menu mengatur tautan header/footer/sidebar website publik. Tanpa menu header, pengunjung hanya bisa lewat tombol statis; tanpa menu footer, halaman legal sulit ditemukan.',
+                        'steps' => [
+                            'buat menu dengan lokasi header (navigasi atas) dan footer (tautan bawah).',
+                            'tambah item: label + URL (/halaman/..., /artikel/..., atau link luar) + urutan.',
+                            'aktifkan itemnya; menu langsung tampil di website publik.',
+                        ],
+                        'createUrl' => '#menu-baru',
+                        'createLabel' => 'Buat menu pertama',
+                    ])
+                </td></tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 </div>
 
-<div class="card">
+<div class="card" id="menu-baru">
     <div class="card-header"><div><h2 class="card-title">Menu baru</h2></div></div>
     <div class="card-body">
         <form method="POST" action="{{ route('website.menus.store') }}" class="row g-3">

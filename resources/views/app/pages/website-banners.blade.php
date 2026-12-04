@@ -43,7 +43,20 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="6" class="text-center text-muted py-4">Belum ada banner.</td></tr>
+                <tr><td colspan="6">
+                    @include('app.partials.empty-cms', [
+                        'icon' => 'bi-image',
+                        'title' => 'Belum ada banner',
+                        'body' => 'Banner adalah gambar promosi terjadwal (posisi hero/sidebar/promo/popup) dengan tombol ajakan. Tanpa banner, area promo website kosong.',
+                        'steps' => [
+                            'unggah dulu gambarnya di Pustaka Media, salin path-nya.',
+                            'klik "Banner baru": isi judul, tempel path gambar, pilih posisi + urutan.',
+                            'atur jadwal tayang + aktifkan; tombol CTA opsional (teks + link tujuan).',
+                        ],
+                        'createUrl' => route('website.banners.create'),
+                        'createLabel' => 'Buat banner pertama',
+                    ])
+                </td></tr>
                 @endforelse
             </tbody>
         </table>

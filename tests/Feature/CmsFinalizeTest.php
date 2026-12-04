@@ -111,6 +111,28 @@ class CmsFinalizeTest extends TestCase
         $this->assertSame('Foto produk', $m->fresh()->alt);
     }
 
+    public function test_menu_mengikuti_alur_bisnis(): void
+    {
+        $html = $this->actingAs($this->owner())->get('/app')->content();
+
+        $pos = [];
+        foreach (['/app/website', '/app/website/brand', '/app/website/license', '/app/website/site', '/app/website/banners', '/app/website/menus', '/app/website/pages', '/app/website/articles', '/app/website/media'] as $url) {
+            $p = strpos($html, '"' . $url . '"');
+            $this->assertNotFalse($p, "menu $url hilang");
+            $pos[] = $p;
+        }
+        $sorted = $pos;
+        sort($sorted);
+        $this->assertSame($sorted, $pos, 'Urutan menu harus ikut alur bisnis (fondasi → homepage → konten).');
+        $this->assertStringContainsString('Langkah 1', $html);
+    }
+
+    public function test_empty_state_memandu(): void
+    {
+        $this->actingAs($this->owner());
+        $this->get('/app/website/pages')->assertOk()->assertSee('Langkah 1', false)->assertSee('Buat halaman pertama', false);
+    }
+
     public function test_menu_dinamis_dirender_publik(): void
     {
         $owner = $this->owner();
