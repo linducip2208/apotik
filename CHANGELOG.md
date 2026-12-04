@@ -3,6 +3,15 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.5.0] - 2026-12-04
+
+### Fitur
+
+- Satu UI Tillora dibedakan per role: gate halaman `/app/*` via
+  `pagePermissions`, gate aksi simpan, navigasi desktop & mobile disaring
+  per permission (termasuk Panel Admin & link laporan bersyarat).
+- `HasRoles::hasAny/hasAllPermissions` menghormati superadmin/owner.
+
 ## [1.4.0] - 2026-12-04
 
 ### Fitur
