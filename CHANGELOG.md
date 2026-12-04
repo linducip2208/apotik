@@ -3,6 +3,16 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.8.0] - 2026-12-04
+
+### Fitur
+
+- White-label global: nama/warna/logo brand di seluruh chrome Tillora,
+  halaman publik, blog, PDF, error pages, login, manifest PWA.
+- Audit UI sistematis (`TilloraPageAuditTest`): semua rute GET `/app`
+  merender, tanpa sisa Filament, tanpa dead link.
+- Perbaiki: 3 form `@json` inline error 500, kolom ambigu di sales-overview.
+
 ## [2.7.0] - 2026-12-04
 
 ### Fitur
