@@ -289,6 +289,22 @@ class CatalogData
         ];
     }
 
+    public static function productEditForm(Request $r): array
+    {
+        $id = $r->input('id');
+        $product = Product::find($id);
+        if (! $product) {
+            abort(404);
+        }
+
+        return [
+            'product' => $product,
+            'categories' => Category::orderBy('name')->get(['id', 'name']),
+            'brands' => Brand::orderBy('name')->get(['id', 'name']),
+            'units' => Unit::orderBy('name')->get(['id', 'name']),
+        ];
+    }
+
     public static function productCreateForm(Request $r): array
     {
         return [

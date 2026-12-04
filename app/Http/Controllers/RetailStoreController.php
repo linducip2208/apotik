@@ -59,6 +59,45 @@ class RetailStoreController extends Controller
         return redirect('/app/customer-details?id='.$customer->id)->with('success', 'Pelanggan "'.$customer->name.'" berhasil didaftarkan.');
     }
 
+    public function updateProduct(Request $request, Product $product)
+    {
+        $this->need('edit-inventori');
+
+        $v = $request->validate([
+            'name' => 'required|string|max:255',
+            'sku' => 'required|string|max:100|unique:products,sku,' . $product->id,
+            'barcode' => 'nullable|string|max:100|unique:products,barcode,' . $product->id,
+            'category_id' => 'nullable|exists:categories,id',
+            'brand_id' => 'nullable|exists:brands,id',
+            'unit_id' => 'nullable|exists:units,id',
+            'selling_price' => 'required|numeric|min:0',
+            'cost_price' => 'nullable|numeric|min:0',
+            'wholesale_price' => 'nullable|numeric|min:0',
+            'member_price' => 'nullable|numeric|min:0',
+            'min_stock' => 'nullable|integer|min:0',
+            'max_stock' => 'nullable|integer|min:0',
+            'active' => 'nullable|boolean',
+        ]);
+
+        $product->update([
+            'name' => $v['name'],
+            'sku' => $v['sku'],
+            'barcode' => $v['barcode'] ?? null,
+            'category_id' => $v['category_id'] ?? null,
+            'brand_id' => $v['brand_id'] ?? null,
+            'unit_id' => $v['unit_id'] ?? null,
+            'selling_price' => $v['selling_price'],
+            'cost_price' => $v['cost_price'] ?? 0,
+            'wholesale_price' => $v['wholesale_price'] ?? null,
+            'member_price' => $v['member_price'] ?? null,
+            'min_stock' => $v['min_stock'] ?? 0,
+            'max_stock' => $v['max_stock'] ?? 0,
+            'active' => $request->boolean('active', true),
+        ]);
+
+        return redirect('/app/product-details?id=' . $product->id)->with('success', 'Produk "' . $product->name . '" berhasil diperbarui.');
+    }
+
     public function storePurchaseOrder(Request $request)
     {
         $this->need('create-pembelian');

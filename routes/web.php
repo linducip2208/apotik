@@ -380,6 +380,7 @@ Route::prefix('/app/website')->middleware('auth')->name('website.')->group(funct
 });
 
 Route::post('/app/store/product', [App\Http\Controllers\RetailStoreController::class, 'storeProduct'])->name('tillora.store.product')->middleware('auth');
+Route::put('/app/store/product/{product}', [App\Http\Controllers\RetailStoreController::class, 'updateProduct'])->name('tillora.store.product.update')->middleware('auth');
 Route::post('/app/store/customer', [App\Http\Controllers\RetailStoreController::class, 'storeCustomer'])->name('tillora.store.customer')->middleware('auth');
 Route::post('/app/store/purchase-order', [App\Http\Controllers\RetailStoreController::class, 'storePurchaseOrder'])->name('tillora.store.po')->middleware('auth');
 Route::post('/app/broadcast-wa', [App\Http\Controllers\RetailStoreController::class, 'storeBroadcast'])->name('tillora.broadcast.send')->middleware('auth');

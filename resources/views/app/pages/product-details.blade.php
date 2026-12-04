@@ -19,6 +19,9 @@
                     </div>
                     <div class="page-actions">
                         <a class="btn btn-light" href="/app/products-list"><i class="bi bi-arrow-left"></i>Back</a>
+                        @if(auth()->user()?->hasPermission('edit-inventori'))
+                        <a class="btn btn-light" href="/app/product-edit?id={{ $product->id }}"><i class="bi bi-pencil"></i>Ubah</a>
+                        @endif
                         <a class="btn btn-primary" href="/app/purchase-create?product={{ $product->id }}"><i class="bi bi-cart-plus"></i>Reorder</a>
                     </div>
                 </div>

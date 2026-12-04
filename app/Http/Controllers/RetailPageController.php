@@ -66,6 +66,7 @@ class RetailPageController extends Controller
         return [
             'sale-details' => 'sales-list',
             'product-details' => 'products-list',
+            'product-edit' => 'products-list',
             'customer-details' => 'customers-list',
             'employee-details' => 'employees-list',
             'purchase-order-details' => 'purchase-orders',
@@ -107,7 +108,7 @@ class RetailPageController extends Controller
             'sales-overview' => $lap, 'store-performance' => $lap, 'business-overview' => $lap,
             'reports-overview' => $lap, 'sales-reports' => $lap, 'profit-margins' => $lap,
             // Catalog + Inventory
-            'products-list' => $inv, 'product-details' => $inv, 'product-create' => $inv,
+            'products-list' => $inv, 'product-details' => $inv, 'product-create' => $inv, 'product-edit' => 'edit-inventori',
             'product-categories' => $inv, 'product-variants' => $inv, 'product-pricing' => $inv,
             'product-performance' => $inv, 'inventory-overview' => $inv, 'stock-levels' => $inv,
             'stock-adjustments' => $inv, 'stock-transfers' => $inv, 'low-stock-alerts' => $inv,
@@ -181,6 +182,7 @@ class RetailPageController extends Controller
             'product-performance' => [CatalogData::class, 'productPerformance'],
             'inventory-reports' => [CatalogData::class, 'inventoryReports'],
             'product-create' => [CatalogData::class, 'productCreateForm'],
+            'product-edit' => [CatalogData::class, 'productEditForm'],
             // People + Purchasing + Stores
             'customers-list' => [PeopleData::class, 'customersList'],
             'customer-details' => [PeopleData::class, 'customerDetails'],

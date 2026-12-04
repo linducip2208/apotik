@@ -3,6 +3,15 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.7.0] - 2026-12-04
+
+### Fitur
+
+- Edit produk di Tillora (`/app/product-edit`, tombol Ubah di detail produk):
+  nama, SKU, barcode, kategori, brand, satuan, harga, min/max stok, status.
+  Stok sengaja tidak bisa diubah langsung (lewat penyesuaian stok agar
+  tercatat di mutasi). Gate `edit-inventori`.
+
 ## [1.6.0] - 2026-12-04
 
 ### Fitur
