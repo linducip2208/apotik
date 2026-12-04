@@ -92,7 +92,10 @@
 - [x] `npm run build` (sukses, 5.91s).
 - [ ] Browser QA: tidak ada harness browser di env ini — diganti rantai
       redirect + render HTTP per halaman (followRedirects + assertSee).
-      Dinyatakan jujur di laporan final.
+      Dinyatakan jujur di laporan final. UPDATE: browser QA SELESAI — 9/9
+langkah + 0 JS error di Chrome headless asli (`npm run qa:browser`).
+Penghapusan sumber app/Filament: DITUNDA SADAR (2 test mem-pin
+permission Filament, masih hijau; kode inert tanpa panel).
 
 ## 7. Langkah berikut (siap dieksekusi)
 

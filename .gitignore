@@ -34,3 +34,6 @@ Thumbs.db
 !/bootstrap/cache/.gitignore
 
 /storage/debug-shots/
+
+tests/Browser/shots/
+tests/Browser/pixel.png

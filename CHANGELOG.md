@@ -3,6 +3,21 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.6.0] - 2026-12-04
+
+### Fitur
+
+- Browser QA otomatis (`npm run qa:browser`, `tests/Browser/tillora-qa.js`):
+  Chrome headless asli — login, dashboard website, CRUD halaman + RTE,
+  pratinjau draf, upload media, brand/site, hapus-bersih, semua menu 200,
+  logout; gagal bila ada 1 JS error / request gagal / HTTP ≥400.
+- Upload foto produk di Tillora (buat + ubah, file lama dihapus);
+  repro test dimigrasi dari Filament ke rute Tillora.
+- Normalisasi domain lisensi (www ≡ apex, buang port); staging = domain berbeda.
+- Manifest PWA diregenerasi dari brand setiap simpan; subjek email laporan pakai brand.
+- Dokumen: `docs/TESTING.md`, `docs/DEPLOYMENT.md`, `docs/FINALIZATION_PROGRESS.md`;
+  README menunjuk `/app` + `/login`.
+
 ## [2.5.0] - 2026-12-04
 
 ### Fitur (finalisasi CMS + white-label, single UI Tillora)
