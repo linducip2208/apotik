@@ -10,15 +10,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Auth\Passwords\CanResetPassword;
+use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Illuminate\Notifications\Notifiable;
-use Filament\Models\Contracts\FilamentUser;
-use Filament\Panel;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements CanResetPasswordContract
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable, HasRoles, SoftDeletes;
+    use CanResetPassword, HasApiTokens, HasFactory, Notifiable, HasRoles, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -64,13 +64,11 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
-     * Filament v5: syarat akses panel. Tanpa ini, user non-FilamentUser
-     * hanya boleh akses saat APP_ENV=local (403 di production).
-     * Syarat: akun aktif. Otorisasi per-menu tetap via AuthorizesByNavigation.
+     * Kirim notifikasi reset password dengan identitas brand aktif.
      */
-    public function canAccessPanel(Panel $panel): bool
+    public function sendPasswordResetNotification($token): void
     {
-        return (bool) $this->active;
+        $this->notify(new \App\Notifications\ResetPasswordNotification($token));
     }
 
     /**

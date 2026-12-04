@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Resources\SupplierRatings\SupplierRatingResource;
 use App\Models\Outlet;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
@@ -50,27 +49,42 @@ class SupplierRatingTest extends TestCase
 
     public function test_listing_scoped_to_accessible_outlets(): void
     {
-        ['supplier' => $s, 'poA' => $poA, 'poB' => $poB, 'kasir' => $k] = $this->ctx();
-        SupplierRating::create(['supplier_id' => $s->id, 'purchase_order_id' => $poA->id]);
-        SupplierRating::create(['supplier_id' => $s->id, 'purchase_order_id' => $poB->id]);
+        ['poA' => $poA, 'poB' => $poB, 'kasir' => $k] = $this->ctx();
+        $s1 = Supplier::create(['name' => 'S-A']);
+        $s2 = Supplier::create(['name' => 'S-B']);
+        SupplierRating::create(['supplier_id' => $s1->id, 'purchase_order_id' => $poA->id]);
+        SupplierRating::create(['supplier_id' => $s2->id, 'purchase_order_id' => $poB->id]);
 
-        $this->actingAs($k);
-        $visible = SupplierRatingResource::getEloquentQuery()->pluck('purchase_order_id');
+        $role = \App\Models\Role::firstOrCreate(['slug' => 'gudang-rate'], ['name' => 'Gudang Rate']);
+        $perm = \App\Models\Permission::firstOrCreate(['slug' => 'view-pembelian'], ['name' => 'Lihat Pembelian', 'group' => 'pembelian']);
+        $role->permissions()->syncWithoutDetaching([$perm->id]);
+        $k->assignRole($role);
 
-        $this->assertTrue($visible->contains($poA->id));
-        $this->assertFalse($visible->contains($poB->id));
+        $html = $this->actingAs($k)->get('/app/supplier-ratings')->assertOk()->content();
+
+        $this->assertStringContainsString('S-A', $html);
+        $this->assertStringNotContainsString('S-B', $html);
     }
 
     public function test_user_without_access_sees_nothing(): void
     {
-        ['supplier' => $s, 'poA' => $poA, 'poB' => $poB] = $this->ctx();
+        ['poA' => $poA, 'poB' => $poB] = $this->ctx();
         // User tanpa permission '*' dan tanpa outlet: fail-closed.
         // (Owner sungguhan mendapat '*' via RolePermissionSeeder di production.)
         $nobody = User::factory()->create(['role' => 'kasir']);
-        SupplierRating::create(['supplier_id' => $s->id, 'purchase_order_id' => $poA->id]);
-        SupplierRating::create(['supplier_id' => $s->id, 'purchase_order_id' => $poB->id]);
+        $s1 = Supplier::create(['name' => 'S-A']);
+        $s2 = Supplier::create(['name' => 'S-B']);
+        SupplierRating::create(['supplier_id' => $s1->id, 'purchase_order_id' => $poA->id]);
+        SupplierRating::create(['supplier_id' => $s2->id, 'purchase_order_id' => $poB->id]);
 
-        $this->actingAs($nobody);
-        $this->assertCount(0, SupplierRatingResource::getEloquentQuery()->get());
+        $role = \App\Models\Role::firstOrCreate(['slug' => 'kasir-nobody'], ['name' => 'Kasir Nobody']);
+        $perm = \App\Models\Permission::firstOrCreate(['slug' => 'view-pembelian'], ['name' => 'Lihat Pembelian', 'group' => 'pembelian']);
+        $role->permissions()->syncWithoutDetaching([$perm->id]);
+        $nobody->assignRole($role);
+
+        $html = $this->actingAs($nobody)->get('/app/supplier-ratings')->assertOk()->content();
+
+        $this->assertStringNotContainsString('S-A', $html);
+        $this->assertStringNotContainsString('S-B', $html);
     }
 }

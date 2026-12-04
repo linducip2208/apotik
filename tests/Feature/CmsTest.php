@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Pages\Website\BrandIdentity;
-use App\Filament\Resources\CmsPages\CmsPageResource;
 use App\Models\CmsArticle;
 use App\Models\CmsCategory;
 use App\Models\CmsMedia;
@@ -88,14 +86,20 @@ class CmsTest extends TestCase
 
     public function test_otorisasi_cms_dan_brand(): void
     {
-        $this->assertFalse(CmsPageResource::canViewAny());
+        // Single UI Tillora: gate HTTP menggantikan gate panel Filament.
+        $this->get('/app/website/pages')->assertRedirect('/login');
+        $this->get('/app/website/brand')->assertRedirect('/login');
+
         $this->actingAs($this->owner());
-        $this->assertTrue(CmsPageResource::canViewAny());
-        $this->assertTrue(BrandIdentity::canAccess());
+        $this->get('/app/website/pages')->assertOk();
+        $this->get('/app/website/brand')->assertOk();
+        $this->get('/app/website/media')->assertOk();
+        $this->get('/app/website/license')->assertOk();
 
         $this->actingAs($this->kasir());
-        $this->assertFalse(CmsPageResource::canViewAny());
-        $this->assertFalse(BrandIdentity::canAccess());
+        $this->get('/app/website/pages')->assertForbidden();
+        $this->get('/app/website/brand')->assertForbidden();
+        $this->get('/app/website/license')->assertForbidden();
     }
 
     public function test_media_dirujuk_tidak_bisa_dihapus(): void    {

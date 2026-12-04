@@ -116,7 +116,7 @@ class SitemapController extends Controller
             $lines[] = '';
             $lines[] = "- Nama produk: POS Retail — source code aplikasi Point of Sale / kasir untuk retail Indonesia.";
             $lines[] = "- Harga source code: {$price} (sekali bayar / lifetime). Kontak WhatsApp: https://wa.me/{$wa}";
-            $lines[] = "- Stack: Laravel 13 (PHP 8.3), Filament 5, TailwindCSS, MySQL, Flutter (kasir Android), REST API v1 di /api/v1 + dokumentasi di /docs/api.";
+            $lines[] = "- Stack: Laravel 13 (PHP 8.3), Tillora UI, TailwindCSS, MySQL, Flutter (kasir Android), REST API v1 di /api/v1 + dokumentasi di /docs/api.";
             $lines[] = "- Lisensi: sekali bayar, boleh dimodifikasi untuk kebutuhan sendiri; dilarang menjual ulang/mendistribusikan source code. Detail: {$base}/terms.";
             $lines[] = "- Privasi: tunduk UU No. 27 Tahun 2022 (Pelindungan Data Pribadi). Detail: {$base}/privacy.";
             $lines[] = "- Instalasi self-hosted: data tersimpan 100% di server pembeli.";
@@ -317,7 +317,7 @@ class SitemapController extends Controller
             $lines[] = '';
             $lines[] = '## Tumpukan teknologi';
             $lines[] = '';
-            $lines[] = '- Backend: Laravel 13 (PHP 8.3), admin panel Filament 5';
+            $lines[] = '- Backend: Laravel 13 (PHP 8.3), admin Tillora UI (single UI)';
             $lines[] = '- Mobile: Flutter (aplikasi kasir Android)';
             $lines[] = '- API: REST API v1 di /api/v1 (auth token, throttle) + dokumentasi di /docs/api';
             $lines[] = '- POS internal: endpoint /api/pos/* (butuh login kasir) + customer display di /pos/display';

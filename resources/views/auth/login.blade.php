@@ -80,8 +80,11 @@
         <div class="flex items-center justify-center p-8 lg:p-16">
             <div class="w-full max-w-md">
                 <h1 class="text-4xl font-extrabold text-slate-900 mb-2">Masuk</h1>
-                <p class="text-slate-500 mb-8">Belum punya akun? <a href="{{ route('register') }}" class="text-[#206bc4] font-semibold hover:underline">Daftar gratis</a></p>
+                <p class="text-slate-500 mb-8">Akun dibuatkan oleh owner/admin via menu Users &amp; Tim.</p>
 
+                @if(session('status'))
+                    <div class="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl text-sm text-green-800">{{ session('status') }}</div>
+                @endif
                 @if ($errors->any())
                     <div class="mb-6 p-4 bg-[#d63939]/8 border border-red-200 rounded-xl text-sm text-[#b22b2b]">
                         @foreach ($errors->all() as $err)

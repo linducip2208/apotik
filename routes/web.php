@@ -631,7 +631,45 @@ Route::put('/app/profile', [App\Http\Controllers\RetailStoreController::class, '
 Route::put('/app/settings', [App\Http\Controllers\RetailStoreController::class, 'settingsUpdate'])->name('tillora.settings.update')->middleware('auth');
 
 Route::redirect('/register', '/login')->name('register');
-Route::redirect('/forgot-password', '/login')->name('password.request');
+
+Route::get('/forgot-password', function () {
+    return auth()->check() ? redirect('/app') : view('auth.forgot-password');
+})->middleware('guest')->name('password.request');
+
+Route::post('/forgot-password', function (\Illuminate\Http\Request $request) {
+    $request->validate(['email' => ['required', 'email']]);
+
+    $status = \Illuminate\Support\Facades\Password::sendResetLink(
+        $request->only('email')
+    );
+
+    return $status === \Illuminate\Support\Facades\Password::RESET_LINK_SENT
+        ? back()->with('status', 'Tautan reset dikirim bila email terdaftar di sistem kami.')
+        : back()->withErrors(['email' => 'Email tidak ditemukan.']);
+})->middleware(['guest', 'throttle:20,1'])->name('password.email');
+
+Route::get('/reset-password/{token}', function (string $token) {
+    return auth()->check() ? redirect('/app') : view('auth.reset-password', ['token' => $token]);
+})->middleware('guest')->name('password.reset');
+
+Route::post('/reset-password', function (\Illuminate\Http\Request $request) {
+    $request->validate([
+        'token' => 'required|string',
+        'email' => ['required', 'email'],
+        'password' => ['required', 'string', 'min:8', 'confirmed'],
+    ]);
+
+    $status = \Illuminate\Support\Facades\Password::reset(
+        $request->only('email', 'password', 'password_confirmation', 'token'),
+        function ($user, $password) {
+            $user->forceFill(['password' => \Illuminate\Support\Facades\Hash::make($password)])->save();
+        }
+    );
+
+    return $status === \Illuminate\Support\Facades\Password::PASSWORD_RESET
+        ? redirect('/login')->with('status', 'Password berhasil diubah. Silakan masuk.')
+        : back()->withErrors(['email' => 'Tautan tidak valid atau kedaluwarsa. Minta tautan baru.']);
+})->middleware(['guest', 'throttle:20,1'])->name('password.update');
 
 // Single UI Tillora: /admin/login tidak lagi membuka panel Filament.
 Route::redirect('/admin/login', '/login', 302);

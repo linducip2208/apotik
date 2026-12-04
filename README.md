@@ -4,7 +4,6 @@
 
 ![Laravel](https://img.shields.io/badge/Laravel-13.x-FF2D20?logo=laravel)
 ![PHP](https://img.shields.io/badge/PHP-8.3+-777BB4?logo=php)
-![Filament](https://img.shields.io/badge/Filament-5.x-FF6900)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql)
 ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.x-06B6D4?logo=tailwindcss)
 ![Flutter](https://img.shields.io/badge/Flutter-Android-02569B?logo=flutter)

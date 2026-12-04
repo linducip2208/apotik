@@ -659,10 +659,20 @@ class UtilityData
     }
     public static function supplierRatings(Request $r): array
     {
-        $ratings = SupplierRating::with(['supplier', 'purchaseOrder'])->latest()->take(100)->get();
-        $avgRating = round((float) (SupplierRating::query()->avg('avg_score') ?? 0), 1);
-        $totalRatings = (int) SupplierRating::query()->count();
-        $perSupplier = SupplierRating::query()->selectRaw('supplier_id, AVG(avg_score) as avg_score, COUNT(*) as cnt')
+        // Isolasi outlet (paritas gate Filament): non-owner hanya melihat
+        // rating dari PO outlet yang bisa diaksesnya.
+        $outletIds = auth()->user()?->getAccessibleOutletIds();
+        $outletIds = is_array($outletIds) ? array_map('intval', $outletIds) : null;
+        $inOutlets = function ($q) use ($outletIds) {
+            if (is_array($outletIds)) {
+                $q->whereHas('purchaseOrder', fn ($qq) => $qq->whereIn('outlet_id', $outletIds));
+            }
+        };
+
+        $ratings = SupplierRating::with(['supplier', 'purchaseOrder'])->where($inOutlets)->latest()->take(100)->get();
+        $avgRating = round((float) (SupplierRating::where($inOutlets)->avg('avg_score') ?? 0), 1);
+        $totalRatings = (int) SupplierRating::where($inOutlets)->count();
+        $perSupplier = SupplierRating::query()->where($inOutlets)->selectRaw('supplier_id, AVG(avg_score) as avg_score, COUNT(*) as cnt')
             ->groupBy('supplier_id')->orderByDesc('avg_score')->get();
         $names = Supplier::whereIn('id', $perSupplier->pluck('supplier_id')->all())->pluck('name', 'id');
         $topSuppliers = [];
