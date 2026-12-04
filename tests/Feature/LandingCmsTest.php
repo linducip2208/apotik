@@ -70,6 +70,16 @@ class LandingCmsTest extends TestCase
         $this->get('/')->assertOk()->assertSee('data-target="7500"', false);
     }
 
+    public function test_nav_mobile_dan_harga_bersyarat(): void
+    {
+        $this->get('/')->assertOk()->assertSee('aria-label="Menu navigasi"', false);
+
+        SystemSetting::setValue('landing_show_pricing', '0');
+
+        $response = $this->get('/')->assertOk();
+        $response->assertDontSee('href="#harga"', false);
+    }
+
     public function test_clean_inline_aman(): void
     {
         $out = HtmlSanitizer::cleanInline('A<br><span class="t" style="color:red" onclick="x()">B</span><script>z()</script>');

@@ -29,6 +29,17 @@
         $stat2 = (int) \App\Models\SystemSetting::getValue('landing_stat_2', '100');
         $stat3 = (int) \App\Models\SystemSetting::getValue('landing_stat_3', '50');
         $stat4 = (int) \App\Models\SystemSetting::getValue('landing_stat_4', '99');
+        $socialRaw = \App\Services\BrandService::get('socials');
+        $socialLinks = is_string($socialRaw) ? (json_decode($socialRaw, true) ?: []) : [];
+        $socialIcon = function (string $label): string {
+            $l = strtolower($label);
+            if (str_contains($l, 'instagram')) return 'brand-instagram';
+            if (str_contains($l, 'facebook') || str_contains($l, 'fb')) return 'brand-facebook';
+            if (str_contains($l, 'youtube') || str_contains($l, 'yt')) return 'brand-youtube';
+            if (str_contains($l, 'whatsapp')) return 'brand-whatsapp';
+            if (str_contains($l, 'twitter') || trim($l) === 'x') return 'brand-x';
+            return 'link';
+        };
         // Versi cache-buster untuk screenshot marketing (naikkan tiap ganti gambar).
         $shotV = '20261020c';
     @endphp
@@ -212,7 +223,7 @@
 <body class="font-sans antialiased text-gray-900 bg-white">
 
 {{-- NAV — terang gaya poster --}}
-<nav class="sticky top-0 z-50 border-b border-slate-100 bg-white/90 text-slate-800" style="backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%);">
+<nav class="sticky top-0 z-50 border-b border-slate-100 bg-white/90 text-slate-800" style="backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%);" x-data="{ open: false }">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
             <a href="/" class="flex items-center gap-2.5 group">
@@ -224,10 +235,20 @@
             </a>
             <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
                 <a href="#fitur" class="hover:text-[#2563eb] transition-colors">Fitur</a>
-                <a href="#harga" class="hover:text-[#2563eb] transition-colors">Harga</a>
+                @if($showPricing)<a href="#harga" class="hover:text-[#2563eb] transition-colors">Harga</a>@endif
                 <a href="/docs" class="hover:text-[#2563eb] transition-colors">Dokumentasi</a>
                 <a href="/admin/login" class="px-5 py-2.5 bg-[#2563eb] text-white rounded-xl font-semibold hover:bg-[#1d4ed8] transition-all shadow-md shadow-blue-600/25">Login Admin</a>
             </div>
+            <button type="button" @click="open = !open" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl text-slate-700 hover:bg-slate-100 transition" aria-label="Menu navigasi" :aria-expanded="open">
+                <svg x-show="!open" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <svg x-show="open" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+        <div x-show="open" x-cloak class="md:hidden pb-4 flex flex-col gap-1 text-sm font-medium text-slate-700" style="display:none">
+            <a href="#fitur" @click="open = false" class="px-3 py-2.5 rounded-lg hover:bg-slate-100 transition">Fitur</a>
+            @if($showPricing)<a href="#harga" @click="open = false" class="px-3 py-2.5 rounded-lg hover:bg-slate-100 transition">Harga</a>@endif
+            <a href="/docs" class="px-3 py-2.5 rounded-lg hover:bg-slate-100 transition">Dokumentasi</a>
+            <a href="/admin/login" class="mt-1 px-5 py-2.5 bg-[#2563eb] text-white rounded-xl font-semibold text-center hover:bg-[#1d4ed8] transition">Login Admin</a>
         </div>
     </div>
 </nav>
@@ -918,18 +939,11 @@
                 </div>
                 <p class="text-sm leading-relaxed">Sistem kasir modern untuk toko retail Indonesia. Dibangun dengan Laravel &amp; Filament.</p>
                 <div class="flex items-center gap-3 mt-4">
-                    <a href="#" class="w-9 h-9 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-indigo-600 transition-colors" title="Facebook">
-                        <x-ti name="brand-facebook" class="w-[18px] h-[18px]" />
-                    </a>
-                    <a href="#" class="w-9 h-9 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-indigo-600 transition-colors" title="Instagram">
-                        <x-ti name="brand-instagram" class="w-[18px] h-[18px]" />
-                    </a>
-                    <a href="#" class="w-9 h-9 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-indigo-600 transition-colors" title="Twitter/X">
-                        <x-ti name="brand-x" class="w-[18px] h-[18px]" />
-                    </a>
-                    <a href="#" class="w-9 h-9 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-indigo-600 transition-colors" title="YouTube">
-                        <x-ti name="brand-youtube" class="w-[18px] h-[18px]" />
-                    </a>
+                    @foreach($socialLinks as $soc)
+                        <a href="{{ $soc['url'] }}" target="_blank" rel="noopener" class="w-9 h-9 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-indigo-600 transition-colors" title="{{ $soc['label'] }}">
+                            <x-ti :name="$socialIcon($soc['label'] ?? '')" class="w-[18px] h-[18px]" />
+                        </a>
+                    @endforeach
                 </div>
             </div>
             <div>
@@ -937,7 +951,7 @@
                 <ul class="space-y-2.5 text-sm">
                     <li><a href="/" class="hover:text-white transition-colors">Beranda</a></li>
                     <li><a href="#fitur" class="hover:text-white transition-colors">Fitur</a></li>
-                    <li><a href="#harga" class="hover:text-white transition-colors">Harga</a></li>
+                    @if($showPricing)<li><a href="#harga" class="hover:text-white transition-colors">Harga</a></li>@endif
                     <li><a href="/docs" class="hover:text-white transition-colors">Dokumentasi</a></li>
                 </ul>
             </div>
