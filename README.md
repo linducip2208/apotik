@@ -83,8 +83,9 @@ php artisan serve --host=127.0.0.1 --port=8765
 ```
 
 Akses aplikasi di **http://127.0.0.1:8765/app** (login → dashboard Tillora).
-Seluruh `GET /admin/*` dialihkan otomatis ke padanan `/app/*` — panel Filament
-sudah dinonaktifkan (provider di-unregister di `bootstrap/providers.php`).
+Seluruh `GET /admin/*` dialihkan otomatis ke padanan `/app/*` — panel admin
+lama dihapus penuh (provider, view, CSS, + paket composer Filament dibuang;
+notifikasi memakai `App\Notifications\OperationalAlert`).
 
 ---
 

@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class RolePermissionSeeder extends Seeder
 {
@@ -93,12 +94,12 @@ class RolePermissionSeeder extends Seeder
     {
         $this->command->info('Seeding roles & permissions...');
 
-        DB::statement('SET FOREIGN_KEY_CHECKS=0');
+        Schema::disableForeignKeyConstraints();
         DB::table('role_user')->truncate();
         DB::table('role_permission')->truncate();
         DB::table('permissions')->truncate();
         DB::table('roles')->truncate();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1');
+        Schema::enableForeignKeyConstraints();
 
         $permissionMap = [];
         foreach ($this->permissionDefs as $def) {

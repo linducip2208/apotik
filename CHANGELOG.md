@@ -13,6 +13,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
   (database-native, payload `title`/`body`/`level`) — tampilan
   `/app/notifications` tidak berubah (membaca kunci generik).
 - `TablerFilamentIcons` + helper `heroiconMap`/`filamentSvg` dihapus.
+- Fresh install + seed penuh terverifikasi di SQLite terpisah
+  (migrate:fresh + db:seed hijau); seeder memakai
+  `Schema::disable/enableForeignKeyConstraints` agar lintas driver.
 - Berkas staging mati `updatephp/app/Filament/.../ProvidersTable.php`
   (tak direferensikan) dihapus.
 - 5 tes risky `SchedulerTest` diperbaiki (`Artisan::call` + asersi nyata,

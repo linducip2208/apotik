@@ -177,10 +177,8 @@ Empat agen audit paralel (API Flutter, isolasi outlet, dead-code, security)
 - Pelajaran: setelah hapus paket Blade-hook (Livewire), wajib
   `php artisan view:clear` (compiled view basi memanggil kelas yang
   sudah tiada) — 2 tes sempat merah, hijau kembali setelah clear.
-- Suite: **394 passed / 0 failed** (+1 tes payload OperationalAlert).
-  Catatan: 5 tes `SchedulerTest` sempat risky (expectsOutputToContain tak
-  terhitung asersi) — diperbaiki via `Artisan::call` + asersi eksplisit,
-  kini 0 risky.
+- Suite: **394 passed / 0 failed / 1764 assertions** (+1 tes payload
+  OperationalAlert; 5 risky `SchedulerTest` diperbaiki → 0 risky).
 - Dokumen era-Filament ditandai historis (§12); user guide + scorecard
   diperbarui.
 

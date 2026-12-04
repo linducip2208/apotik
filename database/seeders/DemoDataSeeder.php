@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 use Faker\Factory as FakerFactory;
@@ -45,7 +46,7 @@ class DemoDataSeeder extends Seeder
         // Seed default Chart of Accounts
         \App\Services\JournalService::seedDefaultCOA();
 
-        DB::statement('SET FOREIGN_KEY_CHECKS=0');
+        Schema::disableForeignKeyConstraints();
 
         $tables = [
             'cash_drawer_transactions', 'shifts', 'held_carts',
@@ -77,7 +78,7 @@ class DemoDataSeeder extends Seeder
             DB::table($table)->truncate();
         }
 
-        DB::statement('SET FOREIGN_KEY_CHECKS=1');
+        Schema::enableForeignKeyConstraints();
 
         $this->seedUsers($now);
         $this->seedOutlets($now);
