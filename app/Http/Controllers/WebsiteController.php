@@ -63,13 +63,31 @@ class WebsiteController extends Controller
             'whatsapp' => 'nullable|string|max:30',
             'address' => 'nullable|string|max:500',
             'socials_text' => 'nullable|string',
-            'logo' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
-            'secondary_logo' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
-            'favicon' => 'nullable|image|mimes:png,jpg,jpeg,webp,ico|max:1024',
+            'logo' => 'nullable|file|mimes:png,jpg,jpeg,svg,webp|max:5120',
+            'secondary_logo' => 'nullable|file|mimes:png,jpg,jpeg,svg,webp|max:5120',
+            'favicon' => 'nullable|file|mimes:png,jpg,jpeg,svg,webp,ico|max:1024',
         ]);
 
         foreach (['logo' => 'primary_logo', 'secondary_logo' => 'secondary_logo', 'favicon' => 'favicon'] as $input => $key) {
             if ($request->hasFile($input)) {
+                $ext = strtolower($request->file($input)->getClientOriginalExtension());
+                if ($ext === 'svg') {
+                    // SVG disanitasi server-side sebelum disimpan (anti stored-XSS).
+                    $raw = file_get_contents($request->file($input)->getRealPath());
+                    $clean = \App\Support\SvgSanitizer::clean((string) $raw);
+                    if ($clean === null) {
+                        return back()->withErrors([$input => 'File SVG tidak valid atau mengandung konten berbahaya.'])->withInput();
+                    }
+                    $old = (string) (BrandService::get($key) ?? '');
+                    if ($old && Storage::disk('public')->exists($old)) {
+                        Storage::disk('public')->delete($old);
+                    }
+                    $path = 'settings/' . date('Ymd-His') . '-' . \Illuminate\Support\Str::random(8) . '.svg';
+                    Storage::disk('public')->put($path, $clean);
+                    BrandService::set($key, $path);
+
+                    continue;
+                }
                 $old = (string) (BrandService::get($key) ?? '');
                 if ($old && Storage::disk('public')->exists($old)) {
                     Storage::disk('public')->delete($old);

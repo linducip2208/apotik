@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title','Retail Dashboard') · {{ \App\Services\BrandService::name() }}</title>
-    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ \App\Services\BrandService::faviconUrl() }}">
     {{-- PWA: manifest + ikon iOS + status bar warna tema --}}
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     <link rel="apple-touch-icon" href="{{ asset('pwa/apple-touch-icon.png') }}">

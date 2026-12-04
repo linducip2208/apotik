@@ -91,18 +91,21 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label" for="wbLogo">Logo utama</label>
-                            <input id="wbLogo" type="file" name="logo" accept="image/*" class="form-control @error('logo') is-invalid @enderror">
+                            <input id="wbLogo" type="file" name="logo" accept=".png,.jpg,.jpeg,.svg,.webp" class="form-control @error('logo') is-invalid @enderror">
+                            <div class="form-hint">PNG / JPG / SVG / WebP, maks 5 MB.</div>
                             @error('logo')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label" for="wbLogo2">Logo sekunder</label>
-                            <input id="wbLogo2" type="file" name="secondary_logo" accept="image/*" class="form-control @error('secondary_logo') is-invalid @enderror">
+                            <input id="wbLogo2" type="file" name="secondary_logo" accept=".png,.jpg,.jpeg,.svg,.webp" class="form-control @error('secondary_logo') is-invalid @enderror">
+                            <div class="form-hint">PNG / JPG / SVG / WebP, maks 5 MB.</div>
                             @error('secondary_logo')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="wbFavicon">Favicon</label>
-                        <input id="wbFavicon" type="file" name="favicon" accept="image/*" class="form-control @error('favicon') is-invalid @enderror">
+                        <input id="wbFavicon" type="file" name="favicon" accept=".png,.jpg,.jpeg,.svg,.webp,.ico" class="form-control @error('favicon') is-invalid @enderror">
+                        <div class="form-hint">PNG / JPG / SVG / WebP / ICO, maks 1 MB.</div>
                         @error('favicon')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="row">

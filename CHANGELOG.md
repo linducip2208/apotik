@@ -3,6 +3,21 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.13.1] - 2026-12-05
+
+### Perbaikan upload logo & favicon
+- Penyebab: aturan `image` menolak file `.ico` (kontradiksi dengan
+  `mimes:...ico`), SVG ditolak pasca-hardening, logo >2 MB ditolak,
+  dan favicon layout hardcoded sehingga file yang terunggah tak tampil.
+- Logo/sekunder: `file|mimes:png,jpg,jpeg,svg,webp` maks 5 MB; SVG
+  disanitasi server-side (`App\Support\SvgSanitizer`: buang script,
+  handler `on*`, URL javascript:/eksternal, foreignObject).
+- Favicon: `file|mimes:png,jpg,jpeg,svg,webp,ico` maks 1 MB;
+  layout `/app` memakai `BrandService::faviconUrl()`.
+- Form brand menampilkan format & batas ukuran yang diterima.
+- Tes `BrandUploadTest` (6): PNG tampil di `/app`, SVG jahat disanitasi,
+  favicon SVG tampil di layout, ICO asli diterima, file lama dihapus.
+
 ## [2.13.0] - 2026-12-05
 
 ### Filament Dihapus Penuh
