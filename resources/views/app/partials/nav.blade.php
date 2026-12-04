@@ -380,6 +380,11 @@
                                 </div>
                             </div>
                         </li>
+                        @if(auth()->user() && (auth()->user()->hasPermission('brand-manage') || auth()->user()->hasPermission('view-website') || auth()->user()->hasPermission('view-sistem')))
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/products"><i class="bi bi-grid"></i><span>Panel Admin</span></a>
+                        </li>
+                        @endif
                     </ul>
                 </div>
             </nav>

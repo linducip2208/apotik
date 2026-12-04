@@ -232,6 +232,9 @@
                             <a class="mobile-nav-link" href="/app/settings-appearance"><i class="bi bi-palette2"></i>Appearance</a>
                             <a class="mobile-nav-link" href="/app/profile"><i class="bi bi-person-circle"></i>My profile</a>
                             <a class="mobile-nav-link" href="/app"><i class="bi bi-box-arrow-in-right"></i>Sign-in screen</a>
+                            @if(auth()->user() && (auth()->user()->hasPermission('brand-manage') || auth()->user()->hasPermission('view-website') || auth()->user()->hasPermission('view-sistem')))
+                            <a class="mobile-nav-link" href="/admin/products"><i class="bi bi-grid"></i>Panel Admin</a>
+                            @endif
                         </div>
                     </div>
                 </div>

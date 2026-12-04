@@ -24,4 +24,17 @@ class AdminDashboardRenderTest extends TestCase
         $response->assertOk();
         $response->assertSee('app-topbar', false);
     }
+
+    public function test_menu_panel_admin_hanya_untuk_berhak(): void
+    {
+        $owner = User::factory()->create(['role' => 'owner', 'active' => true]);
+        $this->actingAs($owner)->get('/app')
+            ->assertOk()
+            ->assertSee('Panel Admin', false);
+
+        $kasir = User::factory()->create(['role' => 'kasir', 'active' => true]);
+        $this->actingAs($kasir)->get('/app')
+            ->assertOk()
+            ->assertDontSee('Panel Admin', false);
+    }
 }
