@@ -24,9 +24,14 @@ class RetailStoreController extends Controller
             'phone' => 'nullable|string|max:30',
             'email' => 'nullable|email|max:255|unique:customers,email',
             'address' => 'nullable|string',
+            'birth_date' => 'nullable|date',
+            'gender' => 'nullable|in:L,P',
+            'allergies' => 'nullable|string|max:1000',
+            'notes' => 'nullable|string|max:2000',
             'customer_group_id' => 'nullable|exists:customer_groups,id',
         ]);
 
+        $v['patient_code'] = 'PAS-'.now()->format('ymd').'-'.strtoupper(substr(uniqid(), -5));
         $customer = Customer::create($v);
 
         return redirect('/app/customer-details?id='.$customer->id)->with('success', 'Pelanggan "'.$customer->name.'" berhasil didaftarkan.');
@@ -42,6 +47,10 @@ class RetailStoreController extends Controller
             'phone' => 'nullable|string|max:30',
             'email' => 'nullable|email|max:255|unique:customers,email,'.$customer->id,
             'address' => 'nullable|string',
+            'birth_date' => 'nullable|date',
+            'gender' => 'nullable|in:L,P',
+            'allergies' => 'nullable|string|max:1000',
+            'notes' => 'nullable|string|max:2000',
             'customer_group_id' => 'nullable|exists:customer_groups,id',
             'active' => 'nullable|boolean',
         ]);

@@ -52,10 +52,34 @@
                             @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                     </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="birth_date">Tanggal lahir</label>
+                            <input id="birth_date" name="birth_date" type="date" class="form-control" value="{{ old('birth_date') }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="gender">Jenis kelamin</label>
+                            <select id="gender" name="gender" class="form-select">
+                                <option value="">—</option>
+                                <option value="L" @selected(old('gender') === 'L')>Laki-laki</option>
+                                <option value="P" @selected(old('gender') === 'P')>Perempuan</option>
+                            </select>
+                        </div>
+                    </div>
                     <div class="mb-3">
                         <label class="form-label" for="address">Address</label>
-                        <textarea id="address" name="address" rows="3" class="form-control @error('address') is-invalid @enderror">{{ old('address') }}</textarea>
+                        <textarea id="address" name="address" rows="2" class="form-control @error('address') is-invalid @enderror">{{ old('address') }}</textarea>
                         @error('address')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="allergies">Riwayat alergi obat</label>
+                            <textarea id="allergies" name="allergies" rows="2" class="form-control" maxlength="1000">{{ old('allergies') }}</textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="notes">Catatan pasien</label>
+                            <textarea id="notes" name="notes" rows="2" class="form-control" maxlength="2000">{{ old('notes') }}</textarea>
+                        </div>
                     </div>
                     <div class="mb-4">
                         <label class="form-label" for="customer_group_id">Customer group</label>

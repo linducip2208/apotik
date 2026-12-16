@@ -144,10 +144,37 @@ Baseline (2026-12-15): Laravel 13.8, PHP 8.3.30, runtime MySQL 8.4 (dev), test S
 | L5 | Otorisasi & navigasi CMS | VERIFIED | permission `view-website`/`create-website`/`edit-website`/`delete-website`; menu Website/CMS di nav desktop & mobile |
 | L6 | Build & test CMS | VERIFIED | `npm run build` PASS; `CmsLandingTest` 6 test; full suite SQLite & MySQL 8.4 DB sementara **175/175 PASS, 1073 assertions**; lint 303 file; 274 route; view cache OK |
 
+## Phase 9 — Platform CMS & POS Apotek Lengkap (2026-12-16)
+
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| P1 | CMS produksi: media library, menu builder, banner terjadwal, campaign + leads, revisi/preview/restore, upload cover/OG, sitemap/feed/JSON-LD | VERIFIED | `CmsAdminController`, `PublicCmsController`, `CmsContentService`, migrasi `2026_12_16_000002_*`, view `app.cms.*` & `landing.*`; test `PlatformCompleteTest` |
+| P2 | POS Apotek full-screen `/pos` | VERIFIED | `PosWebController`, view `pos/index.blade.php`: barcode/search AJAX, diskon item, resep terverifikasi, split payment, hold cart, shift + selisih kas, void/restore stok, customer display, antrean offline localStorage + replay, SW cache `pos-apotek-v8` |
+| P3 | Inventori & keuangan lengkap | VERIFIED | `PharmacyOpsController`, view stock-opname batch/expenses/accounts/journals/payables; approve opname via `BatchInventoryService::adjustBatch`; pembayaran hutang supplier |
+| P4 | CRM pasien, campaign & SEO lokal outlet | VERIFIED | field pasien `patient_code/gender/allergies/notes` + riwayat resep; halaman `/apotek/{slug}` + JSON-LD; campaign `/campaign/{slug}` + lead form |
+| P5 | API mobile/headless & offline | VERIFIED | `Api\V1\CmsController` (`/api/v1/cms/*`), `Api\V1\PosController` (`/api/v1/pos/*`), offline queue POS + service worker v8 |
+| P6 | Verifikasi platform | VERIFIED | full suite SQLite & MySQL 8.4 DB sementara **179/179 PASS, 1205 assertions**; `npm run build`; lint PHP; 342 route; view cache; sw.js check; migrasi `2026_12_16_000002` di MySQL lokal `apotik` |
+## Phase 10 — Production CMS Workflow, Analytics & Deposit Pasien (2026-12-16)
+
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| Q1 | Workflow review artikel & halaman | VERIFIED | `draft/review/published/archived`, route submit/approve/reject, metadata `submitted_at/reviewed_by/reviewed_at/review_note`, revisi tercatat; test `PlatformAdvancedTest` |
+| Q2 | Optimasi media WebP + thumbnail | VERIFIED | `CmsAdminController::optimizeMedia` (GD), kolom `webp_path/thumb_path`, pembersihan file varian; test upload gambar |
+| Q3 | Analytics kunjungan publik + dashboard CMS | VERIFIED | `cms_page_views`, tracking di `PublicCmsController`, dashboard `/app/cms/analytics` tren 14 hari + top konten; test |
+| Q4 | Deposit pasien | VERIFIED | `patient_deposits`, `PatientDepositController`, halaman `/app/pharmacy/patient-deposits`, validasi saldo; test topup/use/insufficient |
+| Q5 | MySQL utama + verifikasi | VERIFIED | migrasi `2026_12_16_000003` DONE di MySQL lokal `apotik`; full suite SQLite & MySQL 8.4 DB sementara **183/183 PASS, 1279 assertions**; lint 341 file; 351 route; view cache & sw.js OK |
+## Phase 11 — Approval Role, Backup/Restore CMS & A/B Testing (2026-12-16)
+
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| R1 | Approval permission khusus | VERIFIED | permission `approve-website` + migration attach role manager; approve/reject artikel/halaman wajib permission (editor 403); test `PlatformEnterpriseTest` |
+| R2 | Export/Import backup CMS | VERIFIED | route `/app/cms/export` (JSON) & `/app/cms/import` (validasi format + updateOrCreate transaksi); tombol di dashboard CMS; test backup/hapus/restore + file invalid |
+| R3 | A/B testing landing | VERIFIED | `cms_experiments`, CRUD `/app/cms/experiments`, assignment cookie `ab_<key>`, override hero_title, impressions/clicks/CTR, route `/ab/click/{experiment}/{variant}` anti open-redirect; test |
+| R4 | MySQL sebagai default test & runtime | VERIFIED | `phpunit.xml` → `DB_CONNECTION=mysql`, `DB_DATABASE=apotik_test`; migrasi `2026_12_16_000004` DONE di `apotik`; `php artisan test` **186/186 PASS, 1321 assertions** di MySQL; `apotik` tetap 5 user |
 ## Blocker yang masih terbuka (jujur)
 
 1. **BLOCKED (external)** — Payment gateway QRIS/transfer nyata: tidak ada kredensial/callback provider; tidak ada simulasi sukses palsu.
 2. **BLOCKED (arsitektur)** — SaaS database-per-tenant + central control plane belum ada; codebase single-installation multi-outlet. Isolasi outlet terverifikasi.
 3. **BLOCKED (assets)** — Client Flutter Android/iOS tidak ada di workspace; API siap.
 4. **PENDING** - Fitur pelaporan regulator resmi (SATUSEHAT/BPOM), stok fraksional murni (`current_stock` masih integer; batch decimal), benchmark skala jutaan baris di server produksi, pentest eksternal, dan uji aksesibilitas WCAG penuh/axe (browser QA dasar desktop+mobile 30/30 PASS). Refill, profitabilitas kategori/obat, label racikan, OpenAPI, dan benchmark sintetis SQLite+MySQL sudah selesai.
-5. **Tidak diklaim 100/100** — modul farmasi + landing/CMS fungsional & suite SQLite + MySQL 8.4 terbaru hijau (**175/175 PASS, 1073 assertions**); full suite PostgreSQL belum dijalankan ulang setelah cleanup/CMS (angka 445/2264 adalah historis pra-cleanup). Kriteria komersial penuh masih bergantung pada blocker eksternal di atas (gateway nyata, Flutter, SaaS DB-per-tenant, pentest, pelaporan regulator). Jangan klaim rilis produksi penuh tanpa menutup blocker.
+5. **Tidak diklaim 100/100** — modul farmasi + landing/CMS fungsional & suite SQLite + MySQL 8.4 terbaru hijau (**186/186 PASS, 1321 assertions** di MySQL `apotik_test`); full suite PostgreSQL belum dijalankan ulang setelah cleanup/CMS (angka 445/2264 adalah historis pra-cleanup). Kriteria komersial penuh masih bergantung pada blocker eksternal di atas (gateway nyata, Flutter, SaaS DB-per-tenant, pentest, pelaporan regulator). Jangan klaim rilis produksi penuh tanpa menutup blocker.

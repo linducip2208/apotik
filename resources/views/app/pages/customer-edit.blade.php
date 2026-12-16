@@ -45,9 +45,33 @@
                         @endforeach
                     </select>
                 </div>
+                <div class="col-md-4">
+                    <label class="form-label">Kode pasien</label>
+                    <input class="form-control" value="{{ $customer->patient_code ?: '-' }}" readonly>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Tanggal lahir</label>
+                    <input type="date" name="birth_date" class="form-control" value="{{ old('birth_date', optional($customer->birth_date)->format('Y-m-d')) }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Jenis kelamin</label>
+                    <select name="gender" class="form-select">
+                        <option value="">—</option>
+                        <option value="L" @selected(old('gender', $customer->gender) === 'L')>Laki-laki</option>
+                        <option value="P" @selected(old('gender', $customer->gender) === 'P')>Perempuan</option>
+                    </select>
+                </div>
                 <div class="col-12">
                     <label class="form-label">Alamat</label>
                     <textarea name="address" rows="2" class="form-control">{{ old('address', $customer->address) }}</textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Riwayat alergi obat</label>
+                    <textarea name="allergies" rows="2" class="form-control" maxlength="1000">{{ old('allergies', $customer->allergies) }}</textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Catatan pasien</label>
+                    <textarea name="notes" rows="2" class="form-control" maxlength="2000">{{ old('notes', $customer->notes) }}</textarea>
                 </div>
                 <div class="col-md-6">
                     <div class="form-check form-switch mt-2">

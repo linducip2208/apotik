@@ -14,6 +14,9 @@
         <p class="page-subtitle">Konten disanitasi otomatis; tag HTML dasar seperti paragraf, heading, daftar, tautan, dan tabel didukung.</p>
     </div>
     <div class="page-actions">
+        @if($article->exists)
+        <a class="btn btn-light" href="{{ route('cms.articles.preview', $article->slug) }}" target="_blank" rel="noopener"><i class="bi bi-eye"></i> Preview</a>
+        @endif
         @if($article->exists && $article->isVisible())
         <a class="btn btn-light" href="{{ route('articles.show', $article->slug) }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Lihat Publik</a>
         @endif
@@ -26,7 +29,7 @@
 <div class="alert-strip is-danger mb-4"><i class="bi bi-exclamation-triangle"></i><div class="small"><strong>Gagal menyimpan.</strong><ul class="mb-0 mt-1">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div></div>
 @endif
 
-<form method="POST" action="{{ $article->exists ? route('cms.articles.update', $article->slug) : route('cms.articles.store') }}">
+<form method="POST" enctype="multipart/form-data" action="{{ $article->exists ? route('cms.articles.update', $article->slug) : route('cms.articles.store') }}">
     @csrf @if($article->exists) @method('PUT') @endif
     <div class="row g-app">
         <div class="col-xl-8">
@@ -69,6 +72,11 @@
                             <label class="form-label">SEO description</label>
                             <textarea name="seo_description" rows="2" maxlength="500" class="form-control">{{ old('seo_description', $article->seo_description) }}</textarea>
                         </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Upload OG image</label>
+                            <input type="file" name="og_file" accept="image/*" class="form-control">
+                            <div class="form-text">Maks 5 MB; disimpan ke Media Library.</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -81,7 +89,9 @@
                         <label class="form-label">Status *</label>
                         <select name="status" class="form-select" required>
                             <option value="draft" {{ old('status', $article->status ?? 'draft') === 'draft' ? 'selected' : '' }}>Draft</option>
+                            <option value="review" {{ old('status', $article->status ?? 'draft') === 'review' ? 'selected' : '' }}>Menunggu Review</option>
                             <option value="published" {{ old('status', $article->status ?? 'draft') === 'published' ? 'selected' : '' }}>Terbit</option>
+                            <option value="archived" {{ old('status', $article->status ?? 'draft') === 'archived' ? 'selected' : '' }}>Arsip</option>
                         </select>
                     </div>
                     <div class="mb-3">
@@ -104,6 +114,11 @@
                         <input name="cover" class="form-control @error('cover') is-invalid @enderror" value="{{ old('cover', $article->cover) }}" maxlength="500" placeholder="https://... atau /assets/...">
                         @error('cover')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label">Atau upload cover</label>
+                        <input type="file" name="cover_file" accept="image/*" class="form-control">
+                        <div class="form-text">Maks 5 MB; otomatis mengisi URL cover.</div>
+                    </div>
                     <div class="mb-0">
                         <label class="form-label">Urutan</label>
                         <input type="number" name="sort_order" min="0" max="9999" class="form-control" value="{{ old('sort_order', $article->sort_order ?? 0) }}">
@@ -114,6 +129,53 @@
                 <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> {{ $article->exists ? 'Simpan Artikel' : 'Buat Artikel' }}</button>
                 <a href="{{ route('cms.articles') }}" class="btn btn-light">Batal</a>
             </div>
+            @if($article->exists)
+            <div class="card mb-4">
+                <div class="card-header"><h2 class="card-title h6 mb-0">Workflow Review</h2></div>
+                <div class="card-body">
+                    <div class="small mb-2">Status: <strong>{{ $article->status }}</strong>
+                        @if($article->submitted_at)<span class="d-block text-muted">Diajukan: {{ $article->submitted_at->format('d M Y H:i') }}</span>@endif
+                        @if($article->reviewed_at)<span class="d-block text-muted">Direview: {{ $article->reviewed_at->format('d M Y H:i') }}</span>@endif
+                        @if($article->review_note)<span class="d-block text-danger mt-1">Catatan: {{ $article->review_note }}</span>@endif
+                    </div>
+                    @if(auth()->user()->hasPermission('edit-website'))
+                        @if($article->status !== 'published' && $article->status !== 'review')
+                        <form method="POST" action="{{ route('cms.articles.submit', $article->slug) }}" class="mb-2">@csrf<button class="btn btn-light btn-sm w-100" type="submit"><i class="bi bi-send"></i> Ajukan Review</button></form>
+                        @endif
+                        @if($article->status === 'review')
+                        <form method="POST" action="{{ route('cms.articles.approve', $article->slug) }}" class="mb-2">
+                            @csrf
+                            <input name="review_note" class="form-control form-control-sm mb-2" placeholder="Catatan persetujuan (opsional)">
+                            <button class="btn btn-success btn-sm w-100" type="submit"><i class="bi bi-check2-circle"></i> Setujui &amp; Terbitkan</button>
+                        </form>
+                        <form method="POST" action="{{ route('cms.articles.reject', $article->slug) }}">
+                            @csrf
+                            <input name="review_note" class="form-control form-control-sm mb-2" placeholder="Alasan penolakan *" required>
+                            <button class="btn btn-outline-danger btn-sm w-100" type="submit"><i class="bi bi-x-circle"></i> Tolak ke Draft</button>
+                        </form>
+                        @endif
+                    @endif
+                </div>
+            </div>
+            @endif
+            @if($article->exists && isset($revisions) && $revisions->isNotEmpty())
+            <div class="card mb-4">
+                <div class="card-header"><h2 class="card-title h6 mb-0">Riwayat revisi</h2></div>
+                <div class="list-group list-group-flush">
+                    @foreach($revisions as $rev)
+                    <div class="list-group-item d-flex align-items-center justify-content-between gap-2">
+                        <div class="small"><span class="fw-semibold">{{ $rev->action }}</span><br><span class="text-muted">{{ $rev->created_at?->format('d M Y H:i') }}</span></div>
+                        @if(auth()->user()->hasPermission('edit-website'))
+                        <form method="POST" action="{{ route('cms.articles.restore', [$article->slug, $rev]) }}" onsubmit="return confirm('Pulihkan artikel ke revisi ini?')">
+                            @csrf
+                            <button class="btn btn-light btn-sm" type="submit">Pulihkan</button>
+                        </form>
+                        @endif
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+            @endif
         </div>
     </div>
 </form>

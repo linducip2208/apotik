@@ -41,6 +41,28 @@
                 <input name="phone" class="form-control" value="{{ old('phone', $outlet->phone) }}" maxlength="50">
             </div>
         </div>
+        <div class="row g-3 mt-1">
+            <div class="col-md-6">
+                <label class="form-label">Slug halaman publik</label>
+                <input name="slug" class="form-control" value="{{ old('slug', $outlet->slug) }}" maxlength="255" placeholder="otomatis dari nama">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Jam buka</label>
+                <input name="opening_hours" class="form-control" value="{{ old('opening_hours', $outlet->opening_hours) }}" maxlength="255" placeholder="Senin–Sabtu 08.00–21.00">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">URL peta</label>
+                <input name="map_url" class="form-control" value="{{ old('map_url', $outlet->map_url) }}" maxlength="500" placeholder="https://maps.google.com/...">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">URL gambar cabang</label>
+                <input name="image" class="form-control" value="{{ old('image', $outlet->image) }}" maxlength="500">
+            </div>
+            <div class="col-12">
+                <label class="form-label">Deskripsi cabang</label>
+                <textarea name="description" rows="3" class="form-control" maxlength="2000">{{ old('description', $outlet->description) }}</textarea>
+            </div>
+        </div>
         <div class="mt-3">
             <div class="form-check form-switch">
                 <input class="form-check-input" type="checkbox" role="switch" id="outActive" name="active" value="1" {{ old('active', $outlet->active ?? true) ? 'checked' : '' }}>

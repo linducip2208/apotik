@@ -48,6 +48,10 @@
                     <td>
                         @if($r->status === 'published')
                             <span class="badge bg-success">Terbit</span>
+                        @elseif($r->status === 'review')
+                            <span class="badge bg-warning text-dark">Review</span>
+                        @elseif($r->status === 'archived')
+                            <span class="badge bg-dark">Arsip</span>
                         @else
                             <span class="badge bg-secondary">Draft</span>
                         @endif

@@ -4,7 +4,7 @@
             @auth
             @if(auth()->user()->hasPermission('view-farmasi') || auth()->user()->hasPermission('pos-access'))
             <li class="nav-item"><a class="nav-link" href="/app/pharmacy"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a></li>
-            <li class="nav-item"><a class="nav-link" href="/app/pharmacy/pos"><i class="bi bi-upc-scan"></i><span>POS</span></a></li>
+            <li class="nav-item"><a class="nav-link" href="/pos"><i class="bi bi-upc-scan"></i><span>POS</span></a></li>
             <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"><i class="bi bi-capsule"></i><span>Farmasi</span></a>
                 <ul class="dropdown-menu nav-dropdown">
@@ -22,6 +22,11 @@
                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"><i class="bi bi-graph-up-arrow"></i><span>Laporan</span></a>
                 <ul class="dropdown-menu nav-dropdown">
                     <li><a class="dropdown-item" href="/app/pharmacy/finance"><i class="bi bi-cash-coin"></i> Keuangan Farmasi</a></li>
+                    <li><a class="dropdown-item" href="/app/pharmacy/expenses"><i class="bi bi-wallet2"></i> Pengeluaran</a></li>
+                    <li><a class="dropdown-item" href="/app/pharmacy/payables"><i class="bi bi-receipt"></i> Hutang Supplier</a></li>
+                    <li><a class="dropdown-item" href="/app/pharmacy/patient-deposits"><i class="bi bi-piggy-bank"></i> Deposit Pasien</a></li>
+                    <li><a class="dropdown-item" href="/app/pharmacy/journals"><i class="bi bi-journal-text"></i> Jurnal Umum</a></li>
+                    <li><a class="dropdown-item" href="/app/pharmacy/accounts"><i class="bi bi-list-ul"></i> Akun Perkiraan</a></li>
                     <li><a class="dropdown-item" href="/app/pharmacy/reports"><i class="bi bi-file-earmark-bar-graph"></i> Laporan & Ekspor</a></li>
                     <li><a class="dropdown-item" href="/app/pharmacy/branches"><i class="bi bi-buildings"></i> Perbandingan Cabang</a></li>
                     <li><a class="dropdown-item" href="/app/pharmacy/settings"><i class="bi bi-sliders"></i> Pengaturan Farmasi</a></li>
@@ -39,6 +44,7 @@
                     <li><hr class="dropdown-divider"></li>
                     <li><a class="dropdown-item" href="/app/suppliers-list"><i class="bi bi-truck"></i> Supplier</a></li>
                     <li><a class="dropdown-item" href="/app/stock-transfers"><i class="bi bi-arrow-left-right"></i> Transfer Stok</a></li>
+                    <li><a class="dropdown-item" href="/app/pharmacy/stock-opnames"><i class="bi bi-clipboard-check"></i> Stock Opname</a></li>
                     <li><a class="dropdown-item" href="/app/unit-conversions"><i class="bi bi-rulers"></i> Konversi Satuan</a></li>
                 </ul>
             </li>

@@ -14,6 +14,9 @@
         <p class="page-subtitle">Halaman yang diterbitkan akan otomatis tercantum di footer landing page.</p>
     </div>
     <div class="page-actions">
+        @if($page->exists)
+        <a class="btn btn-light" href="{{ route('cms.pages.preview', $page->slug) }}" target="_blank" rel="noopener"><i class="bi bi-eye"></i> Preview</a>
+        @endif
         @if($page->exists && $page->isVisible())
         <a class="btn btn-light" href="{{ route('pages.show', $page->slug) }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Lihat Publik</a>
         @endif
@@ -26,7 +29,7 @@
 <div class="alert-strip is-danger mb-4"><i class="bi bi-exclamation-triangle"></i><div class="small"><strong>Gagal menyimpan.</strong><ul class="mb-0 mt-1">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div></div>
 @endif
 
-<form method="POST" action="{{ $page->exists ? route('cms.pages.update', $page->slug) : route('cms.pages.store') }}">
+<form method="POST" enctype="multipart/form-data" action="{{ $page->exists ? route('cms.pages.update', $page->slug) : route('cms.pages.store') }}">
     @csrf @if($page->exists) @method('PUT') @endif
     <div class="row g-app">
         <div class="col-xl-8">
@@ -69,6 +72,10 @@
                             <label class="form-label">SEO description</label>
                             <textarea name="seo_description" rows="2" maxlength="500" class="form-control">{{ old('seo_description', $page->seo_description) }}</textarea>
                         </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Upload OG image</label>
+                            <input type="file" name="og_file" accept="image/*" class="form-control">
+                        </div>
                     </div>
                 </div>
             </div>
@@ -81,7 +88,9 @@
                         <label class="form-label">Status *</label>
                         <select name="status" class="form-select" required>
                             <option value="draft" {{ old('status', $page->status ?? 'draft') === 'draft' ? 'selected' : '' }}>Draft</option>
+                            <option value="review" {{ old('status', $page->status ?? 'draft') === 'review' ? 'selected' : '' }}>Menunggu Review</option>
                             <option value="published" {{ old('status', $page->status ?? 'draft') === 'published' ? 'selected' : '' }}>Terbit</option>
+                            <option value="archived" {{ old('status', $page->status ?? 'draft') === 'archived' ? 'selected' : '' }}>Arsip</option>
                         </select>
                     </div>
                     <div class="mb-3">
@@ -99,6 +108,53 @@
                 <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> {{ $page->exists ? 'Simpan Halaman' : 'Buat Halaman' }}</button>
                 <a href="{{ route('cms.pages') }}" class="btn btn-light">Batal</a>
             </div>
+            @if($page->exists)
+            <div class="card mb-4">
+                <div class="card-header"><h2 class="card-title h6 mb-0">Workflow Review</h2></div>
+                <div class="card-body">
+                    <div class="small mb-2">Status: <strong>{{ $page->status }}</strong>
+                        @if($page->submitted_at)<span class="d-block text-muted">Diajukan: {{ $page->submitted_at->format('d M Y H:i') }}</span>@endif
+                        @if($page->reviewed_at)<span class="d-block text-muted">Direview: {{ $page->reviewed_at->format('d M Y H:i') }}</span>@endif
+                        @if($page->review_note)<span class="d-block text-danger mt-1">Catatan: {{ $page->review_note }}</span>@endif
+                    </div>
+                    @if(auth()->user()->hasPermission('edit-website'))
+                        @if($page->status !== 'published' && $page->status !== 'review')
+                        <form method="POST" action="{{ route('cms.pages.submit', $page->slug) }}" class="mb-2">@csrf<button class="btn btn-light btn-sm w-100" type="submit"><i class="bi bi-send"></i> Ajukan Review</button></form>
+                        @endif
+                        @if($page->status === 'review')
+                        <form method="POST" action="{{ route('cms.pages.approve', $page->slug) }}" class="mb-2">
+                            @csrf
+                            <input name="review_note" class="form-control form-control-sm mb-2" placeholder="Catatan persetujuan (opsional)">
+                            <button class="btn btn-success btn-sm w-100" type="submit"><i class="bi bi-check2-circle"></i> Setujui &amp; Terbitkan</button>
+                        </form>
+                        <form method="POST" action="{{ route('cms.pages.reject', $page->slug) }}">
+                            @csrf
+                            <input name="review_note" class="form-control form-control-sm mb-2" placeholder="Alasan penolakan *" required>
+                            <button class="btn btn-outline-danger btn-sm w-100" type="submit"><i class="bi bi-x-circle"></i> Tolak ke Draft</button>
+                        </form>
+                        @endif
+                    @endif
+                </div>
+            </div>
+            @endif
+            @if($page->exists && isset($revisions) && $revisions->isNotEmpty())
+            <div class="card mb-4">
+                <div class="card-header"><h2 class="card-title h6 mb-0">Riwayat revisi</h2></div>
+                <div class="list-group list-group-flush">
+                    @foreach($revisions as $rev)
+                    <div class="list-group-item d-flex align-items-center justify-content-between gap-2">
+                        <div class="small"><span class="fw-semibold">{{ $rev->action }}</span><br><span class="text-muted">{{ $rev->created_at?->format('d M Y H:i') }}</span></div>
+                        @if(auth()->user()->hasPermission('edit-website'))
+                        <form method="POST" action="{{ route('cms.pages.restore', [$page->slug, $rev]) }}" onsubmit="return confirm('Pulihkan halaman ke revisi ini?')">
+                            @csrf
+                            <button class="btn btn-light btn-sm" type="submit">Pulihkan</button>
+                        </form>
+                        @endif
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+            @endif
         </div>
     </div>
 </form>

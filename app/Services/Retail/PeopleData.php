@@ -49,10 +49,13 @@ class PeopleData
             ->where('order_status', 'completed')->sum('total_amount');
         $ordersCount = Order::where('customer_id', $customer->id)
             ->where('order_status', 'completed')->count();
+        $prescriptions = \App\Models\Prescription::withoutGlobalScope(\App\Scopes\OutletScope::class)
+            ->where('customer_id', $customer->id)->latest('id')->limit(10)->get();
 
         return [
             'customer' => $customer, 'orders' => $orders,
             'totalSpent' => $totalSpent, 'ordersCount' => $ordersCount,
+            'prescriptions' => $prescriptions,
             'pointsEarned' => 0, 'pointsRedeemed' => 0, 'loyaltyHistory' => collect(),
         ];
     }

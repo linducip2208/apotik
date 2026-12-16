@@ -109,13 +109,17 @@ notifikasi memakai `App\Notifications\OperationalAlert`).
 - Laporan obat terkontrol + ekspor PDF/Excel.
 - Data bersama: pelanggan, supplier, toko/outlet, satuan & konversi, metode pembayaran, pengguna, role & permission.
 - Multi-outlet dengan isolasi akses per outlet; role `apoteker` dan permission group `farmasi`.
+- Workflow review konten (`draft/review/published/archived`) dengan permission `approve-website`, optimasi media WebP + thumbnail, analytics kunjungan publik + dashboard CMS, deposit pasien per outlet.
+- Backup/restore CMS JSON (`/app/cms/export`, `/app/cms/import`) dan A/B testing hero landing (`/app/cms/experiments`) dengan tracking impresi/klik/CTR.
 - White-label branding + license pairing (`/__pair`, `license:status`).
-- Landing page publik `/[fitur, artikel, halaman, FAQ]` + CMS `/app/cms` untuk mengelola hero/CTA/SEO landing, fitur, testimoni, FAQ, kategori, artikel, dan halaman statis.
+- Landing page publik `/[fitur, artikel, halaman, FAQ, campaign, cabang]` + CMS `/app/cms` lengkap: media library, menu builder, banner terjadwal, campaign & leads, revisi/preview/restore, sitemap/RSS/JSON-LD, artikel & halaman statis.
+- POS Apotek full-screen `/pos`: barcode/search, keranjang + diskon, resep terverifikasi, split payment, hold/resume, shift kasir, void/restore stok, customer display, antrean offline + service worker.
+- Operasional lengkap: stock opname batch, pengeluaran + jurnal otomatis, COA, jurnal umum, hutang supplier, profil pasien + riwayat resep, halaman cabang SEO lokal `/apotek/{slug}`, API headless CMS `/api/v1/cms/*` & API POS `/api/v1/pos/*`.
 
 > Catatan cleanup 2026-12-16: modul retail (website/CMS/blog, promo/loyalty, marketplace/delivery,
 > bahan baku/perakitan/konsinyasi, POS retail, shift/absensi, split bill) sudah dihapus dari kode,
 > route, view, model, test, dan data master/transaksi retail di DB runtime `apotik`.
-> Suite aktif: **175 test / 1073 assertions PASS (SQLite dan MySQL 8.4 DB sementara)**; PostgreSQL belum dijalankan
+> Suite aktif: **186 test / 1321 assertions PASS di MySQL** (`apotik_test`, default `phpunit.xml`); runtime utama MySQL `apotik`
 > ulang setelah cleanup. Lihat `docs/TASK_LEDGER.md` dan `docs/TEST_REPORT.md`.
 
 ---

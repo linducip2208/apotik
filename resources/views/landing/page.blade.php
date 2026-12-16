@@ -4,6 +4,9 @@
 @section('meta_description', $page->seo_description ?: ($page->excerpt ?: ''))
 
 @section('content')
+@if(!empty($preview))
+<div class="border-b border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm font-medium text-amber-800">Mode pratinjau CMS — halaman ini belum tentu tampil di publik.</div>
+@endif
 <section class="bg-white">
     <div class="mx-auto max-w-[820px] px-5 py-12 sm:px-8 sm:py-16">
         <a href="{{ url('/') }}" class="inline-flex items-center gap-2 text-sm font-medium text-[#52645f] transition hover:text-[#0f766e]">

@@ -34,8 +34,10 @@
             <input name="q" class="form-control" style="max-width:260px" placeholder="Cari judul artikel..." value="{{ request('q') }}">
             <select name="status" class="form-select" style="max-width:170px" onchange="this.form.submit()">
                 <option value="">Semua status</option>
-                <option value="published" {{ request('status') === 'published' ? 'selected' : '' }}>Terbit</option>
                 <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Draft</option>
+                <option value="review" {{ request('status') === 'review' ? 'selected' : '' }}>Menunggu Review</option>
+                <option value="published" {{ request('status') === 'published' ? 'selected' : '' }}>Terbit</option>
+                <option value="archived" {{ request('status') === 'archived' ? 'selected' : '' }}>Arsip</option>
             </select>
             <button class="btn btn-light" type="submit"><i class="bi bi-search"></i></button>
         </form>
@@ -54,6 +56,10 @@
                     <td>
                         @if($r->status === 'published')
                             <span class="badge bg-success">Terbit</span>
+                        @elseif($r->status === 'review')
+                            <span class="badge bg-warning text-dark">Review</span>
+                        @elseif($r->status === 'archived')
+                            <span class="badge bg-dark">Arsip</span>
                         @else
                             <span class="badge bg-secondary">Draft</span>
                         @endif

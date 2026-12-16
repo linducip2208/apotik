@@ -14,6 +14,12 @@ Route::get('/', [PublicCmsController::class, 'index'])->name('home');
 Route::get('/artikel', [PublicCmsController::class, 'articles'])->name('articles.index');
 Route::get('/artikel/{article}', [PublicCmsController::class, 'article'])->name('articles.show');
 Route::get('/halaman/{page}', [PublicCmsController::class, 'page'])->name('pages.show');
+Route::get('/campaign/{campaign:slug}', [PublicCmsController::class, 'campaign'])->name('campaigns.show');
+Route::get('/apotek/{outlet:slug}', [PublicCmsController::class, 'branch'])->name('branches.show');
+Route::post('/kontak', [PublicCmsController::class, 'leadStore'])->middleware('throttle:10,1')->name('contact.submit');
+Route::get('/sitemap.xml', [PublicCmsController::class, 'sitemap'])->name('sitemap');
+Route::get('/feed.xml', [PublicCmsController::class, 'feed'])->name('feed');
+Route::get('/ab/click/{experiment}/{variant}', [PublicCmsController::class, 'abClick'])->middleware('throttle:120,1')->name('ab.click');
 
 Route::get('/login', function () {
     return auth()->check() ? redirect('/app/pharmacy') : view('auth.login');
@@ -45,6 +51,22 @@ Route::post('/logout', function (Request $request) {
 Route::get('/app', fn () => redirect('/app/pharmacy'))->name('tillora.dashboard')->middleware('auth');
 
 Route::get('/app/orders/{id}/receipt', [PharmacyWebController::class, 'receipt'])->name('orders.receipt')->middleware('auth');
+
+// POS Apotek full-screen: kasir, split payment, hold cart, shift kasir, display
+Route::prefix('pos')->middleware('auth')->name('pos.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\PosWebController::class, 'index'])->name('index');
+    Route::get('/products', [\App\Http\Controllers\PosWebController::class, 'products'])->name('products');
+    Route::get('/barcode/{code}', [\App\Http\Controllers\PosWebController::class, 'barcode'])->name('barcode');
+    Route::post('/checkout', [\App\Http\Controllers\PosWebController::class, 'checkout'])->middleware('throttle:60,1')->name('checkout');
+    Route::get('/display', [\App\Http\Controllers\PosWebController::class, 'display'])->name('display');
+    Route::get('/holds', [\App\Http\Controllers\PosWebController::class, 'holds'])->name('holds');
+    Route::post('/holds', [\App\Http\Controllers\PosWebController::class, 'holdStore'])->name('holds.store');
+    Route::get('/holds/{hold}', [\App\Http\Controllers\PosWebController::class, 'holdShow'])->name('holds.show');
+    Route::delete('/holds/{hold}', [\App\Http\Controllers\PosWebController::class, 'holdDestroy'])->name('holds.destroy');
+    Route::post('/shifts/open', [\App\Http\Controllers\PosWebController::class, 'shiftOpen'])->name('shifts.open');
+    Route::post('/shifts/{shift}/close', [\App\Http\Controllers\PosWebController::class, 'shiftClose'])->name('shifts.close');
+    Route::post('/orders/{order}/void', [\App\Http\Controllers\PosWebController::class, 'voidOrder'])->name('orders.void');
+});
 
 // ---------------------------------------------------------------------
 // Pharmacy UI (POS Apotik)
@@ -83,6 +105,21 @@ Route::prefix('/app/pharmacy')->middleware('auth')->name('pharmacy.')->group(fun
     Route::get('/branches', [PharmacyWebController::class, 'branches'])->name('branches');
     Route::get('/settings', [PharmacyWebController::class, 'settings'])->name('settings');
     Route::put('/settings', [PharmacyWebController::class, 'settingsUpdate'])->name('settings.update');
+
+    Route::get('/expenses', [\App\Http\Controllers\PharmacyOpsController::class, 'expenses'])->name('expenses');
+    Route::post('/expenses', [\App\Http\Controllers\PharmacyOpsController::class, 'expenseStore'])->name('expenses.store');
+    Route::delete('/expenses/{expense}', [\App\Http\Controllers\PharmacyOpsController::class, 'expenseDestroy'])->name('expenses.destroy');
+    Route::get('/accounts', [\App\Http\Controllers\PharmacyOpsController::class, 'accounts'])->name('accounts');
+    Route::get('/journals', [\App\Http\Controllers\PharmacyOpsController::class, 'journals'])->name('journals');
+    Route::get('/payables', [\App\Http\Controllers\PharmacyOpsController::class, 'payables'])->name('payables');
+    Route::post('/payables/{supplierPayable}/pay', [\App\Http\Controllers\PharmacyOpsController::class, 'payablePay'])->name('payables.pay');
+    Route::get('/stock-opnames', [\App\Http\Controllers\PharmacyOpsController::class, 'stockOpnames'])->name('stock-opnames');
+    Route::post('/stock-opnames', [\App\Http\Controllers\PharmacyOpsController::class, 'stockOpnameStore'])->name('stock-opnames.store');
+    Route::get('/stock-opnames/{id}', [\App\Http\Controllers\PharmacyOpsController::class, 'stockOpnameShow'])->name('stock-opnames.show');
+    Route::put('/stock-opnames/{id}', [\App\Http\Controllers\PharmacyOpsController::class, 'stockOpnameUpdate'])->name('stock-opnames.update');
+    Route::post('/stock-opnames/{id}/approve', [\App\Http\Controllers\PharmacyOpsController::class, 'stockOpnameApprove'])->name('stock-opnames.approve');
+    Route::get('/patient-deposits', [\App\Http\Controllers\PatientDepositController::class, 'index'])->name('patient-deposits');
+    Route::post('/patient-deposits', [\App\Http\Controllers\PatientDepositController::class, 'store'])->name('patient-deposits.store');
     Route::get('/export/{report}/{format}', [PharmacyExportController::class, 'export'])
         ->whereIn('report', ['finance', 'expiry', 'inventory', 'controlled', 'branches'])
         ->whereIn('format', ['pdf', 'xlsx'])
@@ -131,6 +168,50 @@ Route::prefix('/app/cms')->middleware('auth')->name('cms.')->group(function () {
     Route::get('/pages/{page}/edit', [CmsAdminController::class, 'pageEdit'])->name('pages.edit');
     Route::put('/pages/{page}', [CmsAdminController::class, 'pageUpdate'])->name('pages.update');
     Route::delete('/pages/{page}', [CmsAdminController::class, 'pageDestroy'])->name('pages.destroy');
+    Route::get('/articles/{article}/preview', [CmsAdminController::class, 'articlePreview'])->name('articles.preview');
+    Route::post('/articles/{article}/revisions/{revision}/restore', [CmsAdminController::class, 'articleRestore'])->name('articles.restore');
+    Route::post('/articles/{article}/submit', [CmsAdminController::class, 'articleSubmit'])->name('articles.submit');
+    Route::post('/articles/{article}/approve', [CmsAdminController::class, 'articleApprove'])->name('articles.approve');
+    Route::post('/articles/{article}/reject', [CmsAdminController::class, 'articleReject'])->name('articles.reject');
+    Route::get('/pages/{page}/preview', [CmsAdminController::class, 'pagePreview'])->name('pages.preview');
+    Route::post('/pages/{page}/revisions/{revision}/restore', [CmsAdminController::class, 'pageRestore'])->name('pages.restore');
+    Route::post('/pages/{page}/submit', [CmsAdminController::class, 'pageSubmit'])->name('pages.submit');
+    Route::post('/pages/{page}/approve', [CmsAdminController::class, 'pageApprove'])->name('pages.approve');
+    Route::post('/pages/{page}/reject', [CmsAdminController::class, 'pageReject'])->name('pages.reject');
+    Route::get('/analytics', [CmsAdminController::class, 'analytics'])->name('analytics');
+
+    Route::get('/experiments', [CmsAdminController::class, 'experiments'])->name('experiments');
+    Route::post('/experiments', [CmsAdminController::class, 'experimentStore'])->name('experiments.store');
+    Route::put('/experiments/{experiment}', [CmsAdminController::class, 'experimentUpdate'])->name('experiments.update');
+    Route::delete('/experiments/{experiment}', [CmsAdminController::class, 'experimentDestroy'])->name('experiments.destroy');
+
+    Route::get('/export', [CmsAdminController::class, 'export'])->name('export');
+    Route::post('/import', [CmsAdminController::class, 'import'])->name('import');
+
+    Route::get('/media', [CmsAdminController::class, 'media'])->name('media');
+    Route::post('/media', [CmsAdminController::class, 'mediaStore'])->name('media.store');
+    Route::delete('/media/{medium}', [CmsAdminController::class, 'mediaDestroy'])->name('media.destroy');
+
+    Route::get('/menus', [CmsAdminController::class, 'menus'])->name('menus');
+    Route::post('/menus/items', [CmsAdminController::class, 'menuItemStore'])->name('menus.items.store');
+    Route::put('/menus/items/{menuItem}', [CmsAdminController::class, 'menuItemUpdate'])->name('menus.items.update');
+    Route::delete('/menus/items/{menuItem}', [CmsAdminController::class, 'menuItemDestroy'])->name('menus.items.destroy');
+
+    Route::get('/banners', [CmsAdminController::class, 'banners'])->name('banners');
+    Route::post('/banners', [CmsAdminController::class, 'bannerStore'])->name('banners.store');
+    Route::put('/banners/{banner}', [CmsAdminController::class, 'bannerUpdate'])->name('banners.update');
+    Route::delete('/banners/{banner}', [CmsAdminController::class, 'bannerDestroy'])->name('banners.destroy');
+
+    Route::get('/campaigns', [CmsAdminController::class, 'campaigns'])->name('campaigns');
+    Route::get('/campaigns/create', [CmsAdminController::class, 'campaignCreate'])->name('campaigns.create');
+    Route::post('/campaigns', [CmsAdminController::class, 'campaignStore'])->name('campaigns.store');
+    Route::get('/campaigns/{campaign}/edit', [CmsAdminController::class, 'campaignEdit'])->name('campaigns.edit');
+    Route::put('/campaigns/{campaign}', [CmsAdminController::class, 'campaignUpdate'])->name('campaigns.update');
+    Route::delete('/campaigns/{campaign}', [CmsAdminController::class, 'campaignDestroy'])->name('campaigns.destroy');
+
+    Route::get('/leads', [CmsAdminController::class, 'leads'])->name('leads');
+    Route::put('/leads/{lead}', [CmsAdminController::class, 'leadUpdate'])->name('leads.update');
+    Route::delete('/leads/{lead}', [CmsAdminController::class, 'leadDestroy'])->name('leads.destroy');
 });
 
 // ---------------------------------------------------------------------

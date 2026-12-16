@@ -14,6 +14,15 @@ Route::prefix('v1')->group(function () {
 
     Route::get('/brand', [\App\Http\Controllers\Api\V1\BrandController::class, 'show'])->middleware('throttle:120,1');
 
+    // Headless CMS publik
+    Route::get('/cms/landing', [\App\Http\Controllers\Api\V1\CmsController::class, 'landing'])->middleware('throttle:60,1');
+    Route::get('/cms/articles', [\App\Http\Controllers\Api\V1\CmsController::class, 'articles'])->middleware('throttle:60,1');
+    Route::get('/cms/articles/{slug}', [\App\Http\Controllers\Api\V1\CmsController::class, 'article'])->middleware('throttle:60,1');
+    Route::get('/cms/pages/{slug}', [\App\Http\Controllers\Api\V1\CmsController::class, 'page'])->middleware('throttle:60,1');
+    Route::get('/cms/campaigns/{slug}', [\App\Http\Controllers\Api\V1\CmsController::class, 'campaign'])->middleware('throttle:60,1');
+    Route::get('/cms/branches/{slug}', [\App\Http\Controllers\Api\V1\CmsController::class, 'branch'])->middleware('throttle:60,1');
+    Route::get('/cms/menus', [\App\Http\Controllers\Api\V1\CmsController::class, 'menus'])->middleware('throttle:60,1');
+
     Route::middleware(['auth:api', 'throttle:120,1'])->group(function () {
         Route::get('/user', [AuthController::class, 'user']);
         Route::get('/outlets', [AuthController::class, 'outlets']);
@@ -149,6 +158,18 @@ Route::prefix('v1')->group(function () {
             Route::get('/reports/profitability', [\App\Http\Controllers\Api\V1\PharmacyReportController::class, 'profitability']);
             Route::get('/reports/break-even', [\App\Http\Controllers\Api\V1\PharmacyReportController::class, 'breakEven']);
             Route::get('/reports/branches', [\App\Http\Controllers\Api\V1\PharmacyReportController::class, 'branches']);
+        });
+
+        // POS mobile/full parity
+        Route::prefix('pos')->group(function () {
+            Route::get('/catalog', [\App\Http\Controllers\Api\V1\PosController::class, 'catalog']);
+            Route::get('/barcode/{code}', [\App\Http\Controllers\Api\V1\PosController::class, 'barcode']);
+            Route::get('/holds', [\App\Http\Controllers\Api\V1\PosController::class, 'holds']);
+            Route::post('/holds', [\App\Http\Controllers\Api\V1\PosController::class, 'holdStore']);
+            Route::delete('/holds/{hold}', [\App\Http\Controllers\Api\V1\PosController::class, 'holdDestroy']);
+            Route::get('/shifts/current', [\App\Http\Controllers\Api\V1\PosController::class, 'currentShift']);
+            Route::post('/shifts/open', [\App\Http\Controllers\Api\V1\PosController::class, 'shiftOpen']);
+            Route::post('/shifts/{shift}/close', [\App\Http\Controllers\Api\V1\PosController::class, 'shiftClose']);
         });
 
         Route::post('/payment/create', [PaymentGatewayController::class, 'createTransaction']);

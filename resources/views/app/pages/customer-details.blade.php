@@ -76,6 +76,33 @@
         </div>
     </div>
     <div class="col-12 col-xl-5">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h6 mb-3">Profil Pasien</h2>
+                <div class="row g-2 small">
+                    <div class="col-6"><span class="text-muted">Kode pasien</span><div class="fw-semibold">{{ $customer->patient_code ?: '-' }}</div></div>
+                    <div class="col-6"><span class="text-muted">Tanggal lahir</span><div class="fw-semibold">{{ $customer->birth_date?->format('d M Y') ?? '-' }}</div></div>
+                    <div class="col-6"><span class="text-muted">Jenis kelamin</span><div class="fw-semibold">{{ $customer->gender === 'L' ? 'Laki-laki' : ($customer->gender === 'P' ? 'Perempuan' : '-') }}</div></div>
+                    <div class="col-12"><span class="text-muted">Alergi obat</span><div class="fw-semibold">{{ $customer->allergies ?: '-' }}</div></div>
+                    <div class="col-12"><span class="text-muted">Catatan</span><div class="fw-semibold">{{ $customer->notes ?: '-' }}</div></div>
+                </div>
+            </div>
+        </div>
+        @if(isset($prescriptions))
+        <div class="card table-card mb-4">
+            <div class="table-toolbar"><h2 class="h6 mb-0">Riwayat resep</h2></div>
+            <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+                <thead><tr><th>No Resep</th><th>Tanggal</th><th>Status</th></tr></thead>
+                <tbody>
+                    @forelse($prescriptions as $rx)
+                    <tr><td class="font-monospace small">{{ $rx->prescription_number }}</td><td class="small">{{ $rx->prescribed_date?->format('d M Y') ?? $rx->created_at?->format('d M Y') }}</td><td><span class="badge bg-secondary">{{ $rx->status }}</span></td></tr>
+                    @empty
+                    <tr><td colspan="3" class="text-center text-muted py-3">Belum ada resep.</td></tr>
+                    @endforelse
+                </tbody>
+            </table></div>
+        </div>
+        @endif
         <div class="card table-card">
             <div class="table-toolbar"><h2 class="h6 mb-0">Loyalty history</h2></div>
             <div class="table-responsive">

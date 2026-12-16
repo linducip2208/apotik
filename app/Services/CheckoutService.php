@@ -27,6 +27,15 @@ class CheckoutService
 {
     public function checkout(array $payload, int $userId): Order
     {
+        $clientUuid = $payload['client_uuid'] ?? null;
+        if (filled($clientUuid)) {
+            $existing = Order::withoutGlobalScope(OutletScope::class)
+                ->where('client_uuid', (string) $clientUuid)->first();
+            if ($existing) {
+                return $existing;
+            }
+        }
+
         return DB::transaction(function () use ($payload, $userId) {
             $outletId = (int) ($payload['outlet_id'] ?? 0);
             if ($outletId <= 0) {

@@ -3,12 +3,17 @@
 Tanggal eksekusi: 2026-12-15
 Environment: Windows, PHP 8.3.30, Laravel 13.8, PHPUnit 12.5, SQLite `:memory:` (suite), license bypass testing aktif.
 
-> **Catatan pasca-cleanup retail (2026-12-16):** modul retail yang tidak terpakai (CMS/blog/website, promo/loyalty, marketplace/delivery, bahan baku/perakitan/konsinyasi/bin/serial, POS retail, shift/absensi) telah dihapus beserta 38 file test usang. Setelah penambahan Landing Page & CMS: suite aktif **175 test / 1073 assertions, 175 PASS, 0 FAIL** di SQLite dan MySQL 8.4 DB sementara. Sebelum CMS, pasca-cleanup retail: 169 test / 971 assertions PASS. Angka **445/2264** di bagian historis dokumen ini adalah hasil **sebelum cleanup retail**; PostgreSQL **belum dijalankan ulang** setelah cleanup. Lihat `TASK_LEDGER.md` Phase 7.
+> **Status terbaru (2026-12-16):** seluruh test suite kini berjalan di **MySQL** (database test terpisah `apotik_test`) melalui `php artisan test --compact`: **186/186 PASS, 1321 assertions**. Runtime utama tetap MySQL `apotik`. SQLite/PostgreSQL dan angka 445 lama hanya catatan historis pra-cleanup.
 
 ## Ringkasan
 
 | Suite | Tests | Passed | Failed | Assertions | Status |
 |---|---|---|---|---|---|
+| **Enterprise CMS + Approval + A/B - MySQL `apotik_test` (2026-12-16)** | **186** | **186** | **0** | **1321** | **PASS** |
+| **Production CMS workflow & analytics - SQLite (2026-12-16)** | **183** | **183** | **0** | **1279** | **PASS** |
+| Production CMS workflow & analytics - MySQL 8.4 (DB sementara) | **183** | **183** | **0** | **1279** | **PASS** |
+| **Platform CMS & POS lengkap - SQLite (2026-12-16)** | **179** | **179** | **0** | **1205** | **PASS** |
+| Platform CMS & POS lengkap - MySQL 8.4 (DB sementara) | **179** | **179** | **0** | **1205** | **PASS** |
 | **Landing + CMS apotek - SQLite (2026-12-16)** | **175** | **175** | **0** | **1073** | **PASS** |
 | Landing + CMS apotek - MySQL 8.4 (DB sementara) | **175** | **175** | **0** | **1073** | **PASS** |
 | **Pasca-cleanup retail — SQLite (2026-12-16)** | **169** | **169** | **0** | **971** | **PASS** |
@@ -139,6 +144,30 @@ Tidak ada oversell/stok negatif. Script berada di temp eksternal (tidak masuk re
 - Lint PHP 303 file OK; `php artisan route:list --except-vendor` 274 route; `php artisan view:cache` OK.
 - Migrasi `2026_12_16_000001_create_pharmacy_cms_tables` dijalankan di MySQL lokal `apotik`: DONE; 32 setting, 6 fitur, 3 testimoni, 5 FAQ, 2 artikel, 2 halaman, 2 kategori default.
 - Catatan: PostgreSQL 18 belum dijalankan ulang setelah cleanup/CMS.
+
+
+## Verifikasi Platform CMS & POS Lengkap (2026-12-16)
+- `PlatformCompleteTest` 4 test / 132 assertions: CMS media/menu/banner/campaign/lead/sitemap/feed/revisi, POS full split payment/hold/shift/void/offline SW, stock opname/expense/COA/jurnal/hutang supplier/pasien, branch local SEO + headless CMS/POS API.
+- Full suite SQLite: **179/179 PASS, 1205 assertions**; MySQL 8.4 DB sementara `apotik_platform_test` (dihapus setelah tes): **179/179 PASS, 1205 assertions**.
+- `npm run build`: PASS; lint PHP OK; `route:list --except-vendor`: 342 route; `view:cache`: OK; `node --check public/sw.js`: OK.
+- Migrasi `2026_12_16_000002_create_pharmacy_platform_extensions` di MySQL lokal `apotik`: DONE; outlet slug backfill 0 kosong, 2 menu default (7 item), kolom outlet/pasien tersedia.
+- Catatan: PostgreSQL 18 belum dijalankan ulang; fitur opsional berat (loyalty/deposit, approval multi-level, media resize WebP, A/B analytics) belum dicakup.
+
+
+## Verifikasi Production CMS Workflow & Deposit (2026-12-16)
+- `PlatformAdvancedTest` 4 test / 74 assertions: workflow review artikel & halaman + preview/publish/tolak, media WebP + thumbnail, analytics tracking + dashboard, deposit pasien top-up/use/saldo tidak cukup.
+- Full suite SQLite: **183/183 PASS, 1279 assertions**; MySQL 8.4 DB sementara `apotik_platform_test` (dihapus setelah tes): **183/183 PASS, 1279 assertions**.
+- Lint PHP 341 file OK; `route:list --except-vendor` 351 route; `view:cache` OK; `node --check public/sw.js` OK.
+- Migrasi `2026_12_16_000003_create_cms_workflow_analytics_deposits` DONE di MySQL lokal `apotik`; tabel `cms_page_views` & `patient_deposits`, kolom review + media WebP tersedia.
+- Catatan: PostgreSQL 18 belum dijalankan ulang; fitur opsional berikut belum: approval multi-level terpisah per role, A/B testing, multi-bahasa, export/import penuh CMS.
+
+
+## Verifikasi Enterprise CMS + MySQL Default (2026-12-16)
+- `phpunit.xml` sekarang `DB_CONNECTION=mysql`, `DB_DATABASE=apotik_test` (database test terpisah dari runtime `apotik`).
+- `php artisan test --compact`: **186/186 PASS, 1321 assertions** di MySQL.
+- `PlatformEnterpriseTest` 3 test / 42 assertions: permission `approve-website` (editor 403, owner approve), export/hapus/import backup CMS + file invalid, A/B varian A/B, cookie assignment, impressions, clicks, open-redirect ditolak.
+- Lint PHP 344 file OK; `route:list --except-vendor` 358 route; `view:cache` OK; `node --check public/sw.js` OK.
+- Migrasi `2026_12_16_000004_create_cms_experiments_and_approval_permission` DONE di MySQL `apotik`; database utama `apotik` tetap 5 user setelah test.
 
 ## Pemeriksaan tambahan
 - `php artisan migrate --force` pada SQLite sementara kosong: semua migrasi termasuk farmasi **DONE**.

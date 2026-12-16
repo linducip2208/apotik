@@ -17,6 +17,7 @@ class Customer extends Model implements AuthenticatableContract
 
     protected $fillable = [
         'name', 'email', 'phone', 'birth_date', 'password', 'address', 'customer_group_id',
+        'patient_code', 'gender', 'allergies', 'notes',
         'membership_tier_id', 'points_expire_at', 'total_points', 'total_spent', 'active',
         'deposit_balance', 'credit_limit', 'outstanding_balance',
         'referral_code', 'referrer_id',

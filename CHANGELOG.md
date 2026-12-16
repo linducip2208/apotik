@@ -3,6 +3,54 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Unreleased — Approval Role, Backup/Restore CMS & A/B Testing] - 2026-12-16
+
+### Added
+- Permission `approve-website` (group website) untuk menyetujui/menolak konten; migration memasang permission ke role manager (owner tetap superadmin). Approve/reject artikel & halaman kini wajib `approve-website`, edit/submit tetap `edit-website`.
+- **Export/Import Backup CMS** (`/app/cms/export`, `/app/cms/import`): JSON berisi settings, fitur, testimoni, FAQ, kategori, artikel, halaman, campaign, banner; import memakai updateOrCreate aman dalam transaksi.
+- **A/B Testing Landing** (`/app/cms/experiments`): eksperimen judul hero varian A/B dengan jadwal tayang, cookie assignment 30 hari, counter impresi & klik, CTR di dashboard admin, redirect klik aman (`/ab/click/{experiment}/{variant}`) dengan proteksi open redirect.
+- Migrasi `2026_12_16_000004_create_cms_experiments_and_approval_permission` (dijalankan di MySQL lokal `apotik`).
+- `phpunit.xml` diarahkan ke **MySQL** (database test `apotik_test`) — bukan SQLite/PostgreSQL; runtime utama tetap `apotik`.
+- Test `PlatformEnterpriseTest` (3 test) untuk permission approval, export/import backup, dan A/B assignment/impression/click/open-redirect.
+
+### Verified (MySQL)
+- `php artisan test --compact` (default MySQL `apotik_test`): **186/186 PASS, 1321 assertions**.
+- Lint PHP 344 file OK; `route:list --except-vendor` 358 route; `view:cache` OK; `node --check public/sw.js` OK.
+- Migrasi `2026_12_16_000004` DONE di MySQL `apotik`; `apotik_test` terpisah untuk test; database utama `apotik` tidak tersentuh test (tetap 5 user).
+
+## [Unreleased — Production CMS Workflow, Analytics & Deposit Pasien] - 2026-12-16
+
+### Added
+- **Workflow review konten**: status artikel/halaman `draft → review → published / archived`, aksi Ajukan Review, Setujui & Terbitkan, Tolak dengan catatan; metadata `submitted_at`, `reviewed_by`, `reviewed_at`, `review_note`; semua perubahan tercatat sebagai revisi.
+- **Optimasi media otomatis**: upload gambar membuat varian WebP (maks 1600px) + thumbnail WebP (480px) memakai GD; path disimpan dan file varian ikut dihapus saat media dihapus.
+- **Analytics CMS**: pencatatan kunjungan halaman publik (`cms_page_views`) untuk landing, artikel, halaman, campaign, cabang, dan daftar artikel; dashboard `/app/cms/analytics` menampilkan total, 30 hari, hari ini, tren 14 hari, halaman & artikel terpopuler.
+- **Deposit pasien**: top-up dan pemakaian saldo deposit (`patient_deposits`) per outlet dengan validasi saldo, nomor deposit unik, halaman `/app/pharmacy/patient-deposits`, dan saldo di profil pasien.
+- Migrasi `2026_12_16_000003_create_cms_workflow_analytics_deposits` (juga dijalankan di MySQL lokal `apotik`).
+- Test `PlatformAdvancedTest` (4 test) untuk workflow review/approval, media WebP/thumbnail, analytics tracking + dashboard, dan deposit pasien.
+
+### Verified
+- Full suite SQLite: **183/183 PASS, 1279 assertions**.
+- Full suite MySQL 8.4 DB sementara: **183/183 PASS, 1279 assertions** (DB sementara dihapus).
+- Lint PHP 341 file OK; `route:list --except-vendor` 351 route; `view:cache` OK; `node --check public/sw.js` OK.
+- Migrasi `2026_12_16_000003` DONE di MySQL lokal `apotik`; tabel/kolom baru terverifikasi. PostgreSQL belum dijalankan ulang.
+
+## [Unreleased — Platform CMS & POS Apotek Lengkap] - 2026-12-16
+
+### Added
+- **CMS produksi**: Media Library upload gambar (maks 5 MB, folder, alt), Menu Builder header/footer, Banner/Announcement terjadwal, Campaign layanan kesehatan + halaman publik `/campaign/{slug}`, form kontak/lead (`cms_leads`) + halaman admin Leads, revisi/preview/restore artikel & halaman, upload cover/OG image, `sitemap.xml`, `feed.xml` RSS, JSON-LD/Open Graph.
+- **SEO lokal outlet**: halaman publik `/apotek/{slug}` dengan alamat, telepon, jam buka, peta, deskripsi, campaign & artikel; field outlet `slug/description/opening_hours/map_url/image` dan form admin outlet diperluas.
+- **POS Apotek full-screen `/pos`**: pencarian/barcode AJAX, keranjang dengan diskon per item, resep terverifikasi, split payment, pelanggan/catatan, hold/resume cart (`pos_held_carts`), buka/tutup shift kas & selisih kas (`pos_shifts`), void transaksi dengan pemulihan stok, customer display `/pos/display`, antrean offline localStorage + replay otomatis, API POS (`/api/v1/pos/*`), service worker cache `pos-apotek-v8`.
+- **Inventori & keuangan**: stock opname berbatch (`pharmacy_stock_opnames` + items, update fisik, approve menyesuaikan batch & ledger), halaman Pengeluaran dengan jurnal otomatis, Chart of Accounts, Jurnal Umum, Hutang Supplier + pembayaran.
+- **Pasien/CRM ringan**: field `patient_code`, `gender`, `allergies`, `notes`, profil pasien + riwayat resep di detail pelanggan.
+- **Headless CMS API**: `/api/v1/cms/landing`, `/articles`, `/articles/{slug}`, `/pages/{slug}`, `/campaigns/{slug}`, `/branches/{slug}`, `/menus`.
+- Migrasi `2026_12_16_000002_create_pharmacy_platform_extensions` + backfill slug outlet; default menu header/footer.
+- Test `PlatformCompleteTest` (4 test) mencakup CMS produksi, POS full, inventori/keuangan, branch/SEO lokal, headless API, API POS, dan service worker.
+
+### Verified
+- `php artisan test --compact`: **179/179 PASS, 1205 assertions** (SQLite); suite yang sama di MySQL 8.4 DB sementara juga **179/179 PASS, 1205 assertions**.
+- `npm run build` PASS; lint PHP OK; `route:list --except-vendor` 342 route; `view:cache` OK; `node --check public/sw.js` OK.
+- Migrasi `2026_12_16_000002` sudah dijalankan di MySQL lokal `apotik`; outlet slug/menu default terisi. PostgreSQL belum dijalankan ulang.
+
 ## [Unreleased — Landing Page Publik & CMS Apotek] - 2026-12-16
 
 ### Added

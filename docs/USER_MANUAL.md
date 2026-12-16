@@ -74,6 +74,51 @@ Dashboard Farmasi, POS, Katalog Obat, Inventaris, Batch & Lot, Kedaluwarsa, Pemb
 4. **Artikel**: klik **Tulis Artikel**, isi judul, kategori, ringkasan, isi HTML, cover URL, SEO, lalu pilih status Draft atau Terbit. Artikel terbit tampil di `/artikel` dan `/artikel/{slug}`.
 5. **Halaman**: buat halaman statis seperti Tentang Kami atau Kebijakan Privasi; halaman terbit otomatis tertaut di footer landing (`/halaman/{slug}`).
 6. Tombol **Lihat Landing** membuka halaman publik `/` di tab baru. Konten draft tidak tampil ke publik.
+
+## POS Apotek Full-Screen (`/pos`)
+1. Buka menu **POS** di navigasi. Pilih outlet, lalu buka shift dengan mengisi kas awal.
+2. Cari obat dengan kolom pencarian atau scan barcode. Obat wajib resep ditambahkan dari panel **Resep terverifikasi**.
+3. Atur qty dan diskon per item, pilih pelanggan, lalu isi satu atau beberapa metode pembayaran (split payment).
+4. Klik **Proses Pembayaran** untuk mencetak struk, atau **Hold Cart** untuk menahan keranjang dan melanjutkan nanti.
+5. **Display Pelanggan** membuka layar terpisah untuk menampilkan transaksi terakhir.
+6. Tutup shift untuk melihat kas yang diharapkan dan selisih kas. Transaksi dapat di-void dari daftar transaksi hari ini (stok dipulihkan).
+7. Jika koneksi putus, transaksi masuk antrean offline browser dan dikirim otomatis saat online.
+
+## Operasional & Keuangan
+- **Stock Opname** (`/app/pharmacy/stock-opnames`): buat draft dari batch aktif outlet, isi jumlah fisik, simpan, lalu setujui untuk menyesuaikan stok batch + ledger.
+- **Pengeluaran** (`/app/pharmacy/expenses`): catat biaya operasional, jurnal dibuat otomatis.
+- **Hutang Supplier** (`/app/pharmacy/payables`): catat pembayaran hutang PO, status berubah partial/lunas.
+- **Akun Perkiraan** & **Jurnal Umum** (`/app/pharmacy/accounts`, `/app/pharmacy/journals`) untuk melihat COA dan jurnal otomatis.
+- **Profil Pasien** pada detail pelanggan menampilkan kode pasien, alergi, catatan, dan riwayat resep.
+
+## CMS Lengkap: Media, Menu, Banner, Campaign, Leads & SEO
+- **Media Library** (`/app/cms/media`): upload gambar (maks 5 MB), folder, alt text, salin URL.
+- **Menu Builder** (`/app/cms/menus`): atur tautan header/footer landing.
+- **Banner & Announcement** (`/app/cms/banners`): banner atas, banner landing, atau popup dengan jadwal tayang.
+- **Campaign** (`/app/cms/campaigns`): halaman program kesehatan `/campaign/{slug}` dengan form pendaftaran.
+- **Leads** (`/app/cms/leads`): pesan kontak/campaign, ubah status dan catatan internal.
+- **Revisi & Preview**: artikel/halaman punya tombol Preview dan riwayat revisi untuk dipulihkan.
+- **SEO**: `/sitemap.xml`, `/feed.xml`, JSON-LD, halaman cabang `/apotek/{slug}` (atur profil cabang lewat Ubah Toko: slug, deskripsi, jam buka, peta, gambar).
+
+## Workflow Review Konten
+- Artikel/halaman memiliki status Draft, Menunggu Review, Terbit, dan Arsip.
+- Editor mengisi konten lalu klik **Ajukan Review**. Reviewer (owner/manager) membuka artikel, klik **Setujui & Terbitkan** atau **Tolak ke Draft** dengan catatan.
+- Semua langkah tercatat di Riwayat Revisi; tombol **Preview** membuka pratinjau walaupun belum terbit.
+
+## Analytics CMS & Media
+- **Media Library**: upload gambar otomatis membuat varian WebP + thumbnail; file varian ikut terhapus saat media dihapus.
+- **CMS → Analytics**: melihat total kunjungan, 30 hari terakhir, hari ini, tren 14 hari, halaman dan artikel terpopuler.
+
+## Deposit Pasien
+- Buka **Laporan → Deposit Pasien** (`/app/pharmacy/patient-deposits`), pilih pasien, pilih Top-up atau Pemakaian, isi nominal; saldo pasien otomatis bertambah/berkurang dan riwayat tersimpan.
+
+## A/B Testing & Backup CMS
+- **A/B Test** (`/app/cms/experiments`): buat eksperimen judul hero dengan varian A dan B, aktifkan, atur jadwal. Pengunjung mendapat cookie varian 30 hari; dashboard menampilkan impresi, klik, dan CTR.
+- **Export Backup** di dashboard CMS mengunduh JSON settings, fitur, testimoni, FAQ, kategori, artikel, halaman, campaign, dan banner.
+- **Import** menerima file JSON backup dan memperbarui data dengan kunci yang sama di dalam transaksi.
+
+## Approval Konten
+- Role manager/owner dengan permission `approve-website` dapat menyetujui atau menolak artikel/halaman berstatus review. Editor tanpa izin approve mendapat 403 saat approve/reject.
 ## Catatan
 - Modul retail (website/CMS/blog, promo/loyalty, marketplace/delivery, bahan baku/perakitan/konsinyasi, POS retail, shift/absensi, split bill) sudah dihapus; navigasi dan dashboard kini fokus apotek serta data bersama (pelanggan, supplier, PO, transfer stok, konversi satuan, toko, pengguna/role).
 - Kuantitas stok memakai bilangan bulat satuan dasar (gunakan konversi satuan, mis. 1 box = 5 strip = 50 tablet).

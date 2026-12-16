@@ -7,14 +7,31 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class Outlet extends Model
 {
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'name', 'code', 'address', 'phone', 'active',
+        'name', 'code', 'slug', 'description', 'opening_hours', 'map_url', 'image',
+        'address', 'phone', 'active',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (Outlet $outlet) {
+            if (blank($outlet->slug)) {
+                $base = Str::slug((string) ($outlet->name ?: $outlet->code)) ?: 'outlet';
+                $slug = $base;
+                $i = 2;
+                while (static::withTrashed()->where('slug', $slug)->when($outlet->id, fn ($q) => $q->where('id', '!=', $outlet->id))->exists()) {
+                    $slug = $base.'-'.$i++;
+                }
+                $outlet->slug = $slug;
+            }
+        });
+    }
 
     public function products(): HasMany
     {

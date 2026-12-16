@@ -18,7 +18,7 @@
             @auth
             <div class="mega-title">Farmasi</div>
             <a class="mobile-nav-link" href="/app/pharmacy"><i class="bi bi-speedometer2"></i>Dashboard Farmasi</a>
-            <a class="mobile-nav-link" href="/app/pharmacy/pos"><i class="bi bi-upc-scan"></i>POS Farmasi</a>
+            <a class="mobile-nav-link" href="/pos"><i class="bi bi-upc-scan"></i>POS Apotek Full</a>
             <a class="mobile-nav-link" href="/app/pharmacy/medicines"><i class="bi bi-capsule-pill"></i>Katalog Obat</a>
             <a class="mobile-nav-link" href="/app/pharmacy/inventory"><i class="bi bi-clipboard-data"></i>Inventaris</a>
             <a class="mobile-nav-link" href="/app/pharmacy/batches"><i class="bi bi-boxes"></i>Batch & Lot</a>
@@ -29,6 +29,12 @@
             <a class="mobile-nav-link" href="/app/pharmacy/returns"><i class="bi bi-arrow-counterclockwise"></i>Retur</a>
             <div class="mega-title mt-3">Laporan</div>
             <a class="mobile-nav-link" href="/app/pharmacy/finance"><i class="bi bi-graph-up-arrow"></i>Keuangan Farmasi</a>
+            <a class="mobile-nav-link" href="/app/pharmacy/expenses"><i class="bi bi-wallet2"></i>Pengeluaran</a>
+            <a class="mobile-nav-link" href="/app/pharmacy/payables"><i class="bi bi-receipt"></i>Hutang Supplier</a>
+            <a class="mobile-nav-link" href="/app/pharmacy/patient-deposits"><i class="bi bi-piggy-bank"></i>Deposit Pasien</a>
+            <a class="mobile-nav-link" href="/app/pharmacy/journals"><i class="bi bi-journal-text"></i>Jurnal Umum</a>
+            <a class="mobile-nav-link" href="/app/pharmacy/accounts"><i class="bi bi-list-ul"></i>Akun Perkiraan</a>
+            <a class="mobile-nav-link" href="/app/pharmacy/stock-opnames"><i class="bi bi-clipboard-check"></i>Stock Opname</a>
             <a class="mobile-nav-link" href="/app/pharmacy/reports"><i class="bi bi-file-earmark-bar-graph"></i>Laporan &amp; Ekspor</a>
             <a class="mobile-nav-link" href="/app/pharmacy/branches"><i class="bi bi-buildings"></i>Cabang</a>
             <a class="mobile-nav-link" href="/app/pharmacy/settings"><i class="bi bi-sliders"></i>Pengaturan Farmasi</a>

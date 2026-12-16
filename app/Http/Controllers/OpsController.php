@@ -103,6 +103,11 @@ class OpsController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'code' => 'required|string|max:50|unique:outlets,code'.($ignoreId ? ','.$ignoreId : ''),
+            'slug' => 'nullable|string|max:255',
+            'description' => 'nullable|string|max:2000',
+            'opening_hours' => 'nullable|string|max:255',
+            'map_url' => 'nullable|string|max:500',
+            'image' => 'nullable|string|max:500',
             'address' => 'nullable|string|max:500',
             'phone' => 'nullable|string|max:50',
             'active' => 'nullable|boolean',

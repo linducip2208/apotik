@@ -2,7 +2,7 @@
 
 Panduan deployment production untuk Pharma POS / POS Apotik (Laravel backend + UI Tillora).
 
-> **Catatan cleanup retail (2026-12-16):** modul retail tidak terpakai sudah dihapus dari kode, route, view, model, test, dan data master/transaksi retail di DB runtime `apotik`; modul farmasi + data bersama dipertahankan. Suite aktif: **175 test / 1073 assertions PASS (SQLite + MySQL 8.4 DB sementara)** setelah penambahan landing page & CMS; PostgreSQL belum dijalankan ulang. Lihat `docs/DEPLOYMENT.md`, `docs/TASK_LEDGER.md`, dan `docs/TEST_REPORT.md`. Gunakan database `apotik` dan jangan mengubah database lama `pos_retail`.
+> **Catatan cleanup retail (2026-12-16):** modul retail tidak terpakai sudah dihapus dari kode, route, view, model, test, dan data master/transaksi retail di DB runtime `apotik`; modul farmasi + data bersama dipertahankan. Suite aktif: **186 test / 1321 assertions PASS di MySQL (`apotik_test`)** setelah landasan CMS produksi + POS full + inventori/keuangan + SEO lokal + API; PostgreSQL belum dijalankan ulang. Lihat `docs/DEPLOYMENT.md`, `docs/TASK_LEDGER.md`, dan `docs/TEST_REPORT.md`. Gunakan database `apotik` dan jangan mengubah database lama `pos_retail`.
 
 ---
 

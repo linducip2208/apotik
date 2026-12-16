@@ -3,7 +3,24 @@
 @section('title', ($article->seo_title ?: $article->title).' - '.($settings['site_name'] ?? 'Pharma POS'))
 @section('meta_description', $article->seo_description ?: ($article->excerpt ?: ''))
 
+@push('head')
+<script type="application/ld+json">
+{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'Article',
+    'headline' => $article->title,
+    'description' => $article->seo_description ?: $article->excerpt,
+    'datePublished' => $article->published_at?->toIso8601String(),
+    'dateModified' => $article->updated_at?->toIso8601String(),
+    'mainEntityOfPage' => route('articles.show', $article->slug),
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
+@endpush
+
 @section('content')
+@if(!empty($preview))
+<div class="border-b border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm font-medium text-amber-800">Mode pratinjau CMS — artikel ini belum tentu tampil di publik.</div>
+@endif
 <article class="bg-white">
     <div class="mx-auto max-w-[820px] px-5 pb-14 pt-10 sm:px-8 sm:pt-14">
         <a href="{{ route('articles.index') }}" class="inline-flex items-center gap-2 text-sm font-medium text-[#52645f] transition hover:text-[#0f766e]">

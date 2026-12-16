@@ -57,6 +57,13 @@ Git: branch `main`, HEAD `cb7c791`, clean before pharmacy work; **no commit/push
 - Tabel baru: `cms_settings`, `cms_features`, `cms_testimonials`, `cms_faqs` via migrasi `2026_12_16_000001_create_pharmacy_cms_tables`; default konten apotek + contoh artikel/halaman di-seed di migrasi.
 - Otorisasi `view-website`/`create-website`/`edit-website`/`delete-website`; menu Website/CMS ditambahkan di navigasi desktop/mobile.
 - Verifikasi: `CmsLandingTest` 6 test; full suite **175/175 PASS, 1073 assertions** di SQLite dan MySQL 8.4 DB sementara; `npm run build` PASS; lint 303 file; 274 route; `view:cache` OK. PostgreSQL belum dijalankan ulang.
+## 2e. Platform CMS & POS Apotek lengkap (2026-12-16)
+
+- CMS produksi: Media Library, Menu Builder, Banner terjadwal, Campaign + Leads, revisi/preview/restore, upload cover/OG, sitemap.xml, feed.xml, JSON-LD/OG, form kontak publik.
+- POS full-screen `/pos`: barcode/search, diskon item, resep terverifikasi, split payment, hold/resume, shift kas + selisih, void/restore stok, customer display, antrean offline + replay, service worker v8.
+- Inventori & keuangan: stock opname batch (approve via ledger), pengeluaran + jurnal, COA, jurnal umum, hutang supplier + pembayaran, profil pasien + riwayat resep.
+- SEO lokal outlet `/apotek/{slug}` + JSON-LD; campaign `/campaign/{slug}`; API headless CMS `/api/v1/cms/*` dan API POS `/api/v1/pos/*`.
+- Verifikasi: `PlatformCompleteTest` 4 test; full suite **179/179 PASS, 1205 assertions** di SQLite dan MySQL 8.4 DB sementara; `npm run build`, lint, 342 route, view cache, sw.js check OK. PostgreSQL belum dijalankan ulang.
 ## 3. Strategy
 
 Extend incrementally without breaking retail behavior:

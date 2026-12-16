@@ -94,7 +94,7 @@
                     <div class="dropdown-menu dropdown-menu-end create-menu">
                         <div class="dd-heading">Buat baru</div>
                         <div class="create-grid">
-                            <a class="create-item" href="{{ url('/app/pharmacy/pos') }}"><span class="create-icon tone-primary"><i class="bi bi-upc-scan"></i></span><strong>Jual</strong><small>Buka kasir</small></a>
+                            <a class="create-item" href="{{ url('/pos') }}"><span class="create-icon tone-primary"><i class="bi bi-upc-scan"></i></span><strong>Jual</strong><small>Buka kasir</small></a>
                             <a class="create-item" href="{{ url('/app/pharmacy/medicines') }}"><span class="create-icon tone-cyan"><i class="bi bi-capsule"></i></span><strong>Obat</strong><small>Tambah katalog</small></a>
                             <a class="create-item" href="{{ url('/app/purchase-create') }}"><span class="create-icon tone-violet"><i class="bi bi-clipboard-plus"></i></span><strong>PO</strong><small>Order stok</small></a>
                             <a class="create-item" href="{{ url('/app/customer-create') }}"><span class="create-icon tone-success"><i class="bi bi-person-plus"></i></span><strong>Pelanggan</strong><small>Daftar pelanggan</small></a>

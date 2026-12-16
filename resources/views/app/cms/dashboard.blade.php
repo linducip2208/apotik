@@ -101,6 +101,14 @@
                 <a class="btn btn-light text-start" href="{{ route('cms.pages.create') }}"><i class="bi bi-plus-lg"></i> Buat halaman statis</a>
                 @endif
                 <a class="btn btn-light text-start" href="{{ url('/') }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Buka landing page publik</a>
+                <a class="btn btn-light text-start" href="{{ route('cms.export') }}"><i class="bi bi-download"></i> Export Backup CMS (JSON)</a>
+                @if(auth()->user()->hasPermission('edit-website'))
+                <form method="POST" action="{{ route('cms.import') }}" enctype="multipart/form-data" class="d-flex gap-2">
+                    @csrf
+                    <input type="file" name="file" accept=".json,application/json" class="form-control form-control-sm" required>
+                    <button class="btn btn-sm btn-light text-nowrap" type="submit" onclick="return confirm('Import backup CMS? Data dengan kunci sama akan ditimpa.')"><i class="bi bi-upload"></i> Import</button>
+                </form>
+                @endif
             </div>
         </div>
         <div class="card">

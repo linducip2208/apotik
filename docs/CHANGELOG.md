@@ -1,5 +1,28 @@
 # CHANGELOG — Pharma POS v1.0 Extension
 
+## Approval Role, Backup/Restore CMS & A/B Testing (2026-12-16)
+- Permission `approve-website` (dipasang ke role manager via migration); approve/reject artikel & halaman wajib permission ini.
+- Export/Import backup CMS JSON (`/app/cms/export`, `/app/cms/import`) untuk settings, fitur, testimoni, FAQ, kategori, artikel, halaman, campaign, banner.
+- A/B testing judul hero (`/app/cms/experiments`): varian A/B, cookie 30 hari, impressions/clicks/CTR, tracking klik aman tanpa open redirect.
+- Migrasi `2026_12_16_000004_create_cms_experiments_and_approval_permission`; `phpunit.xml` kini default **MySQL `apotik_test`** (bukan SQLite/PostgreSQL).
+- Verifikasi MySQL: **186/186 PASS, 1321 assertions**; lint 344 file; 358 route; view cache & sw.js OK.
+
+## Production CMS Workflow, Analytics & Deposit Pasien (2026-12-16)
+- Workflow review artikel/halaman (`draft/review/published/archived`, submit/approve/reject + catatan review); status & metadata review tersimpan + revisi.
+- Media upload otomatis menghasilkan varian WebP 1600px + thumbnail 480px; file varian dibersihkan saat hapus media.
+- Analytics kunjungan publik (`cms_page_views`) + dashboard `/app/cms/analytics` (total, 30 hari, hari ini, tren 14 hari, top path & artikel).
+- Deposit pasien (`patient_deposits`) top-up/use per outlet + halaman `/app/pharmacy/patient-deposits`.
+- Migrasi `2026_12_16_000003_create_cms_workflow_analytics_deposits`; test `PlatformAdvancedTest` 4 test.
+- Verifikasi: full suite **183/183 PASS, 1279 assertions** SQLite & MySQL 8.4 DB sementara; lint 341 file; 351 route; view cache & sw.js OK. PostgreSQL belum dijalankan ulang.
+
+## Platform CMS & POS Apotek Lengkap (2026-12-16)
+- CMS produksi: Media Library, Menu Builder, Banner terjadwal, Campaign + Leads, revisi/preview/restore, upload cover/OG, sitemap.xml, feed.xml, JSON-LD/OG, form kontak publik.
+- SEO lokal per outlet `/apotek/{slug}` + field profil outlet (`slug`, deskripsi, jam buka, peta, gambar) dan form admin.
+- POS full-screen `/pos`: barcode/search AJAX, diskon item, resep terverifikasi, split payment, hold/resume cart, shift kas & selisih, void/restore stok, customer display, antrean offline + replay otomatis, refresh service worker `pos-apotek-v8`.
+- Operasional & keuangan: stock opname batch + approve ledger, pengeluaran + jurnal otomatis, COA, jurnal umum, hutang supplier + pembayaran, profil pasien + riwayat resep.
+- API: headless CMS `/api/v1/cms/*` dan API POS `/api/v1/pos/*`.
+- Verifikasi: `PlatformCompleteTest` 4 test; full suite **179/179 PASS, 1205 assertions** SQLite & MySQL 8.4 DB sementara; `npm run build` PASS; lint OK; 342 route; view cache OK; sw.js OK. PostgreSQL belum dijalankan ulang.
+
 
 ## Landing Page & CMS Apotek (2026-12-16)
 - Landing page publik di `/` (hero, alur kerja, fitur, testimoni, artikel, FAQ, CTA, footer) + halaman publik `/artikel`, `/artikel/{slug}`, `/halaman/{slug}`.

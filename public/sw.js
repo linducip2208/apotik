@@ -7,10 +7,11 @@
  * v6: jangan cache halaman auth (token CSRF basi = 419); bump agar cache
  * v5 yang menyimpan HTML auth lama langsung dibuang.
  */
-const CACHE_NAME = 'pos-retail-v7';
+const CACHE_NAME = 'pos-apotek-v8';
 
 const PRECACHE_URLS = [
     '/',
+    '/pos',
     '/manifest.json',
     '/pwa/icon.svg',
     '/pwa/icon-192.png',

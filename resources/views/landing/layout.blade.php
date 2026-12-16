@@ -1,6 +1,25 @@
 @php
     $settings = $settings ?? [];
     $publishedPages = $publishedPages ?? collect();
+    $announcements = $announcements ?? collect();
+    $headerMenu = $headerMenu ?? collect();
+    $footerMenu = $footerMenu ?? collect();
+    $branches = $branches ?? collect();
+    $navItems = $headerMenu->isNotEmpty()
+        ? $headerMenu
+        : collect([
+            (object) ['label' => 'Beranda', 'url' => '/', 'target' => '_self'],
+            (object) ['label' => 'Fitur', 'url' => '/#fitur', 'target' => '_self'],
+            (object) ['label' => 'Artikel', 'url' => '/artikel', 'target' => '_self'],
+            (object) ['label' => 'FAQ', 'url' => '/#faq', 'target' => '_self'],
+        ]);
+    $footerItems = $footerMenu->isNotEmpty()
+        ? $footerMenu
+        : collect([
+            (object) ['label' => 'Beranda', 'url' => '/', 'target' => '_self'],
+            (object) ['label' => 'Artikel', 'url' => '/artikel', 'target' => '_self'],
+            (object) ['label' => 'Kontak', 'url' => '/#kontak', 'target' => '_self'],
+        ]);
     $siteName = $settings['site_name'] ?? 'Pharma POS';
     $ctaLabel = auth()->check() ? 'Buka Dashboard Apotek' : ($settings['hero_primary_label'] ?? 'Masuk ke POS Apotek');
     $ctaUrl = \App\Services\Cms\CmsContentService::resolveCtaUrl($settings['hero_primary_url'] ?? '/login');
@@ -24,6 +43,17 @@
 <body class="landing-body bg-[#f6faf8] font-sans text-[#12312c] antialiased selection:bg-[#cdebe2] selection:text-[#0b2a25]">
     <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#0b2a25] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">Lewati navigasi</a>
 
+    @foreach($announcements as $announcement)
+    <div class="bg-[#0b2a25] px-4 py-2 text-center text-xs font-medium text-[#d8ede6]">
+        @if($announcement->link_url)
+        <a href="{{ $announcement->link_url }}" class="underline decoration-[#6fb8a8] underline-offset-2 hover:text-white">{{ $announcement->title }}</a>
+        @else
+        <span>{{ $announcement->title }}</span>
+        @endif
+        @if($announcement->subtitle)<span class="mx-2 text-[#8fbcb0]">·</span><span>{{ $announcement->subtitle }}</span>@endif
+    </div>
+    @endforeach
+
     <header class="sticky top-0 z-40 border-b border-[#dbe8e3]/80 bg-[#f6faf8]/90 backdrop-blur-lg">
         <div class="mx-auto flex h-16 max-w-[1180px] items-center justify-between gap-6 px-5 sm:px-8">
             <a href="{{ url('/') }}" class="flex min-w-0 items-center gap-2.5" aria-label="{{ $siteName }} - Beranda">
@@ -34,10 +64,10 @@
             </a>
 
             <nav class="hidden items-center gap-7 text-sm font-medium text-[#3f5e57] lg:flex" aria-label="Navigasi utama">
-                <a class="transition hover:text-[#0f766e]" href="{{ url('/') }}">Beranda</a>
-                <a class="transition hover:text-[#0f766e]" href="{{ url('/') }}#fitur">Fitur</a>
-                <a class="transition hover:text-[#0f766e]" href="{{ url('/artikel') }}">Artikel</a>
-                <a class="transition hover:text-[#0f766e]" href="{{ url('/') }}#faq">FAQ</a>
+                @foreach($navItems as $item)
+                    @php($href = str_starts_with((string) $item->url, 'http') ? $item->url : url($item->url))
+                    <a class="transition hover:text-[#0f766e]" href="{{ $href }}" @if(($item->target ?? '_self') === '_blank') target="_blank" rel="noopener" @endif>{{ $item->label }}</a>
+                @endforeach
             </nav>
 
             <div class="flex items-center gap-2">
@@ -50,10 +80,10 @@
                         <x-ti name="menu" class="h-5 w-5" />
                     </summary>
                     <div class="absolute right-0 mt-2 w-56 rounded-xl border border-[#dbe8e3] bg-white p-2 shadow-xl">
-                        <a class="block rounded-lg px-3 py-2 text-sm font-medium text-[#12312c] hover:bg-[#eef7f3]" href="{{ url('/') }}">Beranda</a>
-                        <a class="block rounded-lg px-3 py-2 text-sm font-medium text-[#12312c] hover:bg-[#eef7f3]" href="{{ url('/') }}#fitur">Fitur</a>
-                        <a class="block rounded-lg px-3 py-2 text-sm font-medium text-[#12312c] hover:bg-[#eef7f3]" href="{{ url('/artikel') }}">Artikel</a>
-                        <a class="block rounded-lg px-3 py-2 text-sm font-medium text-[#12312c] hover:bg-[#eef7f3]" href="{{ url('/') }}#faq">FAQ</a>
+                        @foreach($navItems as $item)
+                            @php($href = str_starts_with((string) $item->url, 'http') ? $item->url : url($item->url))
+                            <a class="block rounded-lg px-3 py-2 text-sm font-medium text-[#12312c] hover:bg-[#eef7f3]" href="{{ $href }}" @if(($item->target ?? '_self') === '_blank') target="_blank" rel="noopener" @endif>{{ $item->label }}</a>
+                        @endforeach
                         <a class="mt-1 flex items-center justify-between rounded-lg bg-[#0f766e] px-3 py-2 text-sm font-semibold text-white" href="{{ $ctaUrl }}">
                             {{ $ctaLabel }}
                             <x-ti name="arrow-right" class="h-4 w-4" />
@@ -89,10 +119,10 @@
             <div>
                 <h2 class="text-sm font-semibold text-[#0b2a25]">Navigasi</h2>
                 <ul class="mt-4 space-y-2.5 text-sm text-[#52645f]">
-                    <li><a class="transition hover:text-[#0f766e]" href="{{ url('/') }}">Beranda</a></li>
-                    <li><a class="transition hover:text-[#0f766e]" href="{{ url('/') }}#fitur">Fitur</a></li>
-                    <li><a class="transition hover:text-[#0f766e]" href="{{ url('/artikel') }}">Artikel</a></li>
-                    <li><a class="transition hover:text-[#0f766e]" href="{{ url('/') }}#faq">FAQ</a></li>
+                    @foreach($footerItems as $item)
+                        @php($href = str_starts_with((string) $item->url, 'http') ? $item->url : url($item->url))
+                        <li><a class="transition hover:text-[#0f766e]" href="{{ $href }}" @if(($item->target ?? '_self') === '_blank') target="_blank" rel="noopener" @endif>{{ $item->label }}</a></li>
+                    @endforeach
                 </ul>
             </div>
 
@@ -104,6 +134,9 @@
                     @empty
                         <li class="text-[#7a908a]">Belum ada halaman.</li>
                     @endforelse
+                    @foreach($branches as $branch)
+                        <li><a class="transition hover:text-[#0f766e]" href="{{ route('branches.show', $branch->slug) }}">{{ $branch->name }}</a></li>
+                    @endforeach
                 </ul>
             </div>
 

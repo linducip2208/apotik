@@ -3,6 +3,24 @@
 @section('title', $settings['meta_title'] ?? $settings['site_name'])
 @section('meta_description', $settings['meta_description'] ?? '')
 
+@push('head')
+<meta property="og:title" content="{{ $settings['meta_title'] ?? $settings['site_name'] }}">
+<meta property="og:description" content="{{ $settings['meta_description'] ?? '' }}">
+<meta property="og:type" content="website">
+<script type="application/ld+json">
+{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'Pharmacy',
+    'name' => $settings['site_name'] ?? 'Pharma POS',
+    'description' => $settings['meta_description'] ?? '',
+    'email' => $settings['contact_email'] ?? null,
+    'telephone' => $settings['contact_phone'] ?? null,
+    'address' => $settings['contact_address'] ?? null,
+    'url' => url('/'),
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
+@endpush
+
 @section('content')
 @php
     $heroPrimaryUrl = \App\Services\Cms\CmsContentService::resolveCtaUrl($settings['hero_primary_url'] ?? '/login');
@@ -11,6 +29,9 @@
     $heroSecondaryLabel = $settings['hero_secondary_label'] ?? 'Lihat Fitur';
     $ctaPrimaryUrl = \App\Services\Cms\CmsContentService::resolveCtaUrl($settings['cta_primary_url'] ?? '/login');
     $ctaPrimaryLabel = auth()->check() ? 'Buka Dashboard Apotek' : ($settings['cta_primary_label'] ?? $heroPrimaryLabel);
+    $ab = $activeExperiment ?? null;
+    $trackedHeroUrl = $ab ? route('ab.click', ['experiment' => $ab['key'], 'variant' => $ab['variant'], 'next' => $heroPrimaryUrl]) : $heroPrimaryUrl;
+    $trackedCtaUrl = $ab ? route('ab.click', ['experiment' => $ab['key'], 'variant' => $ab['variant'], 'next' => $ctaPrimaryUrl]) : $ctaPrimaryUrl;
 @endphp
 
 <section class="relative overflow-hidden border-b border-[#dbe8e3]">
@@ -37,7 +58,7 @@
             </p>
 
             <div class="mt-8 flex flex-wrap items-center gap-3">
-                <a href="{{ $heroPrimaryUrl }}" class="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#0f766e] px-5 text-sm font-semibold text-white shadow-[0_14px_30px_-16px_rgba(15,118,110,.9)] transition hover:bg-[#0b5f59] active:translate-y-px">
+                <a href="{{ $trackedHeroUrl }}" class="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#0f766e] px-5 text-sm font-semibold text-white shadow-[0_14px_30px_-16px_rgba(15,118,110,.9)] transition hover:bg-[#0b5f59] active:translate-y-px">
                     {{ $heroPrimaryLabel }}
                     <x-ti name="arrow-right" class="h-4 w-4" />
                 </a>
@@ -291,6 +312,79 @@
 </section>
 @endif
 
+@if(isset($landingBanners) && $landingBanners->isNotEmpty())
+<section class="bg-white py-8">
+    <div class="mx-auto max-w-[1180px] px-5 sm:px-8">
+        <div class="grid gap-4 {{ $landingBanners->count() > 1 ? 'md:grid-cols-2' : '' }}">
+            @foreach($landingBanners as $banner)
+            <div class="landing-reveal flex flex-col overflow-hidden rounded-2xl border border-[#cfe7de] bg-[#eef7f3] sm:flex-row">
+                @if($banner->image)
+                <img src="{{ $banner->image }}" alt="{{ $banner->title }}" class="h-40 w-full object-cover sm:h-auto sm:w-48" loading="lazy">
+                @endif
+                <div class="flex flex-1 flex-col justify-center p-6">
+                    <h2 class="font-display text-xl font-semibold text-[#0b2a25]">{{ $banner->title }}</h2>
+                    @if($banner->subtitle)<p class="mt-2 text-sm leading-6 text-[#52645f]">{{ $banner->subtitle }}</p>@endif
+                    @if($banner->link_url)
+                    <a href="{{ $banner->link_url }}" class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#0f766e]">Selengkapnya <x-ti name="arrow-right" class="h-4 w-4" /></a>
+                    @endif
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+@if(isset($campaigns) && $campaigns->isNotEmpty())
+<section class="border-y border-[#dbe8e3] bg-white py-20 sm:py-24">
+    <div class="mx-auto max-w-[1180px] px-5 sm:px-8">
+        <div class="max-w-2xl">
+            <h2 class="font-display text-3xl font-semibold tracking-[-0.035em] text-[#0b2a25] sm:text-[2.4rem] sm:leading-[1.1]">{{ $settings['campaigns_title'] ?? 'Program & layanan apotek' }}</h2>
+            <p class="mt-4 text-base leading-7 text-[#52645f]">{{ $settings['campaigns_subtitle'] ?? '' }}</p>
+        </div>
+        <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            @foreach($campaigns->take(6) as $campaign)
+            <article class="landing-reveal overflow-hidden rounded-2xl border border-[#dbe8e3] bg-[#f8fbfa] transition hover:-translate-y-0.5 hover:border-[#b9d5cb]">
+                @if($campaign->image)<img src="{{ $campaign->image }}" alt="{{ $campaign->title }}" class="h-40 w-full object-cover" loading="lazy">@else<div class="flex h-40 items-center justify-center bg-[#e4f4ee]"><x-ti name="heart" class="h-10 w-10 text-[#0f766e]" /></div>@endif
+                <div class="p-6">
+                    <h3 class="font-display text-xl font-semibold tracking-[-0.02em] text-[#0b2a25]"><a class="hover:text-[#0f766e]" href="{{ route('campaigns.show', $campaign->slug) }}">{{ $campaign->title }}</a></h3>
+                    @if($campaign->subtitle)<p class="mt-2 text-sm leading-6 text-[#52645f]">{{ \Illuminate\Support\Str::limit($campaign->subtitle, 120) }}</p>@endif
+                    <a href="{{ route('campaigns.show', $campaign->slug) }}" class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#0f766e]">Lihat program <x-ti name="arrow-right" class="h-4 w-4" /></a>
+                </div>
+            </article>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+@if(isset($branches) && $branches->isNotEmpty())
+<section class="bg-[#eef7f3] py-14">
+    <div class="mx-auto max-w-[1180px] px-5 sm:px-8">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <h2 class="font-display text-2xl font-semibold tracking-[-0.03em] text-[#0b2a25]">Apotek kami</h2>
+                <p class="mt-2 text-sm text-[#52645f]">Kunjungi cabang terdekat atau lihat informasi layanan tiap outlet.</p>
+            </div>
+        </div>
+        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach($branches as $branch)
+            <a href="{{ route('branches.show', $branch->slug) }}" class="rounded-2xl border border-[#cfe3dc] bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#0f766e]">
+                <div class="flex items-start gap-3">
+                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#e4f4ee] text-[#0f766e]"><x-ti name="building-store" class="h-5 w-5" /></span>
+                    <div class="min-w-0">
+                        <h3 class="font-display text-lg font-semibold text-[#0b2a25]">{{ $branch->name }}</h3>
+                        @if($branch->address)<p class="mt-1 text-sm text-[#52645f]">{{ \Illuminate\Support\Str::limit($branch->address, 80) }}</p>@endif
+                        @if($branch->opening_hours)<p class="mt-1 text-xs font-medium text-[#0f766e]">{{ $branch->opening_hours }}</p>@endif
+                    </div>
+                </div>
+            </a>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
 @if($faqs->isNotEmpty())
 <section id="faq" class="bg-white py-20 sm:py-24">
     <div class="mx-auto grid max-w-[1180px] gap-10 px-5 sm:px-8 lg:grid-cols-[.8fr_1.2fr] lg:gap-16">
@@ -315,6 +409,55 @@
 </section>
 @endif
 
+<section id="kontak" class="border-t border-[#dbe8e3] bg-[#f6faf8] py-20 sm:py-24">
+    <div class="mx-auto grid max-w-[1180px] gap-10 px-5 sm:px-8 lg:grid-cols-[.85fr_1.15fr] lg:gap-16">
+        <div class="landing-reveal">
+            <h2 class="font-display text-3xl font-semibold tracking-[-0.035em] text-[#0b2a25] sm:text-[2.3rem] sm:leading-[1.1]">{{ $settings['contact_title'] ?? 'Ada pertanyaan untuk apotek kami?' }}</h2>
+            <p class="mt-4 max-w-sm text-base leading-7 text-[#52645f]">{{ $settings['contact_subtitle'] ?? '' }}</p>
+            <ul class="mt-6 space-y-2.5 text-sm text-[#52645f]">
+                @if(!empty($settings['contact_email']))<li><a class="inline-flex items-center gap-2 hover:text-[#0f766e]" href="mailto:{{ $settings['contact_email'] }}"><x-ti name="mail" class="h-4 w-4 text-[#0f766e]" />{{ $settings['contact_email'] }}</a></li>@endif
+                @if(!empty($settings['contact_phone']))<li class="inline-flex items-center gap-2"><x-ti name="phone" class="h-4 w-4 text-[#0f766e]" />{{ $settings['contact_phone'] }}</li>@endif
+                @if(!empty($settings['contact_address']))<li class="flex items-start gap-2"><x-ti name="map-pin" class="mt-0.5 h-4 w-4 shrink-0 text-[#0f766e]" /><span>{{ $settings['contact_address'] }}</span></li>@endif
+            </ul>
+        </div>
+        <div class="landing-reveal">
+            @if(session('success'))
+            <div class="mb-4 rounded-xl border border-[#b9ddcf] bg-[#e6f4ee] px-4 py-3 text-sm font-medium text-[#0b5f59]">{{ session('success') }}</div>
+            @endif
+            @if($errors->any())
+            <div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first() }}</div>
+            @endif
+            <form method="POST" action="{{ route('contact.submit') }}" class="rounded-2xl border border-[#dbe8e3] bg-white p-6">
+                @csrf
+                <input type="text" name="website" value="" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="leadName" class="mb-1.5 block text-sm font-medium text-[#12312c]">Nama *</label>
+                        <input id="leadName" name="name" value="{{ old('name') }}" required maxlength="120" class="w-full rounded-xl border border-[#cfe0da] bg-[#f8fbfa] px-3.5 py-2.5 text-sm text-[#12312c] outline-none focus:border-[#0f766e]">
+                    </div>
+                    <div>
+                        <label for="leadPhone" class="mb-1.5 block text-sm font-medium text-[#12312c]">Telepon / WhatsApp</label>
+                        <input id="leadPhone" name="phone" value="{{ old('phone') }}" maxlength="30" class="w-full rounded-xl border border-[#cfe0da] bg-[#f8fbfa] px-3.5 py-2.5 text-sm text-[#12312c] outline-none focus:border-[#0f766e]">
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <label for="leadEmail" class="mb-1.5 block text-sm font-medium text-[#12312c]">Email</label>
+                    <input id="leadEmail" type="email" name="email" value="{{ old('email') }}" maxlength="200" class="w-full rounded-xl border border-[#cfe0da] bg-[#f8fbfa] px-3.5 py-2.5 text-sm text-[#12312c] outline-none focus:border-[#0f766e]">
+                </div>
+                <div class="mt-4">
+                    <label for="leadSubject" class="mb-1.5 block text-sm font-medium text-[#12312c]">Subjek</label>
+                    <input id="leadSubject" name="subject" value="{{ old('subject') }}" maxlength="200" class="w-full rounded-xl border border-[#cfe0da] bg-[#f8fbfa] px-3.5 py-2.5 text-sm text-[#12312c] outline-none focus:border-[#0f766e]">
+                </div>
+                <div class="mt-4">
+                    <label for="leadMessage" class="mb-1.5 block text-sm font-medium text-[#12312c]">Pesan *</label>
+                    <textarea id="leadMessage" name="message" rows="4" required maxlength="3000" class="w-full rounded-xl border border-[#cfe0da] bg-[#f8fbfa] px-3.5 py-2.5 text-sm text-[#12312c] outline-none focus:border-[#0f766e]">{{ old('message') }}</textarea>
+                </div>
+                <button type="submit" class="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#0f766e] px-5 text-sm font-semibold text-white transition hover:bg-[#0b5f59]">Kirim Pesan <x-ti name="send" class="h-4 w-4" /></button>
+            </form>
+        </div>
+    </div>
+</section>
+
 <section class="relative overflow-hidden bg-[#0b2a25] py-16 text-white sm:py-20">
     <div class="pointer-events-none absolute -right-20 -top-24 h-[320px] w-[320px] rounded-full bg-[#0f766e]/50 blur-3xl"></div>
     <div class="pointer-events-none absolute -bottom-24 left-1/4 h-[260px] w-[260px] rounded-full bg-[#1b8f82]/30 blur-3xl"></div>
@@ -323,7 +466,7 @@
             <h2 class="font-display text-3xl font-semibold tracking-[-0.035em] sm:text-[2.5rem] sm:leading-[1.08]">{{ $settings['cta_title'] ?? '' }}</h2>
             <p class="mt-4 max-w-xl text-base leading-7 text-[#bdd8d0]">{{ $settings['cta_subtitle'] ?? '' }}</p>
         </div>
-        <a href="{{ $ctaPrimaryUrl }}" class="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-xl bg-[#e4f4ee] px-6 text-sm font-semibold text-[#0b2a25] transition hover:bg-white active:translate-y-px">
+        <a href="{{ $trackedCtaUrl }}" class="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-xl bg-[#e4f4ee] px-6 text-sm font-semibold text-[#0b2a25] transition hover:bg-white active:translate-y-px">
             {{ $ctaPrimaryLabel }}
             <x-ti name="arrow-right" class="h-4 w-4" />
         </a>
