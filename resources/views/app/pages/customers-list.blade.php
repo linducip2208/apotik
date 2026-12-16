@@ -16,7 +16,6 @@
         <p class="page-subtitle">Your customer directory with spend, visit frequency and loyalty status.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-light" href="/app/customer-groups"><i class="bi bi-diagram-3"></i>Segments</a>
         <a class="btn btn-primary" href="/app/customer-create"><i class="bi bi-person-plus"></i>Add customer</a>
     </div>
 </div>
@@ -101,8 +100,8 @@
                 <tr>
                     <td><div class="cell-user"><span class="avatar">{{ strtoupper(substr($c->name,0,1)) }}</span><div><a class="cell-title" href="/app/customer-details?id={{ $c->id }}">{{ $c->name }}</a><span class="cell-sub">#{{ $c->id }}</span></div></div></td>
                     <td>{{ $c->email ?? '—' }}<small class="d-block text-muted">{{ $c->phone ?? '—' }}</small></td>
-                    <td>{{ $c->customerGroup->name ?? '—' }}</td>
-                    <td>{{ $c->membershipTier->name ?? '—' }}</td>
+                    <td>{{ '�' ?? '—' }}</td>
+                    <td>{{ '�' ?? '—' }}</td>
                     <td class="table-num">{{ number_format($c->orders_count ?? 0) }}</td>
                     <td class="table-num fw-semibold">{{ tillora_rp($c->spent_total ?? 0) }}</td>
                     <td class="table-num">{{ number_format($c->total_points ?? 0) }}</td>

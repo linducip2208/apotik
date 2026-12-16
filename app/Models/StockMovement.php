@@ -16,7 +16,7 @@ class StockMovement extends Model
     protected $fillable = [
         'product_id', 'product_variant_id', 'outlet_id',
         'type', 'quantity', 'reference_type', 'reference_id', 'notes',
-        'batch_number', 'expired_date',
+        'batch_number', 'expired_date', 'batch_id', 'unit_cost',
     ];
 
     protected function casts(): array
@@ -27,7 +27,13 @@ class StockMovement extends Model
             'outlet_id' => 'integer',
             'reference_id' => 'integer',
             'quantity' => 'integer',
+            'unit_cost' => 'decimal:2',
         ];
+    }
+
+    public function batch(): BelongsTo
+    {
+        return $this->belongsTo(ProductBatch::class, 'batch_id');
     }
 
     public function product(): BelongsTo

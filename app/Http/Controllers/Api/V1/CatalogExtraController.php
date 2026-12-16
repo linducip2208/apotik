@@ -6,7 +6,6 @@ use App\Http\Controllers\Api\V1\Concerns\ShopApi;
 use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use App\Models\Expense;
-use App\Models\Shift;
 use App\Models\Unit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -177,17 +176,5 @@ class CatalogExtraController extends Controller
         ]);
 
         return response()->json(['data' => $expense], 201);
-    }
-
-    public function shifts(Request $request): JsonResponse
-    {
-        $request->validate(['per_page' => 'nullable|integer|min:1']);
-
-        $query = Shift::with('outlet')
-            ->where('user_id', $request->user()->id)
-            ->whereIn('outlet_id', $this->outletIds($request))
-            ->latest();
-
-        return $this->envelope($query->paginate($this->perPage($request)));
     }
 }

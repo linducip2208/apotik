@@ -7,7 +7,7 @@
                         <nav aria-label="Breadcrumb">
                             <ol class="breadcrumb">
                                 <li class="breadcrumb-item"><a href="/app"><i class="bi bi-house-door"></i> Home</a></li>
-                                <li class="breadcrumb-item"><a href="/app/inventory-overview">Inventory</a></li>
+                                <li class="breadcrumb-item"><a href="/app/pharmacy/inventory">Inventory</a></li>
                                 <li class="breadcrumb-item active" aria-current="page">Unit conversions</li>
                             </ol>
                         </nav>
@@ -41,7 +41,7 @@
                                     <td class="table-num">1 {{ $c->fromUnit->code ?? '' }} = {{ $c->conversion_rate }} {{ $c->toUnit->code ?? '' }}</td>
                                     <td>
                                         @if($c->product)
-                                        <a class="cell-title" href="/app/product-details?id={{ $c->product->id }}">{{ $c->product->name }}</a><span class="cell-sub">{{ $c->product->sku }}</span>
+                                        <a class="cell-title" href="/app/pharmacy/medicines">{{ $c->product->name }}</a><span class="cell-sub">{{ $c->product->sku }}</span>
                                         @else
                                         <span class="text-muted">Semua produk</span>
                                         @endif

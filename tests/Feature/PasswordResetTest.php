@@ -36,7 +36,7 @@ class PasswordResetTest extends TestCase
         $this->assertTrue(Hash::check('barupassword123', $user->fresh()->password));
 
         $this->post('/login', ['email' => $user->email, 'password' => 'barupassword123'])
-            ->assertRedirect('/app');
+            ->assertRedirect('/app/pharmacy');
     }
 
     public function test_email_tak_terdaftar_tetap_respons_generik(): void

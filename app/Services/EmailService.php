@@ -14,7 +14,7 @@ class EmailService
     public function __construct()
     {
         $this->provider = Provider::where('type', 'email')
-            ->where('active', true)
+            ->where('is_active', true)
             ->first();
     }
 

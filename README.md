@@ -1,6 +1,6 @@
-# POS Retail
+# Pharma POS - POS Apotik
 
-**Sistem Point of Sale untuk Toko Ritel** — aplikasi kasir + admin Tillora terintegrasi untuk mengelola toko ritel modern.
+**Aplikasi apotek (Pharma POS)** — POS Farmasi + admin Tillora terintegrasi untuk batch/lot FEFO, resep, racikan, pembelian, retur, dan laporan keuangan apotek. Modul retail tidak terpakai sudah dihapus (2026-12-16); yang tersisa adalah modul farmasi + data bersama (pelanggan, supplier, PO, transfer stok, konversi satuan, toko, pengguna/role).
 
 ![Laravel](https://img.shields.io/badge/Laravel-13.x-FF2D20?logo=laravel)
 ![PHP](https://img.shields.io/badge/PHP-8.3+-777BB4?logo=php)
@@ -13,21 +13,27 @@
 
 ## Overview
 
-POS Retail adalah sistem manajemen toko ritel lengkap yang mencakup:
+Aplikasi apotek berbasis Laravel + Tillora untuk operasional apotek multi-outlet:
 
-- **Admin Panel (Web)** — dashboard, manajemen produk, stok, customer, supplier, laporan
-- **Kasir App (Android / Flutter)** — scan barcode, transaksi, cetak struk, hold order
-- **Multi-Outlet** — kelola banyak cabang dari satu dashboard
-- **CRM & Loyalty** — poin, membership tier, reward otomatis
-- **Supplier & Purchasing** — purchase order, penerimaan barang, hutang supplier
+- **Admin Panel (Web)** — dashboard farmasi, katalog obat, batch/lot, resep, racikan, inventaris, pembelian/GRN, retur batch, keuangan, laporan & ekspor
+- **POS Farmasi** — checkout FEFO, validasi resep terverifikasi apoteker, pembayaran, struk
+- **Multi-Outlet** — kelola cabang, transfer stok batch, perbandingan performa cabang
+- **Pengadaan** — supplier, purchase order, permintaan pembelian, penerimaan barang berbatch, write-off
+- **Data Bersama** — pelanggan, supplier, toko/outlet, satuan & konversi, metode pembayaran, pengguna & role
+- **API v1** — `/api/v1/pharmacy/*` + endpoint bersama untuk integrasi mobile
 
-> **Kasir App (Flutter):** source code aplikasi kasir Android berada di repo terpisah
-> [`posretailflutter`](https://github.com/linducip2208/posretailflutter),
-> terhubung ke backend ini lewat **API v1** (`/api/v1`).
-> Kontrak endpoint didokumentasikan di [`docs/API.md`](docs/API.md).
+### Modul Farmasi (Pharma POS v1.0)
+
+Batch/lot + FEFO, expiry guard, resep (verifikasi apoteker, penyerahan parsial, dokumen privat), racikan,
+penerimaan PO berbatch, retur batch-aware, supplier return batch-aware, HPP batch, laporan keuangan/BEP,
+laporan obat terkontrol, export PDF/Excel, POS Farmasi, notifikasi expiry, dan role `apoteker`.
+
+- UI: `/app/pharmacy` (dashboard 17 modul, POS, obat, batch, inventory, purchases, resep, racikan, retur, keuangan, laporan, cabang, settings).
+- API: `/api/v1/pharmacy/*`; lihat [`docs/API_DOCUMENTATION.md`](docs/API_DOCUMENTATION.md) dan kontrak OpenAPI [`docs/openapi-pharmacy.yaml`](docs/openapi-pharmacy.yaml).
+- Arsitektur/workflow: [`docs/PHARMACY_ARCHITECTURE.md`](docs/PHARMACY_ARCHITECTURE.md), [`docs/INVENTORY_FEFO.md`](docs/INVENTORY_FEFO.md), [`docs/PRESCRIPTION_WORKFLOW.md`](docs/PRESCRIPTION_WORKFLOW.md), [`docs/COMPOUNDING_WORKFLOW.md`](docs/COMPOUNDING_WORKFLOW.md), [`docs/FINANCIAL_LOGIC.md`](docs/FINANCIAL_LOGIC.md).
+- Status/bloker jujur: [`docs/TASK_LEDGER.md`](docs/TASK_LEDGER.md) & [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
 
 ---
-
 ## Tech Stack
 
 | Layer | Teknologi |
@@ -46,7 +52,7 @@ POS Retail adalah sistem manajemen toko ritel lengkap yang mencakup:
 
 ```bash
 # 1. Clone repository
-git clone <repo-url> pos-retail
+git clone <repo-url> posapotek
 cd pos-retail
 
 # 2. Install dependencies
@@ -60,7 +66,7 @@ php artisan key:generate
 
 # 4. Edit .env — set database credentials
 # DB_CONNECTION=mysql
-# DB_DATABASE=pos_retail
+# DB_DATABASE=apotik
 # DB_USERNAME=root
 # DB_PASSWORD=
 
@@ -88,64 +94,29 @@ notifikasi memakai `App\Notifications\OperationalAlert`).
 
 ---
 
-## Features
+## Features Utama
 
-### Kasir / Point of Sale
-- Barcode scanner (via kamera / Bluetooth barcode gun)
-- Keranjang belanja dengan hold & recall transaksi
-- Multiple payment methods (tunai, QRIS, kartu, split payment)
-- Diskon per item & per transaksi (percentage / nominal)
-- Cetak struk thermal (ESC/POS) via Bluetooth / Wi-Fi
-- Refund & return transaksi
+### Farmasi & POS
+- POS Farmasi (`/app/pharmacy/pos`): keranjang, validasi resep terverifikasi, alokasi batch FEFO, pembayaran, struk.
+- Katalog obat dengan klasifikasi (bebas/keras/narkotika/psikotropika/prekursor), bentuk sediaan, satuan dasar, min/maks stok.
+- Batch/lot: stok tersedia, karantina/recall/expired/damaged, penyesuaian stok, expiry alert terjadwal, notifikasi database.
+- Resep: verifikasi/tolak apoteker, penyerahan parsial, refill, dokumen privat (PDF/JPG/PNG).
+- Racikan/compounding: verifikasi, dispense idempoten, konsumsi bahan FEFO, label cetak.
+- Retur penjualan batch-aware + karantina; retur supplier batch-aware; pembatalan order memulihkan batch.
+- Pembelian & penerimaan barang berbatch (parsial/idempoten), permintaan pembelian, transfer stok batch antar outlet, write-off.
+- Keuangan farmasi: omzet neto, HPP batch, laba kotor/bersih, valuasi stok, kerugian expired, break-even, profitabilitas, cabang.
+- Laporan obat terkontrol + ekspor PDF/Excel.
+- Data bersama: pelanggan, supplier, toko/outlet, satuan & konversi, metode pembayaran, pengguna, role & permission.
+- Multi-outlet dengan isolasi akses per outlet; role `apoteker` dan permission group `farmasi`.
+- White-label branding + license pairing (`/__pair`, `license:status`).
 
-### Manajemen Produk & Inventori
-- Master produk dengan variant (warna, ukuran, SKU)
-- Barcode generation & print
-- Kategori & brand management
-- Unit of measure (pcs, box, kg, liter, dll.)
-- Stok multi-outlet dengan transfer antar gudang/cabang
-- Stock opname periodik dengan approval
-- Low stock alert otomatis
-- Stock movement log (in, out, transfer, adjustment)
-
-### Customer & Loyalty
-- Database customer dengan riwayat transaksi
-- Customer grouping (member, reseller, wholesale)
-- Poin otomatis per transaksi
-- Membership tier (Silver, Gold, Platinum)
-- Loyalty reward redemption
-- Customer communication log
-
-### Supplier & Purchasing
-- Supplier database dengan kontak & terms
-- Purchase order workflow
-- Penerimaan barang (goods receipt)
-- Hutang supplier tracking
-- Supplier performance report
-
-### Multi-Outlet
-- Kelola banyak outlet / cabang dalam satu sistem
-- Dashboard per outlet & konsolidasi
-- Transfer stok antar outlet
-- Perbandingan performa outlet
-
-### Laporan
-- Laporan penjualan harian / mingguan / bulanan
-- Best seller & slow moving products
-- Profit margin per produk / kategori
-- Laporan kasir (shift summary)
-- Laporan stok & stock opname
-- Export PDF & Excel
-
-### Role-Based Access Control
-- Owner — full access + dashboard konsolidasi
-- Manager — kelola stok, harga, supplier, laporan
-- Admin — input data master, kelola customer
-- Kasir — POS transaksi saja (terbatas)
-- Setiap aksi tercatat di audit log
+> Catatan cleanup 2026-12-16: modul retail (website/CMS/blog, promo/loyalty, marketplace/delivery,
+> bahan baku/perakitan/konsinyasi, POS retail, shift/absensi, split bill) sudah dihapus dari kode,
+> route, view, model, test, dan data master/transaksi retail di DB runtime `apotik`.
+> Suite aktif: **169 test / 971 assertions PASS (SQLite dan MySQL 8.4 DB sementara)**; PostgreSQL belum dijalankan
+> ulang setelah cleanup. Lihat `docs/TASK_LEDGER.md` dan `docs/TEST_REPORT.md`.
 
 ---
-
 ## Documentation
 
 | Dokumen | Path |
@@ -154,7 +125,7 @@ notifikasi memakai `App\Notifications\OperationalAlert`).
 | Entity Relationship Diagram | [docs/ERD.md](docs/ERD.md) |
 | Architecture Guide | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Deployment Guide | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
-| API Documentation | [`docs/API.md`](docs/API.md) + UI di `/docs/api` |
+| API Documentation | [`docs/API_DOCUMENTATION.md`](docs/API_DOCUMENTATION.md) + [`docs/openapi-pharmacy.yaml`](docs/openapi-pharmacy.yaml) |
 
 ---
 
@@ -186,27 +157,14 @@ Lihat panduan deployment lengkap di [DEPLOYMENT.md](DEPLOYMENT.md) untuk:
 
 ## Scheduler / Automation
 
-Didefinisikan di `routes/console.php` (cron `* * * * * php artisan schedule:run` atau Supervisor `schedule:work` — lihat [DEPLOYMENT.md](DEPLOYMENT.md)):
+Didefinisikan di `routes/console.php` (cron `* * * * * php artisan schedule:run` atau Supervisor `schedule:work`):
 
 | Command | Schedule | Deskripsi |
 |---------|----------|-----------|
-| `pos:send-notifications` | Setiap 5 menit | Kirim notifikasi pending dari queue |
-| `pos:update-promos` | Setiap jam | Aktivasi/nonaktivasi promo & voucher sesuai periode |
-| `pos:escalate-overdue` | Setiap jam | Eskalasi order lewat jatuh tempo (tandai batal) |
-| `pos:backup-database` | Harian 02:00 | mysqldump ke `storage/backups` (file `.sql`, retensi 30 file) |
-| `seo:indexnow` | Harian 02:45 | Submit URL ke IndexNow (Bing, Yandex, dll) |
-| `pos:cloud-backup` | Harian 03:00 | Backup database + upload ke cloud storage (S3/DigitalOcean Spaces) |
-| `seo:google-index` | Harian 03:00 | Notifikasi Google Indexing API untuk URL yang berubah |
-| `pos:archive-data` | Harian 04:00 | Arsip/purge audit log & notifikasi lama |
-| `pos:check-expiry` | Harian 06:00 | Cek tanggal kedaluwarsa produk + kirim alert |
-| `pos:auto-po` | Harian 07:00 | Auto-generate purchase order untuk produk di bawah stok minimum |
-| `pos:send-daily-report` | Harian 07:00 | Ringkasan laporan harian + file XLSX |
-| `pos:send-reminders` | Harian 08:00 | Reminder stok menipis & order pending |
-| `pos:birthday-rewards` | Harian 08:30 | Poin loyalty untuk pelanggan yang ulang tahun |
-| `sanctum:prune-expired` | Harian 01:30 | Hapus token API kedaluwarsa (>24 jam) |
+| `pharmacy:expiry-alerts --notify` | Harian 06:05 | Tandai batch expired, kirim notifikasi database ke owner/apoteker |
+| `sanctum:prune-expired --hours=24` | Harian 01:30 | Hapus token API kedaluwarsa |
 
 ---
-
 ## License
 
 Proprietary. Source code dilindungi License v3 (whitelabel.co.id).

@@ -6,7 +6,7 @@
     <div>
         <nav aria-label="Breadcrumb"><ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="/app"><i class="bi bi-house-door"></i> Home</a></li>
-            <li class="breadcrumb-item"><a href="/app/supplier-returns">Retur Supplier</a></li>
+            <li class="breadcrumb-item"><a href="/app/pharmacy/purchases">Pembelian</a></li>
             <li class="breadcrumb-item active" aria-current="page">Baru</li>
         </ol></nav>
         <h1 class="page-title">Buat retur supplier</h1>
@@ -51,14 +51,14 @@
         <h6 class="mt-4 mb-2">Rincian barang</h6>
         <div class="table-responsive">
             <table class="table align-middle">
-                <thead><tr><th style="min-width:220px;">Produk *</th><th style="width:140px;">Qty *</th><th style="width:180px;">Harga (Rp) *</th><th style="width:48px;"></th></tr></thead>
+                <thead><tr><th style="min-width:220px;">Produk *</th><th style="width:230px;">Batch (opsional)</th><th style="width:140px;">Qty *</th><th style="width:180px;">Harga (Rp) *</th><th style="width:48px;"></th></tr></thead>
                 <tbody id="srRows"></tbody>
             </table>
         </div>
         <div class="d-flex gap-2 align-items-center">
             <button type="button" class="btn btn-light btn-sm" id="srAdd"><i class="bi bi-plus-lg"></i>Tambah baris</button>
             <span class="ms-auto d-flex gap-2">
-                <a href="/app/supplier-returns" class="btn btn-light">Batal</a>
+                <a href="/app/pharmacy/purchases" class="btn btn-light">Batal</a>
                 <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i>Simpan draft</button>
             </span>
         </div>
@@ -78,10 +78,16 @@
 
 @push('scripts')
 @php($__srProducts = $products->map(fn($p) => ['id' => $p->id, 'label' => $p->name]))
-@php($__srOld = old('items', [['product_id' => '', 'quantity' => '', 'unit_price' => '']]))
+@php($__srBatches = $batchesByProduct->map(fn($rows) => $rows->map(fn($b) => [
+    'id' => $b->id,
+    'product_id' => $b->product_id,
+    'label' => $b->batch_number.' · exp '.$b->expiry_date?->toDateString().' · sisa '.rtrim(rtrim(number_format((float)$b->quantity_available, 3, ',', '.'), '0'), ','),
+])->values()->all()))
+@php($__srOld = old('items', [['product_id' => '', 'quantity' => '', 'unit_price' => '', 'batch_id' => '']]))
 <script>
 (function(){
   var products = @json($__srProducts);
+  var batches = @json($__srBatches);
   var old = @json($__srOld);
   var tbody = document.getElementById('srRows');
   function opts(sel){
@@ -89,10 +95,17 @@
     products.forEach(function(p){ h += '<option value="' + p.id + '"' + (String(p.id) === String(sel) ? ' selected' : '') + '>' + p.label + '</option>'; });
     return h;
   }
+  function batchOpts(productId, selected){
+    var list = batches[productId] || [];
+    var h = '<option value="">— Tanpa batch / non-batch —</option>';
+    list.forEach(function(b){ h += '<option value="' + b.id + '"' + (String(b.id) === String(selected) ? ' selected' : '') + '>' + b.label + '</option>'; });
+    return h;
+  }
   function add(d){
     d = d || {};
     var tr = document.createElement('tr');
     tr.innerHTML = '<td><select class="form-select form-select-sm s-p">' + opts(d.product_id) + '</select></td>'
+      + '<td><select class="form-select form-select-sm s-b">' + batchOpts(d.product_id, d.batch_id) + '</select></td>'
       + '<td><input type="number" min="1" max="100000" step="1" class="form-control form-control-sm text-end s-q" value="' + (d.quantity || '') + '"></td>'
       + '<td><input type="number" min="0" step="0.01" class="form-control form-control-sm text-end s-h" value="' + (d.unit_price || '') + '"></td>'
       + '<td><button type="button" class="btn btn-ghost btn-sm text-danger s-del" title="Hapus"><i class="bi bi-trash"></i></button></td>';
@@ -102,10 +115,17 @@
   function renumber(){
     Array.prototype.forEach.call(tbody.rows, function(tr, i){
       tr.querySelector('.s-p').name = 'items[' + i + '][product_id]';
+      tr.querySelector('.s-b').name = 'items[' + i + '][batch_id]';
       tr.querySelector('.s-q').name = 'items[' + i + '][quantity]';
       tr.querySelector('.s-h').name = 'items[' + i + '][unit_price]';
     });
   }
+  tbody.addEventListener('change', function(e){
+    if (e.target.classList.contains('s-p')) {
+      var tr = e.target.closest('tr');
+      tr.querySelector('.s-b').innerHTML = batchOpts(e.target.value, '');
+    }
+  });
   document.getElementById('srAdd').addEventListener('click', function(){ add(); });
   tbody.addEventListener('click', function(e){
     var b = e.target.closest('.s-del');

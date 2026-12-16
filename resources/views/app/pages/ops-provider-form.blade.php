@@ -6,7 +6,7 @@
     <div>
         <nav aria-label="Breadcrumb"><ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="/app"><i class="bi bi-house-door"></i> Home</a></li>
-            <li class="breadcrumb-item"><a href="/app/providers">Provider</a></li>
+            <li class="breadcrumb-item"><a href="/app/pharmacy/settings">Pengaturan</a></li>
             <li class="breadcrumb-item active" aria-current="page">{{ $provider->exists ? 'Ubah' : 'Baru' }}</li>
         </ol></nav>
         <h1 class="page-title">{{ $provider->exists ? 'Ubah provider' : 'Tambah provider' }}</h1>
@@ -88,7 +88,7 @@
         </div>
         <div class="mt-3 d-flex gap-2">
             <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i>Simpan</button>
-            <a href="/app/providers" class="btn btn-light">Batal</a>
+            <a href="/app/pharmacy/settings" class="btn btn-light">Batal</a>
         </div>
     </form>
 </div></div>

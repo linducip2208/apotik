@@ -24,7 +24,7 @@ class WhatsAppService
     public function __construct()
     {
         $this->provider = Provider::where('type', 'whatsapp')
-            ->where('active', true)
+            ->where('is_active', true)
             ->first();
 
         $this->apiFormat = $this->provider?->api_format ?? 'generic';

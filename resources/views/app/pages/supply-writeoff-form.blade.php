@@ -6,7 +6,7 @@
     <div>
         <nav aria-label="Breadcrumb"><ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="/app"><i class="bi bi-house-door"></i> Home</a></li>
-            <li class="breadcrumb-item"><a href="/app/stock-adjustments">Penyesuaian</a></li>
+            <li class="breadcrumb-item"><a href="/app/pharmacy/inventory">Inventaris</a></li>
             <li class="breadcrumb-item active" aria-current="page">Write-off</li>
         </ol></nav>
         <h1 class="page-title">Catat write-off</h1>
@@ -65,7 +65,7 @@
         </div>
         <div class="mt-3 d-flex gap-2">
             <button type="submit" class="btn btn-danger" onclick="return confirm('Catat write-off? Stok langsung berkurang dan tidak bisa dibatalkan.')"><i class="bi bi-check-lg"></i>Catat write-off</button>
-            <a href="/app/stock-adjustments" class="btn btn-light">Batal</a>
+            <a href="/app/pharmacy/inventory" class="btn btn-light">Batal</a>
         </div>
     </form>
 </div></div>

@@ -199,11 +199,6 @@ class User extends Authenticatable implements CanResetPasswordContract
         return $this->hasMany(StockTransfer::class);
     }
 
-    public function attendances(): HasMany
-    {
-        return $this->hasMany(Attendance::class);
-    }
-
     public function employeeOrders(): HasMany
     {
         return $this->hasMany(Order::class, 'employee_id');

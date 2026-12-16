@@ -1,5 +1,7 @@
 # Arsitektur Sistem POS Retail
 
+> **EXTENSION FARMASI (2026-12-15):** Arsitektur Pharma POS v1.0 di atas codebase ini didokumentasikan di [`docs/PHARMACY_ARCHITECTURE.md`](PHARMACY_ARCHITECTURE.md), beserta `DATABASE_SCHEMA.md`, `INVENTORY_FEFO.md`, `PRESCRIPTION_WORKFLOW.md`, `COMPOUNDING_WORKFLOW.md`, `FINANCIAL_LOGIC.md`, dan `API_DOCUMENTATION.md`. Dokumen di bawah adalah arsitektur retail historis (pra-v2.13.0).
+
 > **DOKUMEN HISTORIS** — menggambarkan arsitektur era panel Filament (pra-v2.13.0).
 > Panel, provider, dan paket composer Filament sudah dihapus penuh; UI tunggal
 > kini Tillora (`/app`). Jangan dipakai sebagai referensi implementasi berjalan;

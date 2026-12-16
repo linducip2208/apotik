@@ -97,7 +97,7 @@ class MasterDataAppTest extends TestCase
 
     public function test_nav_memuat_master_data(): void
     {
-        $html = $this->actingAs($this->owner())->get('/app')->content();
+        $html = $this->actingAs($this->owner())->get('/app/pharmacy')->content();
         foreach (['/app/master/categories', '/app/master/brands', '/app/master/units', '/app/master/payment-methods'] as $needle) {
             $this->assertStringContainsString($needle, $html);
         }

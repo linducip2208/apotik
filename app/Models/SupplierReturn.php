@@ -70,7 +70,27 @@ class SupplierReturn extends Model
         }
 
         DB::transaction(function () {
+            $inventory = app(\App\Services\Pharmacy\BatchInventoryService::class);
             foreach ($this->items as $item) {
+                if ($item->batch_id) {
+                    $batch = \App\Models\ProductBatch::withoutGlobalScope(\App\Scopes\OutletScope::class)
+                        ->where('id', $item->batch_id)->lockForUpdate()->first();
+                    if (! $batch || (int) $batch->outlet_id !== (int) $this->outlet_id
+                        || (int) $batch->product_id !== (int) $item->product_id) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'items' => 'Batch retur supplier tidak valid untuk produk/outlet ini.',
+                        ]);
+                    }
+                    $inventory->adjustBatch(
+                        $batch,
+                        -(int) $item->quantity,
+                        'supplier_return',
+                        'Retur supplier #'.$this->return_number,
+                        $this->user_id
+                    );
+                    continue;
+                }
+
                 Product::where('id', $item->product_id)->decrement('current_stock', $item->quantity);
 
                 StockMovement::create([

@@ -78,6 +78,16 @@ class RolePermissionSeeder extends Seeder
         ['name' => 'Edit Integrasi', 'slug' => 'edit-integrasi', 'group' => 'integrasi'],
         ['name' => 'Hapus Integrasi', 'slug' => 'delete-integrasi', 'group' => 'integrasi'],
 
+        // Farmasi
+        ['name' => 'Lihat Farmasi', 'slug' => 'view-farmasi', 'group' => 'farmasi'],
+        ['name' => 'Buat Farmasi', 'slug' => 'create-farmasi', 'group' => 'farmasi'],
+        ['name' => 'Edit Farmasi', 'slug' => 'edit-farmasi', 'group' => 'farmasi'],
+        ['name' => 'Hapus Farmasi', 'slug' => 'delete-farmasi', 'group' => 'farmasi'],
+        ['name' => 'Verifikasi Resep', 'slug' => 'verify-prescription', 'group' => 'farmasi'],
+        ['name' => 'Serahkan Resep', 'slug' => 'dispense-prescription', 'group' => 'farmasi'],
+        ['name' => 'Verifikasi Racikan', 'slug' => 'verify-compounding', 'group' => 'farmasi'],
+        ['name' => 'Serahkan Racikan', 'slug' => 'dispense-compounding', 'group' => 'farmasi'],
+
         // Sistem
         ['name' => 'Lihat Sistem', 'slug' => 'view-sistem', 'group' => 'sistem'],
         ['name' => 'Buat Sistem', 'slug' => 'create-sistem', 'group' => 'sistem'],
@@ -130,7 +140,22 @@ class RolePermissionSeeder extends Seeder
                     'view-marketing', 'create-marketing', 'edit-marketing',
                     'view-website', 'create-website', 'edit-website',
                     'view-sistem', 'edit-sistem',
+                    'view-farmasi', 'create-farmasi', 'edit-farmasi', 'delete-farmasi',
+                    'verify-prescription', 'dispense-prescription',
+                    'verify-compounding', 'dispense-compounding',
                     'pos-access', 'dashboard-access',
+                ],
+            ],
+            'apoteker' => [
+                'name' => 'Apoteker',
+                'description' => 'Apoteker — verifikasi resep/racikan dan penyerahan obat',
+                'is_system' => true,
+                'permissions' => [
+                    'view-farmasi', 'create-farmasi', 'edit-farmasi',
+                    'verify-prescription', 'dispense-prescription',
+                    'verify-compounding', 'dispense-compounding',
+                    'view-inventori', 'view-transaksi', 'pos-access',
+                    'dashboard-access',
                 ],
             ],
             'admin' => [
@@ -149,6 +174,7 @@ class RolePermissionSeeder extends Seeder
                     'view-marketing',
                     'view-website',
                     'view-sistem',
+                    'view-farmasi', 'create-farmasi', 'dispense-prescription',
                     'pos-access', 'dashboard-access',
                 ],
             ],

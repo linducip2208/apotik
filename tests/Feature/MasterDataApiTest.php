@@ -8,7 +8,6 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Outlet;
 use App\Models\Permission;
-use App\Models\RawMaterial;
 use App\Models\Role;
 use App\Models\Supplier;
 use App\Models\Unit;
@@ -155,38 +154,6 @@ class MasterDataApiTest extends TestCase
 
         $this->actingAs($this->kasir, 'api');
         $this->putJson('/api/v1/suppliers/'.$supplier->id, ['phone' => '0811'])
-            ->assertForbidden();
-    }
-
-    public function test_bahan_baku_bisa_update(): void
-    {
-        $this->actingAs($this->owner, 'api');
-
-        $unit = Unit::create(['name' => 'Kilogram', 'code' => 'KG']);
-        $created = $this->postJson('/api/v1/raw-materials', [
-            'name' => 'Gula Pasir', 'code' => 'RM-GULA',
-            'outlet_id' => $this->outlet->id, 'unit_id' => $unit->id,
-            'current_stock' => 50, 'min_stock' => 5,
-        ])->assertCreated()->json('data');
-
-        $updated = $this->putJson('/api/v1/raw-materials/'.$created['id'], [
-            'current_stock' => 75,
-        ])->assertOk()->json('data');
-        $this->assertEquals(75, (float) $updated['current_stock']);
-
-        // Kode duplikat milik record lain ditolak
-        $this->postJson('/api/v1/raw-materials', [
-            'name' => 'Gula Batu', 'code' => 'RM-GULA',
-            'outlet_id' => $this->outlet->id, 'unit_id' => $unit->id,
-        ])->assertStatus(422);
-
-        // Tanpa code/unit kini 422 (bukan 500)
-        $this->postJson('/api/v1/raw-materials', [
-            'name' => 'Tanpa Kode', 'outlet_id' => $this->outlet->id,
-        ])->assertStatus(422);
-
-        $this->actingAs($this->kasir, 'api');
-        $this->putJson('/api/v1/raw-materials/'.$created['id'], ['current_stock' => 1])
             ->assertForbidden();
     }
 

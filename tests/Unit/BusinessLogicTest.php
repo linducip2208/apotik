@@ -56,8 +56,11 @@ class BusinessLogicTest extends TestCase
         $this->assertNotNull($service);
     }
 
-    public function test_report_pdf_service_exists(): void
+    public function test_pharmacy_services_exist(): void
     {
-        $this->assertTrue(class_exists(\App\Services\ReportPdfService::class));
+        $this->assertTrue(class_exists(\App\Services\Pharmacy\BatchInventoryService::class));
+        $this->assertTrue(class_exists(\App\Services\Pharmacy\PrescriptionService::class));
+        $this->assertTrue(class_exists(\App\Services\Pharmacy\CompoundingService::class));
+        $this->assertTrue(class_exists(\App\Services\Pharmacy\PharmacyFinanceService::class));
     }
 }

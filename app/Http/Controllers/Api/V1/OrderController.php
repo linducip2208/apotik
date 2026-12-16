@@ -47,6 +47,9 @@ class OrderController extends Controller
             'items.*.unit_price' => 'nullable|numeric|min:0',
             'items.*.serial_numbers' => 'nullable|array|max:1000',
             'items.*.serial_numbers.*' => 'nullable|string|max:100',
+            'items.*.prescription_item_id' => 'nullable|integer|exists:prescription_items,id',
+            'items.*.unit_id' => 'nullable|integer|exists:units,id',
+            'prescription_id' => 'nullable|integer|exists:prescriptions,id',
             'customer_id' => 'nullable|exists:customers,id',
             'outlet_id' => 'required|exists:outlets,id',
             'order_type' => 'nullable|in:' . SystemSetting::getValidOrderTypeValues(),
@@ -95,6 +98,8 @@ class OrderController extends Controller
             'quantity' => (int) $i['quantity'],
             'discount_percent' => (float) ($i['discount_percent'] ?? 0),
             'serial_numbers' => $i['serial_numbers'] ?? [],
+            'prescription_item_id' => isset($i['prescription_item_id']) && $i['prescription_item_id'] ? (int) $i['prescription_item_id'] : null,
+            'unit_id' => isset($i['unit_id']) && $i['unit_id'] ? (int) $i['unit_id'] : null,
         ])->toArray();
 
         try {
@@ -102,6 +107,7 @@ class OrderController extends Controller
                 'client_uuid' => $clientUuid,
                 'outlet_id' => (int) $request->outlet_id,
                 'items' => $items,
+                'prescription_id' => $request->prescription_id ? (int) $request->prescription_id : null,
                 'payments' => $request->payments,
                 'customer_id' => $request->customer_id,
                 'employee_id' => $request->employee_id,

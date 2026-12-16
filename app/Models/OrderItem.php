@@ -11,9 +11,9 @@ class OrderItem extends Model
     use HasFactory;
 
     protected $fillable = [
-        'order_id', 'product_id', 'product_variant_id', 'serial_number',
+        'order_id', 'product_id', 'product_variant_id', 'prescription_item_id', 'serial_number',
         'quantity', 'unit_price', 'discount_percent',
-        'discount_amount', 'subtotal',
+        'discount_amount', 'subtotal', 'cogs_total',
     ];
 
     protected function casts(): array
@@ -27,7 +27,22 @@ class OrderItem extends Model
             'discount_percent' => 'decimal:2',
             'discount_amount' => 'decimal:2',
             'subtotal' => 'decimal:2',
+            'cogs_total' => 'decimal:2',
         ];
+    }
+
+    public function batchAllocations(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(OrderItemBatch::class);
+    }
+
+    public function effectiveCogs(): float
+    {
+        if ((float) $this->cogs_total > 0) {
+            return (float) $this->cogs_total;
+        }
+
+        return (float) ($this->product?->cost_price ?? 0) * (int) $this->quantity;
     }
 
     public function order(): BelongsTo

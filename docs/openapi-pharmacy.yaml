@@ -1,0 +1,642 @@
+openapi: 3.0.3
+info:
+  title: Pharma POS API v1 (Extension)
+  version: 1.0.0
+  description: |
+    Kontrak REST API farmasi pada aplikasi POS Retail/Pharma POS (Laravel 13).
+    Base URL: {APP_URL}/api/v1. Autentikasi memakai Bearer token Sanctum dari
+    `POST /login`. Semua endpoint farmasi memerlukan permission group `farmasi`
+    dan dibatasi ke outlet yang dapat diakses user (di luar akses → 403/404).
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: Auth
+  - name: Medicines
+  - name: Batches
+  - name: Prescriptions
+  - name: Compounding
+  - name: Procurement
+  - name: Reports
+  - name: OrdersReturns
+paths:
+  /login:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Login dan dapatkan Bearer token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+                device_name: { type: string }
+      responses:
+        '200':
+          description: Token + user
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /pharmacy/medicines:
+    get:
+      tags: [Medicines]
+      summary: Daftar obat (filter search, prescription_class, requires_prescription, batch_tracked, outlet_id)
+      parameters:
+        - { in: query, name: search, schema: { type: string } }
+        - { in: query, name: prescription_class, schema: { type: string } }
+        - { in: query, name: requires_prescription, schema: { type: boolean } }
+        - { in: query, name: batch_tracked, schema: { type: boolean } }
+        - { in: query, name: outlet_id, schema: { type: integer } }
+        - { in: query, name: page, schema: { type: integer } }
+        - { in: query, name: per_page, schema: { type: integer, maximum: 100 } }
+      responses:
+        '200': { description: Envelope daftar paginasi {data, meta} }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Medicines]
+      summary: Buat obat farmasi (permission create-farmasi)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MedicineInput' }
+      responses:
+        '201': { description: Obat dibuat }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /pharmacy/medicines/{product}:
+    parameters:
+      - { in: path, name: product, required: true, schema: { type: integer } }
+    get:
+      tags: [Medicines]
+      summary: Detail obat + batch sellable
+      responses:
+        '200': { description: Detail obat }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Medicines]
+      summary: Update obat
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MedicineInput' }
+      responses:
+        '200': { description: Obat diperbarui }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /pharmacy/batches:
+    get:
+      tags: [Batches]
+      summary: Daftar batch (filter outlet_id, product_id, status, expiring_days, search)
+      parameters:
+        - { in: query, name: outlet_id, schema: { type: integer } }
+        - { in: query, name: product_id, schema: { type: integer } }
+        - { in: query, name: status, schema: { type: string } }
+        - { in: query, name: expiring_days, schema: { type: integer } }
+        - { in: query, name: search, schema: { type: string } }
+      responses:
+        '200': { description: Envelope daftar batch }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Batches]
+      summary: Terima batch manual
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [outlet_id, product_id, batch_number, expiry_date, quantity, unit_cost]
+              properties:
+                outlet_id: { type: integer }
+                product_id: { type: integer }
+                batch_number: { type: string }
+                expiry_date: { type: string, format: date }
+                received_date: { type: string, format: date }
+                quantity: { type: number, example: 10 }
+                unit_cost: { type: number }
+                selling_price: { type: number }
+                supplier_id: { type: integer, nullable: true }
+                idempotency_key: { type: string }
+                notes: { type: string }
+      responses:
+        '201': { description: Batch dibuat }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /pharmacy/batches/{batch}:
+    parameters:
+      - { in: path, name: batch, required: true, schema: { type: integer } }
+    get:
+      tags: [Batches]
+      summary: Detail batch + 50 ledger terakhir
+      responses:
+        '200': { description: Detail batch }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /pharmacy/batches/{batch}/adjust:
+    post:
+      tags: [Batches]
+      summary: Sesuaikan stok batch (+/-)
+      parameters:
+        - { in: path, name: batch, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quantity]
+              properties:
+                quantity: { type: number, example: -2 }
+                type: { type: string, example: adjustment }
+                reason: { type: string }
+                idempotency_key: { type: string }
+      responses:
+        '200': { description: Batch diperbarui }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /pharmacy/batches/{batch}/status:
+    post:
+      tags: [Batches]
+      summary: Ubah status batch (quarantine/recall/expired/damaged/active)
+      parameters:
+        - { in: path, name: batch, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [active, quarantined, recalled, expired, damaged] }
+                reason: { type: string }
+      responses:
+        '200': { description: Batch diperbarui }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /pharmacy/expiration:
+    get:
+      tags: [Batches]
+      summary: Peringatan kedaluwarsa per ambang (system_settings.pharmacy_expiry_thresholds)
+      parameters:
+        - { in: query, name: outlet_id, schema: { type: integer } }
+      responses:
+        '200': { description: Bucket + item batch mendekati kedaluwarsa }
+  /pharmacy/prescriptions:
+    get:
+      tags: [Prescriptions]
+      summary: Daftar resep
+      parameters:
+        - { in: query, name: status, schema: { type: string } }
+        - { in: query, name: outlet_id, schema: { type: integer } }
+        - { in: query, name: search, schema: { type: string } }
+      responses:
+        '200': { description: Envelope daftar resep }
+    post:
+      tags: [Prescriptions]
+      summary: Buat resep (draft, idempoten dengan idempotency_key)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PrescriptionInput' }
+      responses:
+        '201': { description: Resep dibuat }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /pharmacy/prescriptions/{prescription}:
+    parameters:
+      - { in: path, name: prescription, required: true, schema: { type: integer } }
+    get:
+      tags: [Prescriptions]
+      summary: Detail resep, item, dispensing, verifier
+      responses:
+        '200': { description: Detail resep }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /pharmacy/prescriptions/{prescription}/verify:
+    post:
+      tags: [Prescriptions]
+      summary: Verifikasi apoteker (draft → verified)
+      parameters:
+        - { in: path, name: prescription, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Resep terverifikasi }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /pharmacy/prescriptions/{prescription}/reject:
+    post:
+      tags: [Prescriptions]
+      summary: Tolak resep draft
+      parameters:
+        - { in: path, name: prescription, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string }
+      responses:
+        '200': { description: Resep ditolak }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /pharmacy/prescriptions/{prescription}/document:
+    parameters:
+      - { in: path, name: prescription, required: true, schema: { type: integer } }
+    post:
+      tags: [Prescriptions]
+      summary: Unggah dokumen resep privat (PDF/JPG/PNG max 5 MB)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [document]
+              properties:
+                document: { type: string, format: binary }
+      responses:
+        '201': { description: Dokumen tersimpan privat }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    get:
+      tags: [Prescriptions]
+      summary: Unduh dokumen resep (attachment)
+      responses:
+        '200': { description: File dokumen }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /pharmacy/compounding:
+    get:
+      tags: [Compounding]
+      summary: Daftar racikan
+      parameters:
+        - { in: query, name: outlet_id, schema: { type: integer } }
+        - { in: query, name: status, schema: { type: string } }
+      responses:
+        '200': { description: Envelope daftar racikan }
+    post:
+      tags: [Compounding]
+      summary: Buat racikan (wajib prescription_id; idempoten dengan idempotency_key)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CompoundingInput' }
+      responses:
+        '201': { description: Racikan draft }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /pharmacy/compounding/{preparation}:
+    parameters:
+      - { in: path, name: preparation, required: true, schema: { type: integer } }
+    get:
+      tags: [Compounding]
+      summary: Detail racikan + konsumsi batch
+      responses:
+        '200': { description: Detail racikan }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /pharmacy/compounding/{preparation}/verify:
+    post:
+      tags: [Compounding]
+      summary: Verifikasi racikan (permission verify-compounding)
+      parameters:
+        - { in: path, name: preparation, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Racikan terverifikasi }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /pharmacy/compounding/{preparation}/dispense:
+    post:
+      tags: [Compounding]
+      summary: Serahkan racikan (konsumsi bahan FEFO sekali, idempoten, mengembalikan label)
+      parameters:
+        - { in: path, name: preparation, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Data racikan + objek label
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: object }
+                  label: { $ref: '#/components/schemas/CompoundingLabel' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /pharmacy/purchase-orders/{purchaseOrder}/receipts:
+    post:
+      tags: [Procurement]
+      summary: Terima barang PO parsial/penuh + registrasi batch (idempoten idempotency_key)
+      parameters:
+        - { in: path, name: purchaseOrder, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                received_date: { type: string, format: date }
+                notes: { type: string }
+                idempotency_key: { type: string }
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [purchase_order_item_id, quantity, batch_number, expiry_date]
+                    properties:
+                      purchase_order_item_id: { type: integer }
+                      quantity: { type: number }
+                      batch_number: { type: string }
+                      expiry_date: { type: string, format: date }
+                      unit_cost: { type: number }
+                      selling_price: { type: number }
+      responses:
+        '201': { description: Receipt + status PO }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /pharmacy/purchase-receipts:
+    get:
+      tags: [Procurement]
+      summary: Daftar penerimaan barang (GRN)
+      responses:
+        '200': { description: Envelope daftar receipt }
+  /pharmacy/supplier-returns:
+    get:
+      tags: [Procurement]
+      summary: Daftar retur supplier
+      responses:
+        '200': { description: Envelope daftar retur supplier }
+    post:
+      tags: [Procurement]
+      summary: Buat retur supplier (opsional batch_id per item)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [supplier_id, outlet_id, reason, items]
+              properties:
+                supplier_id: { type: integer }
+                purchase_order_id: { type: integer, nullable: true }
+                outlet_id: { type: integer }
+                reason: { type: string }
+                notes: { type: string }
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [product_id, quantity, unit_price]
+                    properties:
+                      product_id: { type: integer }
+                      batch_id: { type: integer, nullable: true }
+                      quantity: { type: integer }
+                      unit_price: { type: number }
+      responses:
+        '201': { description: Retur supplier draft }
+  /pharmacy/supplier-returns/{supplierReturn}/receive:
+    post:
+      tags: [Procurement]
+      summary: Terima retur supplier (kurangi stok batch/produk)
+      parameters:
+        - { in: path, name: supplierReturn, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Retur diterima }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /orders:
+    post:
+      tags: [OrdersReturns]
+      summary: Checkout POS/API (existing; extended farmasi)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [outlet_id, items, payments]
+              properties:
+                outlet_id: { type: integer }
+                client_uuid: { type: string }
+                prescription_id: { type: integer, nullable: true }
+                use_tax: { type: boolean }
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [product_id, quantity]
+                    properties:
+                      product_id: { type: integer }
+                      quantity: { type: integer, minimum: 1 }
+                      prescription_item_id: { type: integer, nullable: true }
+                      unit_id: { type: integer, nullable: true }
+                      discount_percent: { type: number }
+                payments:
+                  type: array
+                  items:
+                    type: object
+                    required: [payment_method_id, amount]
+                    properties:
+                      payment_method_id: { type: integer }
+                      amount: { type: number }
+      responses:
+        '201': { description: Order dibuat }
+        '200': { description: Duplicate idempoten (client_uuid sama) }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /returns:
+    post:
+      tags: [OrdersReturns]
+      summary: Buat retur penjualan (batch-aware)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [order_id, reason, items]
+              properties:
+                order_id: { type: integer }
+                reason: { type: string }
+                notes: { type: string }
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [product_id, quantity]
+                    properties:
+                      product_id: { type: integer }
+                      quantity: { type: integer }
+                      disposition: { type: string, enum: [sellable, quarantine, damaged, destroyed] }
+                      batch_id: { type: integer, nullable: true }
+                      batches:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            batch_id: { type: integer }
+                            quantity: { type: integer }
+                            disposition: { type: string }
+      responses:
+        '201': { description: Retur pending }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /stock-transfers/{stockTransfer}/receive:
+    post:
+      tags: [OrdersReturns]
+      summary: Terima transfer (batch_id per item opsional memindahkan batch antar outlet)
+      parameters:
+        - { in: path, name: stockTransfer, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Transfer diterima }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /pharmacy/reports/dashboard:
+    get: { tags: [Reports], summary: Ringkasan dashboard farmasi, responses: { '200': { description: OK } } }
+  /pharmacy/reports/finance:
+    get: { tags: [Reports], summary: P&L farmasi (net revenue, COGS batch, laba, valuasi, BEP), responses: { '200': { description: OK } } }
+  /pharmacy/reports/inventory:
+    get: { tags: [Reports], summary: Valuasi, expired loss, slow moving, dead stock, responses: { '200': { description: OK } } }
+  /pharmacy/reports/expiry:
+    get: { tags: [Reports], summary: Laporan kedaluwarsa per ambang, responses: { '200': { description: OK } } }
+  /pharmacy/reports/best-sellers:
+    get: { tags: [Reports], summary: Produk terlaris, responses: { '200': { description: OK } } }
+  /pharmacy/reports/profitability:
+    get: { tags: [Reports], summary: Profit per obat & kategori, responses: { '200': { description: OK } } }
+  /pharmacy/reports/controlled:
+    get: { tags: [Reports], summary: Laporan narkotika/psikotropika/prekursor, responses: { '200': { description: OK } } }
+  /pharmacy/reports/break-even:
+    get: { tags: [Reports], summary: BEP & simulasi target laba, responses: { '200': { description: OK } } }
+  /pharmacy/reports/branches:
+    get: { tags: [Reports], summary: Perbandingan cabang, responses: { '200': { description: OK } } }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum token
+  responses:
+    Forbidden:
+      description: Tidak punya akses outlet/permission
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Data tidak ditemukan / tertutup isolasi outlet
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ValidationError:
+      description: Validasi gagal
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message: { type: string }
+              errors: { type: object, additionalProperties: { type: array, items: { type: string } } }
+  schemas:
+    Error:
+      type: object
+      properties:
+        message: { type: string }
+    MedicineInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        generic_name: { type: string }
+        active_ingredients: { type: string }
+        strength: { type: string }
+        dosage_form: { type: string }
+        manufacturer: { type: string }
+        registration_number: { type: string }
+        storage_instructions: { type: string }
+        prescription_class:
+          type: string
+          enum: [bebas, bebas_terbatas, keras, narkotika, psikotropika, prekursor, vitamin, suplemen, alat_kesehatan, lainnya]
+        requires_prescription: { type: boolean }
+        batch_tracked: { type: boolean }
+        outlet_id: { type: integer, nullable: true }
+        unit_id: { type: integer, nullable: true }
+        purchase_unit_id: { type: integer, nullable: true }
+        selling_unit_id: { type: integer, nullable: true }
+        cost_price: { type: number }
+        selling_price: { type: number }
+        tax_rate: { type: number }
+        taxable: { type: boolean }
+        min_stock: { type: integer }
+        max_stock: { type: integer }
+    PrescriptionInput:
+      type: object
+      required: [outlet_id, patient_name, practitioner_name, items]
+      properties:
+        outlet_id: { type: integer }
+        patient_name: { type: string }
+        patient_age: { type: integer }
+        patient_gender: { type: string }
+        patient_phone: { type: string }
+        practitioner_name: { type: string }
+        practitioner_license_number: { type: string }
+        prescribed_date: { type: string, format: date }
+        notes: { type: string }
+        idempotency_key: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            required: [product_id, quantity_prescribed]
+            properties:
+              product_id: { type: integer }
+              medicine_name: { type: string }
+              strength: { type: string }
+              dosage: { type: string }
+              frequency: { type: string }
+              duration: { type: string }
+              quantity_prescribed: { type: number }
+              refill_allowed: { type: boolean }
+              refill_count: { type: integer }
+              instructions: { type: string }
+    CompoundingInput:
+      type: object
+      required: [outlet_id, prescription_id, name, ingredients]
+      properties:
+        outlet_id: { type: integer }
+        prescription_id: { type: integer }
+        customer_id: { type: integer, nullable: true }
+        preparation_type: { type: string, enum: [puyer, kapsul, salep, krim, sirup, lainnya] }
+        name: { type: string }
+        quantity: { type: number }
+        unit_label: { type: string }
+        packaging_cost: { type: number }
+        service_fee: { type: number }
+        price: { type: number }
+        idempotency_key: { type: string }
+        notes: { type: string }
+        ingredients:
+          type: array
+          items:
+            type: object
+            required: [product_id, quantity]
+            properties:
+              product_id: { type: integer }
+              unit_id: { type: integer, nullable: true }
+              quantity: { type: number }
+    CompoundingLabel:
+      type: object
+      properties:
+        preparation_number: { type: string }
+        name: { type: string }
+        type: { type: string }
+        quantity: { type: string }
+        unit_label: { type: string, nullable: true }
+        patient_name: { type: string, nullable: true }
+        practitioner_name: { type: string, nullable: true }
+        ingredients:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              quantity: { type: string }
+        dispensed_at: { type: string, format: date-time, nullable: true }
+        outlet: { type: string, nullable: true }

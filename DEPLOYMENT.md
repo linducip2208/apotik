@@ -1,6 +1,8 @@
-# Deployment Guide — POS Retail
+# Deployment Guide - Pharma POS (POS Apotik)
 
-Panduan deployment production untuk POS Retail (Laravel backend + Flutter kasir app).
+Panduan deployment production untuk Pharma POS / POS Apotik (Laravel backend + UI Tillora).
+
+> **Catatan cleanup retail (2026-12-16):** modul retail tidak terpakai sudah dihapus dari kode, route, view, model, test, dan data master/transaksi retail di DB runtime `apotik`; modul farmasi + data bersama dipertahankan. Suite aktif: **169 test / 971 assertions PASS (SQLite + MySQL 8.4 DB sementara)**; PostgreSQL belum dijalankan ulang setelah cleanup. Lihat `docs/DEPLOYMENT.md`, `docs/TASK_LEDGER.md`, dan `docs/TEST_REPORT.md`. Gunakan database `apotik` dan jangan mengubah database lama `pos_retail`.
 
 ---
 
@@ -57,7 +59,6 @@ Edit `.env` dan sesuaikan:
 | `CORS_ALLOWED_ORIGINS` | Origins yang diizinkan (WAJIB eksplisit, jangan `*`) | `https://kasir.toko.id` |
 | `SESSION_SECURE_COOKIE` | Cookie hanya via HTTPS (WAJIB `true` di produksi) | `true` |
 | `SESSION_LIFETIME` | Umur sesi (menit) | `720` |
-| `MARKETPLACE_WEBHOOK_TOKEN` | Token webhook marketplace (WAJIB diisi di produksi) | acak 32+ karakter |
 | `LICENSE_HEARTBEAT_INTERVAL` / `LICENSE_HEARTBEAT_GRACE` | Interval/grace heartbeat lisensi (detik) | `86400` / `604800` |
 | `QUEUE_CONNECTION` | Queue driver | `database` |
 | `SESSION_DRIVER` | Session driver | `database` |
@@ -560,7 +561,6 @@ Lalu isi brand pertama via admin: **Website & Brand → Identitas Brand**.
 | `CORS_ALLOWED_ORIGINS` | `https://kasir.toko.id` (WAJIB eksplisit) | CORS origins |
 | `SESSION_SECURE_COOKIE` | `true` (WAJIB di produksi HTTPS) | Cookie Secure |
 | `SESSION_LIFETIME` | `720` | Umur sesi (menit) |
-| `MARKETPLACE_WEBHOOK_TOKEN` | wajib diisi | Token webhook marketplace |
 | `MAIL_MAILER` | `log` | Mail driver |
 | `MAIL_HOST` | — | SMTP host |
 | `MAIL_PORT` | — | SMTP port |

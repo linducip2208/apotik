@@ -36,7 +36,8 @@ class ReturnItem extends Model
     }
 
     protected $fillable = [
-        'return_id', 'product_id', 'quantity', 'unit_price', 'subtotal',
+        'return_id', 'product_id', 'quantity', 'disposition', 'disposition_notes',
+        'unit_price', 'subtotal',
     ];
 
     public function retur(): BelongsTo
@@ -47,5 +48,10 @@ class ReturnItem extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function batches(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ReturnItemBatch::class);
     }
 }

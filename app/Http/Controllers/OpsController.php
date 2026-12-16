@@ -2,73 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Attendance;
-use App\Models\CustomerGroup;
 use App\Models\Outlet;
 use App\Models\Provider;
-use App\Models\User;
 use Illuminate\Http\Request;
 
-/**
- * CRUD Tillora untuk modul Operasional & Sistem: absensi (gate sistem),
- * provider integrasi (gate integrasi), outlet & grup pelanggan
- * (gate master-data). Karyawan = pengguna (lihat /app/team/users).
- */
+/** CRUD operasional apotek: provider integrasi, outlet, notifikasi. */
 class OpsController extends Controller
 {
     private function need(string $perm): void
     {
         abort_unless(auth()->user()?->hasPermission($perm), 403, 'Anda tidak memiliki akses.');
     }
-
-    private function outlets()
-    {
-        return Outlet::where('active', true)->orderBy('name')->get(['id', 'name']);
-    }
-
-    public const ATTENDANCE_STATUSES = ['present', 'late', 'absent', 'leave', 'sick'];
-
-    // ── Absensi ───────────────────────────────────────────────────
-
-    public function attendanceCreate()
-    {
-        $this->need('create-sistem');
-
-        return view('app.pages.ops-attendance-form', [
-            'users' => User::where('active', true)->orderBy('name')->get(['id', 'name']),
-            'outlets' => $this->outlets(),
-        ]);
-    }
-
-    public function attendanceStore(Request $request)
-    {
-        $this->need('create-sistem');
-
-        $data = $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'outlet_id' => 'required|exists:outlets,id',
-            'date' => 'required|date',
-            'clock_in' => 'nullable|date_format:H:i',
-            'clock_out' => 'nullable|date_format:H:i|after:clock_in',
-            'status' => 'required|in:' . implode(',', self::ATTENDANCE_STATUSES),
-            'notes' => 'nullable|string|max:1000',
-        ]);
-        $this->authorizeOutlet($data['outlet_id'] ?? null);
-
-        Attendance::create($data);
-
-        return redirect('/app/attendances')->with('success', 'Kehadiran dicatat.');
-    }
-
-    public function attendanceDestroy(Attendance $attendance)
-    {
-        $this->need('delete-sistem');
-        $attendance->delete();
-
-        return redirect('/app/attendances')->with('success', 'Catatan kehadiran dihapus.');
-    }
-
-    // ── Provider integrasi ────────────────────────────────────────
 
     public function providerCreate()
     {
@@ -94,7 +38,6 @@ class OpsController extends Controller
             'is_active' => 'nullable|boolean',
             'is_default' => 'nullable|boolean',
         ]);
-
         $out = [
             'name' => $data['name'],
             'type' => $data['type'],
@@ -117,10 +60,9 @@ class OpsController extends Controller
     public function providerStore(Request $request)
     {
         $this->need('create-integrasi');
-
         Provider::create($this->providerData($request));
 
-        return redirect('/app/providers')->with('success', 'Provider dibuat (kunci tersimpan terenkripsi).');
+        return redirect('/app/pharmacy/settings')->with('success', 'Provider dibuat (kunci tersimpan terenkripsi).');
     }
 
     public function providerEdit(Provider $provider)
@@ -133,24 +75,21 @@ class OpsController extends Controller
     public function providerUpdate(Request $request, Provider $provider)
     {
         $this->need('edit-integrasi');
-
         $provider->update($this->providerData($request));
 
-        return redirect('/app/providers')->with('success', 'Provider disimpan.');
+        return redirect('/app/pharmacy/settings')->with('success', 'Provider disimpan.');
     }
 
     public function providerDestroy(Provider $provider)
     {
         $this->need('delete-integrasi');
         if ($provider->paymentMethods()->exists()) {
-            return back()->withErrors(['provider' => "Provider dipakai {$provider->paymentMethods()->count()} metode pembayaran — pindahkan dulu."]);
+            return back()->withErrors(['provider' => 'Provider masih dipakai metode pembayaran.']);
         }
         $provider->delete();
 
-        return redirect('/app/providers')->with('success', 'Provider dihapus.');
+        return redirect('/app/pharmacy/settings')->with('success', 'Provider dihapus.');
     }
-
-    // ── Outlet / toko ─────────────────────────────────────────────
 
     public function outletCreate()
     {
@@ -163,7 +102,7 @@ class OpsController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'code' => 'required|string|max:50|unique:outlets,code' . ($ignoreId ? ',' . $ignoreId : ''),
+            'code' => 'required|string|max:50|unique:outlets,code'.($ignoreId ? ','.$ignoreId : ''),
             'address' => 'nullable|string|max:500',
             'phone' => 'nullable|string|max:50',
             'active' => 'nullable|boolean',
@@ -176,7 +115,6 @@ class OpsController extends Controller
     public function outletStore(Request $request)
     {
         $this->need('create-master-data');
-
         Outlet::create($this->outletData($request));
 
         return redirect('/app/stores-list')->with('success', 'Toko dibuat.');
@@ -192,7 +130,6 @@ class OpsController extends Controller
     public function outletUpdate(Request $request, Outlet $outlet)
     {
         $this->need('edit-master-data');
-
         $outlet->update($this->outletData($request, $outlet->id));
 
         return redirect('/app/stores-list')->with('success', 'Toko disimpan.');
@@ -201,80 +138,21 @@ class OpsController extends Controller
     public function outletDestroy(Outlet $outlet)
     {
         $this->need('delete-master-data');
-
         $used = $outlet->products()->exists() || $outlet->orders()->exists() || $outlet->purchaseOrders()->exists();
         if ($used) {
             $outlet->update(['active' => false]);
 
-            return redirect('/app/stores-list')->with('success', 'Toko masih dipakai transaksi — dinonaktifkan (bukan dihapus).');
+            return redirect('/app/stores-list')->with('success', 'Toko masih dipakai transaksi — dinonaktifkan.');
         }
         $outlet->delete();
 
         return redirect('/app/stores-list')->with('success', 'Toko dihapus.');
     }
 
-    // ── Grup pelanggan ────────────────────────────────────────────
-
-    public function groupCreate()
-    {
-        $this->need('create-master-data');
-
-        return view('app.pages.ops-group-form', ['group' => new CustomerGroup(['discount_percent' => 0])]);
-    }
-
-    private function groupData(Request $request): array
-    {
-        return $request->validate([
-            'name' => 'required|string|max:255',
-            'discount_percent' => 'nullable|numeric|min:0|max:100',
-            'min_spent' => 'nullable|numeric|min:0',
-            'description' => 'nullable|string|max:1000',
-        ]);
-    }
-
-    public function groupStore(Request $request)
-    {
-        $this->need('create-master-data');
-
-        CustomerGroup::create($this->groupData($request));
-
-        return redirect('/app/customer-groups')->with('success', 'Grup pelanggan dibuat.');
-    }
-
-    public function groupEdit(CustomerGroup $group)
-    {
-        $this->need('edit-master-data');
-
-        return view('app.pages.ops-group-form', ['group' => $group]);
-    }
-
-    public function groupUpdate(Request $request, CustomerGroup $group)
-    {
-        $this->need('edit-master-data');
-
-        $group->update($this->groupData($request));
-
-        return redirect('/app/customer-groups')->with('success', 'Grup pelanggan disimpan.');
-    }
-
-    public function groupDestroy(CustomerGroup $group)
-    {
-        $this->need('delete-master-data');
-        if ($group->customers()->exists()) {
-            return back()->withErrors(['group' => "Grup dipakai {$group->customers()->count()} pelanggan — pindahkan dulu."]);
-        }
-        $group->delete();
-
-        return redirect('/app/customer-groups')->with('success', 'Grup pelanggan dihapus.');
-    }
-
-    // ── Notifikasi: tandai dibaca (cukup login, ikut halaman) ─────
-
     public function notificationRead(string $id)
     {
         \Illuminate\Support\Facades\DB::table('notifications')
-            ->where('id', $id)->whereNull('read_at')
-            ->update(['read_at' => now()]);
+            ->where('id', $id)->whereNull('read_at')->update(['read_at' => now()]);
 
         return back()->with('success', 'Notifikasi ditandai dibaca.');
     }

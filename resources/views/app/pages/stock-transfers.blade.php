@@ -8,7 +8,7 @@
                         <nav aria-label="Breadcrumb">
                             <ol class="breadcrumb">
                                 <li class="breadcrumb-item"><a href="/app"><i class="bi bi-house-door"></i> Home</a></li>
-                                <li class="breadcrumb-item"><a href="/app/inventory-overview">Inventory</a></li>
+                                <li class="breadcrumb-item"><a href="/app/pharmacy/inventory">Inventory</a></li>
                                 <li class="breadcrumb-item active" aria-current="page">Transfers</li>
                             </ol>
                         </nav>

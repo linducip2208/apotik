@@ -149,9 +149,30 @@ class Product extends Model
         return $slug;
     }
 
+    public const PRESCRIPTION_CLASSES = [
+        'bebas' => 'Obat bebas',
+        'bebas_terbatas' => 'Obat bebas terbatas',
+        'keras' => 'Obat keras',
+        'narkotika' => 'Narkotika',
+        'psikotropika' => 'Psikotropika',
+        'prekursor' => 'Prekursor farmasi',
+        'vitamin' => 'Vitamin',
+        'suplemen' => 'Suplemen',
+        'alat_kesehatan' => 'Alat kesehatan / perlengkapan medis',
+        'lainnya' => 'Produk farmasi lainnya',
+    ];
+
+    public const PRESCRIPTION_REQUIRED_CLASSES = [
+        'keras', 'narkotika', 'psikotropika', 'prekursor',
+    ];
+
     protected $fillable = [
         'name', 'slug', 'description', 'category_id', 'brand_id',
-        'unit_id', 'outlet_id', 'sku', 'barcode', 'batch_number',
+        'unit_id', 'purchase_unit_id', 'selling_unit_id', 'outlet_id', 'sku', 'barcode', 'batch_number',
+        'generic_name', 'active_ingredients', 'strength', 'dosage_form',
+        'manufacturer', 'registration_number', 'storage_instructions',
+        'prescription_class', 'requires_prescription', 'batch_tracked',
+        'tax_rate', 'taxable',
         'cost_price',
         'selling_price', 'wholesale_price', 'member_price', 'currency',
         'bin_location_id',
@@ -223,18 +244,40 @@ class Product extends Model
             'max_stock' => 'integer',
             'active' => 'boolean',
             'has_variants' => 'boolean',
+            'requires_prescription' => 'boolean',
+            'batch_tracked' => 'boolean',
+            'taxable' => 'boolean',
+            'tax_rate' => 'decimal:2',
         ];
     }
 
-    public function tracksSerial(): bool
+    public function requiresPrescription(): bool
     {
-        return $this->serial_tracking !== 'none';
+        return (bool) $this->requires_prescription
+            || in_array((string) $this->prescription_class, self::PRESCRIPTION_REQUIRED_CLASSES, true);
     }
 
-    public function requiresSerial(): bool
+    public function isControlled(): bool
     {
-        return $this->serial_tracking === 'required';
+        return in_array((string) $this->prescription_class, ['narkotika', 'psikotropika', 'prekursor'], true);
     }
+
+    public function batches(): HasMany
+    {
+        return $this->hasMany(ProductBatch::class);
+    }
+
+    public function purchaseUnit(): BelongsTo
+    {
+        return $this->belongsTo(Unit::class, 'purchase_unit_id');
+    }
+
+    public function sellingUnit(): BelongsTo
+    {
+        return $this->belongsTo(Unit::class, 'selling_unit_id');
+    }
+
+    // Modul serial number/IMEI retail sudah dihapus dari proyek apotek.
 
     public function category(): BelongsTo
     {
@@ -284,16 +327,6 @@ class Product extends Model
     public function stockTransferItems(): HasMany
     {
         return $this->hasMany(StockTransferItem::class);
-    }
-
-    public function recipeItems(): HasMany
-    {
-        return $this->hasMany(RecipeItem::class);
-    }
-
-    public function serialNumbers(): HasMany
-    {
-        return $this->hasMany(SerialNumber::class);
     }
 
     public function supplierReturnItems(): HasMany

@@ -51,8 +51,7 @@ class JournalService
         $totalCOGS = 0;
 
         foreach ($order->orderItems as $item) {
-            $cost = ($item->product?->cost_price ?? 0) * $item->quantity;
-            $totalCOGS += $cost;
+            $totalCOGS += $item->effectiveCogs();
         }
 
         // Piutang / Kas
@@ -101,8 +100,7 @@ class JournalService
         $totalCOGS = 0;
 
         foreach ($order->orderItems as $item) {
-            $cost = ($item->product?->cost_price ?? 0) * $item->quantity;
-            $totalCOGS += $cost;
+            $totalCOGS += $item->effectiveCogs();
         }
 
         // Reverse Piutang / Kas → credit (dulu debit)
@@ -155,7 +153,7 @@ class JournalService
 
         $child->loadMissing('orderItems.product');
         foreach ($child->orderItems as $item) {
-            $totalCOGS += (($item->product?->cost_price ?? 0) * $item->quantity);
+            $totalCOGS += $item->effectiveCogs();
         }
 
         // Reverse dari postOrderRevenue — balik semua debit/credit.
@@ -280,8 +278,10 @@ class JournalService
         $totalRefund = $retur->total_amount;
         $totalCOGS = 0;
 
+        $retur->loadMissing('returnItems.product', 'returnItems.batches');
         foreach ($retur->returnItems as $item) {
-            $totalCOGS += ($item->product?->cost_price ?? 0) * $item->quantity;
+            $batchCost = (float) $item->batches->sum(fn ($b) => (float) $b->unit_cost * (float) $b->quantity);
+            $totalCOGS += $batchCost > 0 ? $batchCost : (float) ($item->product?->cost_price ?? 0) * (int) $item->quantity;
         }
 
         $items = [

@@ -17,7 +17,7 @@ class CustomerController extends Controller
         ]);
 
         $user = $request->user();
-        $query = Customer::with('customerGroup')->where('active', true);
+        $query = Customer::where('active', true);
 
         if (! $user->hasPermission('*')) {
             $query->whereHas('orders', fn ($q) => $q->whereIn('outlet_id', $user->getAccessibleOutletIds()));
@@ -52,8 +52,6 @@ class CustomerController extends Controller
         if (! $user->hasPermission('*') && ! $customer->orders()->whereIn('outlet_id', $user->getAccessibleOutletIds())->exists()) {
             return response()->json(['message' => 'Anda tidak memiliki akses ke customer ini.'], 403);
         }
-
-        $customer->load('customerGroup');
 
         return response()->json(['data' => $customer]);
     }
@@ -97,7 +95,6 @@ class CustomerController extends Controller
         ]);
 
         $customer->update($validated);
-        $customer->load('customerGroup');
 
         return response()->json(['data' => $customer]);
     }

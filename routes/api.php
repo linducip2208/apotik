@@ -3,7 +3,6 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\CustomerController;
-use App\Http\Controllers\Api\V1\MarketplaceWebhookController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PaymentGatewayController;
 use App\Http\Controllers\Api\V1\PaymentMethodController;
@@ -13,7 +12,6 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 
-    // Public branding for Flutter (license-gated, no auth token needed)
     Route::get('/brand', [\App\Http\Controllers\Api\V1\BrandController::class, 'show'])->middleware('throttle:120,1');
 
     Route::middleware(['auth:api', 'throttle:120,1'])->group(function () {
@@ -36,9 +34,6 @@ Route::prefix('v1')->group(function () {
         Route::get('/products/{product}', [ProductController::class, 'show']);
         Route::match(['put', 'patch'], '/products/{product}', [ProductController::class, 'update']);
         Route::post('/products/barcode', [ProductController::class, 'byBarcode']);
-        // Update via POST (multipart PUT mentah tidak terbaca PHP;
-        // klien bisa pakai POST ini atau POST + _method=PUT ke rute di atas).
-        // Didaftarkan setelah /barcode agar tidak membayangi rute tersebut.
         Route::post('/products/{product}', [ProductController::class, 'update']);
 
         Route::get('/customers', [CustomerController::class, 'index']);
@@ -52,17 +47,9 @@ Route::prefix('v1')->group(function () {
         Route::get('/orders/{order}', [OrderController::class, 'show']);
         Route::post('/orders', [OrderController::class, 'store']);
         Route::post('/orders/sync-batch', [OrderController::class, 'syncBatch']);
-        Route::post('/orders/{order}/split', [OrderController::class, 'split']);
-
-        // POS P2: refund, shift, deposit
-        Route::post('/orders/{order}/refund', [\App\Http\Controllers\Api\V1\PosExtraController::class, 'refund']);
-        Route::post('/shifts/open', [\App\Http\Controllers\Api\V1\PosExtraController::class, 'openShift']);
-        Route::post('/shifts/{shift}/close', [\App\Http\Controllers\Api\V1\PosExtraController::class, 'closeShift']);
-        Route::post('/customers/{customer}/deposits', [\App\Http\Controllers\Api\V1\PosExtraController::class, 'deposit']);
 
         Route::get('/inventory/forecast', [\App\Http\Controllers\Api\V1\InventoryController::class, 'forecast']);
 
-        // Mobile parity: purchasing & suppliers
         Route::get('/purchase-orders', [\App\Http\Controllers\Api\V1\PurchaseOrderController::class, 'index']);
         Route::post('/purchase-orders', [\App\Http\Controllers\Api\V1\PurchaseOrderController::class, 'store']);
         Route::get('/purchase-orders/{purchaseOrder}', [\App\Http\Controllers\Api\V1\PurchaseOrderController::class, 'show']);
@@ -76,7 +63,6 @@ Route::prefix('v1')->group(function () {
         Route::post('/suppliers/{supplier}', [\App\Http\Controllers\Api\V1\SupplierController::class, 'update']);
         Route::delete('/suppliers/{supplier}', [\App\Http\Controllers\Api\V1\SupplierController::class, 'destroy']);
 
-        // Mobile parity: inventory operations
         Route::get('/stock-opnames', [\App\Http\Controllers\Api\V1\StockOpnameController::class, 'index']);
         Route::post('/stock-opnames', [\App\Http\Controllers\Api\V1\StockOpnameController::class, 'store']);
         Route::get('/stock-opnames/{stockOpname}', [\App\Http\Controllers\Api\V1\StockOpnameController::class, 'show']);
@@ -87,45 +73,21 @@ Route::prefix('v1')->group(function () {
         Route::post('/stock-transfers/{stockTransfer}/send', [\App\Http\Controllers\Api\V1\StockTransferController::class, 'send']);
         Route::post('/stock-transfers/{stockTransfer}/receive', [\App\Http\Controllers\Api\V1\StockTransferController::class, 'receive']);
         Route::get('/stock-movements', [\App\Http\Controllers\Api\V1\InventoryReadController::class, 'movements']);
-        Route::get('/raw-materials', [\App\Http\Controllers\Api\V1\InventoryReadController::class, 'rawMaterials']);
-        Route::get('/raw-materials/{rawMaterial}', [\App\Http\Controllers\Api\V1\InventoryReadController::class, 'showRawMaterial']);
-        Route::post('/raw-materials', [\App\Http\Controllers\Api\V1\InventoryReadController::class, 'storeRawMaterial']);
-        Route::match(['put', 'patch'], '/raw-materials/{rawMaterial}', [\App\Http\Controllers\Api\V1\InventoryReadController::class, 'updateRawMaterial']);
-        Route::post('/raw-materials/{rawMaterial}', [\App\Http\Controllers\Api\V1\InventoryReadController::class, 'updateRawMaterial']);
 
-        // Mobile parity: sales extras
         Route::get('/returns', [\App\Http\Controllers\Api\V1\ReturController::class, 'index']);
         Route::post('/returns', [\App\Http\Controllers\Api\V1\ReturController::class, 'store']);
         Route::get('/returns/{retur}', [\App\Http\Controllers\Api\V1\ReturController::class, 'show']);
         Route::post('/returns/{retur}/approve', [\App\Http\Controllers\Api\V1\ReturController::class, 'approve']);
         Route::post('/returns/{retur}/reject', [\App\Http\Controllers\Api\V1\ReturController::class, 'reject']);
-        Route::get('/held-carts', [\App\Http\Controllers\Api\V1\HeldCartController::class, 'index']);
-        Route::post('/held-carts', [\App\Http\Controllers\Api\V1\HeldCartController::class, 'store']);
-        Route::post('/held-carts/{heldCart}/resume', [\App\Http\Controllers\Api\V1\HeldCartController::class, 'resume']);
-        Route::delete('/held-carts/{heldCart}', [\App\Http\Controllers\Api\V1\HeldCartController::class, 'destroy']);
 
-        // Mobile parity: finance extras & loyalty
-        Route::get('/discounts', [\App\Http\Controllers\Api\V1\FinanceExtraController::class, 'discounts']);
-        Route::get('/installments', [\App\Http\Controllers\Api\V1\FinanceExtraController::class, 'installments']);
-        Route::post('/installments/{installment}/pay', [\App\Http\Controllers\Api\V1\FinanceExtraController::class, 'payInstallment']);
-        Route::get('/loyalty/summary', [\App\Http\Controllers\Api\V1\LoyaltyController::class, 'summary']);
-        Route::get('/loyalty/rewards', [\App\Http\Controllers\Api\V1\LoyaltyController::class, 'rewards']);
-        Route::post('/loyalty/redeem', [\App\Http\Controllers\Api\V1\LoyaltyController::class, 'redeem']);
-
-        // Mobile parity: team & attendance
         Route::get('/users/me', [\App\Http\Controllers\Api\V1\AuthController::class, 'user']);
         Route::get('/users', [\App\Http\Controllers\Api\V1\TeamController::class, 'users']);
         Route::get('/roles', [\App\Http\Controllers\Api\V1\TeamController::class, 'roles']);
-        Route::post('/attendances/clock-in', [\App\Http\Controllers\Api\V1\AttendanceController::class, 'clockIn']);
-        Route::post('/attendances/clock-out', [\App\Http\Controllers\Api\V1\AttendanceController::class, 'clockOut']);
-        Route::get('/attendances/today', [\App\Http\Controllers\Api\V1\AttendanceController::class, 'today']);
 
-        // Mobile parity: reports (maks 93 hari)
         Route::get('/reports/sales', [\App\Http\Controllers\Api\V1\ReportController::class, 'sales']);
         Route::get('/reports/stock', [\App\Http\Controllers\Api\V1\ReportController::class, 'stock']);
         Route::get('/reports/finance', [\App\Http\Controllers\Api\V1\ReportController::class, 'finance']);
 
-        // Mobile parity: katalog & operasional pelengkap
         Route::get('/brands', [\App\Http\Controllers\Api\V1\CatalogExtraController::class, 'brands']);
         Route::post('/brands', [\App\Http\Controllers\Api\V1\CatalogExtraController::class, 'storeBrand']);
         Route::get('/brands/{brand}', [\App\Http\Controllers\Api\V1\CatalogExtraController::class, 'showBrand']);
@@ -136,28 +98,65 @@ Route::prefix('v1')->group(function () {
         Route::get('/units/{unit}', [\App\Http\Controllers\Api\V1\CatalogExtraController::class, 'showUnit']);
         Route::match(['put', 'patch'], '/units/{unit}', [\App\Http\Controllers\Api\V1\CatalogExtraController::class, 'updateUnit']);
         Route::post('/units/{unit}', [\App\Http\Controllers\Api\V1\CatalogExtraController::class, 'updateUnit']);
-        Route::get('/serials', [\App\Http\Controllers\Api\V1\CatalogLookupController::class, 'serials']);
-        Route::get('/gift-cards', [\App\Http\Controllers\Api\V1\CatalogLookupController::class, 'giftCards']);
-        Route::get('/customer-groups', [\App\Http\Controllers\Api\V1\CatalogLookupController::class, 'customerGroups']);
-        Route::get('/sales-targets', [\App\Http\Controllers\Api\V1\CatalogLookupController::class, 'salesTargets']);
-        Route::get('/deliveries', [\App\Http\Controllers\Api\V1\FulfillmentController::class, 'deliveries']);
-        Route::post('/deliveries/{delivery}/advance', [\App\Http\Controllers\Api\V1\FulfillmentController::class, 'advanceDelivery']);
-        Route::get('/marketplace-orders', [\App\Http\Controllers\Api\V1\FulfillmentController::class, 'marketplaceOrders']);
         Route::get('/supplier-payables', [\App\Http\Controllers\Api\V1\PayableController::class, 'index']);
         Route::post('/supplier-payables/{supplierPayable}/pay', [\App\Http\Controllers\Api\V1\PayableController::class, 'pay']);
         Route::get('/expenses', [\App\Http\Controllers\Api\V1\CatalogExtraController::class, 'expenses']);
         Route::post('/expenses', [\App\Http\Controllers\Api\V1\CatalogExtraController::class, 'storeExpense']);
-        Route::get('/shifts', [\App\Http\Controllers\Api\V1\CatalogExtraController::class, 'shifts']);
 
-        // Payment Gateway
+        Route::prefix('pharmacy')->group(function () {
+            Route::get('/medicines', [\App\Http\Controllers\Api\V1\PharmacyMedicineController::class, 'index']);
+            Route::post('/medicines', [\App\Http\Controllers\Api\V1\PharmacyMedicineController::class, 'store']);
+            Route::get('/medicines/{product}', [\App\Http\Controllers\Api\V1\PharmacyMedicineController::class, 'show']);
+            Route::match(['put', 'patch'], '/medicines/{product}', [\App\Http\Controllers\Api\V1\PharmacyMedicineController::class, 'update']);
+            Route::post('/medicines/{product}', [\App\Http\Controllers\Api\V1\PharmacyMedicineController::class, 'update']);
+
+            Route::get('/batches', [\App\Http\Controllers\Api\V1\PharmacyBatchController::class, 'index']);
+            Route::post('/batches', [\App\Http\Controllers\Api\V1\PharmacyBatchController::class, 'store']);
+            Route::get('/batches/{batch}', [\App\Http\Controllers\Api\V1\PharmacyBatchController::class, 'show']);
+            Route::post('/batches/{batch}/adjust', [\App\Http\Controllers\Api\V1\PharmacyBatchController::class, 'adjust']);
+            Route::post('/batches/{batch}/status', [\App\Http\Controllers\Api\V1\PharmacyBatchController::class, 'status']);
+            Route::get('/expiration', [\App\Http\Controllers\Api\V1\PharmacyBatchController::class, 'expiry']);
+
+            Route::get('/prescriptions', [\App\Http\Controllers\Api\V1\PrescriptionController::class, 'index']);
+            Route::post('/prescriptions', [\App\Http\Controllers\Api\V1\PrescriptionController::class, 'store']);
+            Route::get('/prescriptions/{prescription}', [\App\Http\Controllers\Api\V1\PrescriptionController::class, 'show']);
+            Route::post('/prescriptions/{prescription}/document', [\App\Http\Controllers\Api\V1\PrescriptionController::class, 'uploadDocument']);
+            Route::get('/prescriptions/{prescription}/document', [\App\Http\Controllers\Api\V1\PrescriptionController::class, 'downloadDocument']);
+            Route::post('/prescriptions/{prescription}/verify', [\App\Http\Controllers\Api\V1\PrescriptionController::class, 'verify']);
+            Route::post('/prescriptions/{prescription}/reject', [\App\Http\Controllers\Api\V1\PrescriptionController::class, 'reject']);
+            Route::post('/prescriptions/{prescription}/cancel', [\App\Http\Controllers\Api\V1\PrescriptionController::class, 'cancel']);
+
+            Route::get('/compounding', [\App\Http\Controllers\Api\V1\CompoundingController::class, 'index']);
+            Route::post('/compounding', [\App\Http\Controllers\Api\V1\CompoundingController::class, 'store']);
+            Route::get('/compounding/{preparation}', [\App\Http\Controllers\Api\V1\CompoundingController::class, 'show']);
+            Route::post('/compounding/{preparation}/verify', [\App\Http\Controllers\Api\V1\CompoundingController::class, 'verify']);
+            Route::post('/compounding/{preparation}/dispense', [\App\Http\Controllers\Api\V1\CompoundingController::class, 'dispense']);
+
+            Route::get('/supplier-returns', [\App\Http\Controllers\Api\V1\SupplierReturnController::class, 'index']);
+            Route::post('/supplier-returns', [\App\Http\Controllers\Api\V1\SupplierReturnController::class, 'store']);
+            Route::post('/supplier-returns/{supplierReturn}/receive', [\App\Http\Controllers\Api\V1\SupplierReturnController::class, 'receive']);
+
+            Route::get('/purchase-receipts', [\App\Http\Controllers\Api\V1\PurchaseReceiptController::class, 'index']);
+            Route::get('/purchase-receipts/{receipt}', [\App\Http\Controllers\Api\V1\PurchaseReceiptController::class, 'show']);
+            Route::post('/purchase-orders/{purchaseOrder}/receipts', [\App\Http\Controllers\Api\V1\PurchaseReceiptController::class, 'store']);
+
+            Route::get('/reports/dashboard', [\App\Http\Controllers\Api\V1\PharmacyReportController::class, 'dashboard']);
+            Route::get('/reports/finance', [\App\Http\Controllers\Api\V1\PharmacyReportController::class, 'finance']);
+            Route::get('/reports/inventory', [\App\Http\Controllers\Api\V1\PharmacyReportController::class, 'inventory']);
+            Route::get('/reports/expiry', [\App\Http\Controllers\Api\V1\PharmacyReportController::class, 'expiry']);
+            Route::get('/reports/best-sellers', [\App\Http\Controllers\Api\V1\PharmacyReportController::class, 'bestSellers']);
+            Route::get('/reports/controlled', [\App\Http\Controllers\Api\V1\PharmacyReportController::class, 'controlled']);
+            Route::get('/reports/profitability', [\App\Http\Controllers\Api\V1\PharmacyReportController::class, 'profitability']);
+            Route::get('/reports/break-even', [\App\Http\Controllers\Api\V1\PharmacyReportController::class, 'breakEven']);
+            Route::get('/reports/branches', [\App\Http\Controllers\Api\V1\PharmacyReportController::class, 'branches']);
+        });
+
         Route::post('/payment/create', [PaymentGatewayController::class, 'createTransaction']);
         Route::post('/payment/status', [PaymentGatewayController::class, 'checkStatus']);
         Route::get('/payment/presets', [PaymentGatewayController::class, 'presets']);
     });
 });
 
-// Webhooks (no auth - called by payment gateways & marketplaces)
 Route::prefix('v1/webhooks')->group(function () {
     Route::post('/{providerCode}', [PaymentGatewayController::class, 'webhook'])->middleware('throttle:30,1');
-    Route::post('/marketplace/{platform}', [MarketplaceWebhookController::class, 'handle'])->middleware('throttle:30,1');
 });

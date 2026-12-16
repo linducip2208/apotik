@@ -20,7 +20,7 @@
         @if(auth()->user()?->hasPermission('edit-master-data'))
         <a class="btn btn-light" href="/app/customer-edit?id={{ $customer->id }}"><i class="bi bi-pencil"></i>Ubah</a>
         @endif
-        <a class="btn btn-primary" href="/app/pos"><i class="bi bi-upc-scan"></i>Start sale</a>
+        <a class="btn btn-primary" href="/app/pharmacy/pos"><i class="bi bi-upc-scan"></i>Start sale</a>
     </div>
 </div>
 
@@ -39,8 +39,8 @@
     </div>
     <div class="col-6 col-xl-3">
         <div class="card kpi-card grad-mint">
-            <div class="kpi-top"><div class="min-w-0"><div class="kpi-label">Group</div><div class="kpi-value fs-5">{{ $customer->customerGroup->name ?? '—' }}</div></div><span class="icon-box tone-success"><i class="bi bi-diagram-3"></i></span></div>
-            <div class="kpi-foot"><span>Tier: {{ $customer->membershipTier->name ?? '—' }}</span></div>
+            <div class="kpi-top"><div class="min-w-0"><div class="kpi-label">Group</div><div class="kpi-value fs-5">{{ '�' ?? '—' }}</div></div><span class="icon-box tone-success"><i class="bi bi-diagram-3"></i></span></div>
+            <div class="kpi-foot"><span>Tier: {{ '�' ?? '—' }}</span></div>
         </div>
     </div>
     <div class="col-6 col-xl-3">
@@ -61,7 +61,7 @@
                     <tbody>
                         @forelse($orders as $o)
                         <tr>
-                            <td><a class="cell-title" href="/app/sale-details?id={{ $o->id }}">{{ $o->order_number }}</a></td>
+                            <td><a class="cell-title" href="/app/orders/{{ $o->id }}/receipt">{{ $o->order_number }}</a></td>
                             <td>{{ $o->outlet->name ?? '—' }}</td>
                             <td><span class="status-badge {{ $o->order_status === 'completed' ? 'status-success' : 'status-neutral' }}">{{ ucfirst($o->order_status) }}</span></td>
                             <td class="table-num fw-semibold">{{ tillora_rp($o->total_amount) }}</td>

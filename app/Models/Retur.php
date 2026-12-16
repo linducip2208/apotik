@@ -3,6 +3,12 @@
 namespace App\Models;
 
 use App\Services\JournalService;
+use App\Services\Pharmacy\BatchInventoryService;
+use App\Services\Pharmacy\Decimal;
+use App\Models\OrderItemBatch;
+use App\Models\ProductBatch;
+use App\Models\ReturnItemBatch;
+use App\Scopes\OutletScope;
 use App\Traits\Auditable;
 use App\Traits\HasOutletScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -144,42 +150,121 @@ class Retur extends Model
                 }
             }
 
-            $this->loadMissing('returnItems.product');
+            $this->loadMissing('returnItems.product', 'returnItems.batches');
+            $inventory = app(BatchInventoryService::class);
 
             foreach ($this->returnItems as $item) {
                 $product = $item->product;
 
                 if ($product) {
-                    $product->increment('current_stock', $item->quantity);
+                    $allocationIds = $this->order_id
+                        ? OrderItem::where('order_id', $this->order_id)
+                            ->where('product_id', $item->product_id)->pluck('id')
+                        : collect();
+                    $allocations = $allocationIds->isNotEmpty()
+                        ? OrderItemBatch::whereIn('order_item_id', $allocationIds)->orderBy('batch_id')->get()
+                        : collect();
+                    $explicitBatches = $item->batches;
+                    $batchManaged = $allocations->isNotEmpty() || $explicitBatches->isNotEmpty();
 
-                    StockMovement::create([
-                        'product_id' => $item->product_id,
-                        'product_variant_id' => null,
-                        'outlet_id' => $this->outlet_id,
-                        'type' => 'in',
-                        'quantity' => $item->quantity,
-                        'reference_type' => 'return',
-                        'reference_id' => $this->id,
-                        'notes' => 'Retur penjualan #'.$this->return_number,
-                    ]);
-                }
+                    if ($batchManaged) {
+                        $rows = [];
+                        if ($explicitBatches->isNotEmpty()) {
+                            foreach ($explicitBatches as $rb) {
+                                $rows[] = [
+                                    'batch_id' => (int) $rb->batch_id,
+                                    'quantity' => Decimal::qty($rb->quantity),
+                                    'disposition' => $rb->disposition ?: ($item->disposition ?: 'sellable'),
+                                    'existing' => $rb,
+                                ];
+                            }
+                        } else {
+                            $alreadyRestored = ReturnItemBatch::query()
+                                ->join('return_items', 'return_items.id', '=', 'return_item_batches.return_item_id')
+                                ->join('returns', 'returns.id', '=', 'return_items.return_id')
+                                ->where('returns.order_id', $this->order_id)
+                                ->where('returns.status', 'completed')
+                                ->where('returns.id', '!=', $this->id)
+                                ->selectRaw('return_item_batches.batch_id, SUM(return_item_batches.quantity) as qty')
+                                ->groupBy('return_item_batches.batch_id')
+                                ->pluck('qty', 'batch_id');
+                            $remaining = Decimal::qty($item->quantity);
+                            foreach ($allocations as $alloc) {
+                                if (Decimal::cmp($remaining, 0) <= 0) {
+                                    break;
+                                }
+                                $used = Decimal::qty($alreadyRestored[$alloc->batch_id] ?? 0);
+                                $left = Decimal::qty(Decimal::sub($alloc->quantity, $used));
+                                if (Decimal::cmp($left, 0) <= 0) {
+                                    continue;
+                                }
+                                $take = Decimal::cmp($left, $remaining) < 0 ? $left : $remaining;
+                                $rows[] = [
+                                    'batch_id' => (int) $alloc->batch_id,
+                                    'quantity' => $take,
+                                    'disposition' => $item->disposition ?: 'sellable',
+                                    'existing' => null,
+                                ];
+                                $remaining = Decimal::qty(Decimal::sub($remaining, $take));
+                            }
+                            if (Decimal::cmp($remaining, 0) > 0) {
+                                throw ValidationException::withMessages([
+                                    'items' => 'Tidak dapat memulihkan batch retur: kuantitas melebihi alokasi batch penjualan.',
+                                ]);
+                            }
+                        }
 
-                if ($product && $product->tracksSerial() && $this->order_id) {
-                    $orderItemIds = OrderItem::where('order_id', $this->order_id)
-                        ->where('product_id', $item->product_id)
-                        ->pluck('id');
+                        foreach ($rows as $row) {
+                            $batch = ProductBatch::withoutGlobalScope(OutletScope::class)
+                                ->where('id', $row['batch_id'])->lockForUpdate()->first();
+                            if (! $batch) {
+                                throw ValidationException::withMessages(['items' => 'Batch retur tidak ditemukan.']);
+                            }
+                            $restored = $inventory->restoreReturnQuantity(
+                                $batch,
+                                $row['quantity'],
+                                $row['disposition'],
+                                [
+                                    'reference_type' => 'return',
+                                    'reference_id' => $this->id,
+                                    'idempotency_key' => 'return:'.$this->id.':item:'.$item->id.':batch:'.$batch->id,
+                                    'notes' => 'Retur penjualan #'.$this->return_number,
+                                ],
+                                $this->user_id
+                            );
+                            if ($row['existing']) {
+                                $row['existing']->update([
+                                    'quantity' => $row['quantity'],
+                                    'unit_cost' => $restored['unit_cost'],
+                                    'disposition' => $restored['disposition'],
+                                ]);
+                            } else {
+                                ReturnItemBatch::create([
+                                    'return_item_id' => $item->id,
+                                    'batch_id' => $batch->id,
+                                    'quantity' => $row['quantity'],
+                                    'unit_cost' => $restored['unit_cost'],
+                                    'disposition' => $restored['disposition'],
+                                ]);
+                            }
+                        }
+                    } else {
+                        $product->increment('current_stock', $item->quantity);
 
-                    SerialNumber::where('product_id', $item->product_id)
-                        ->whereIn('order_item_id', $orderItemIds)
-                        ->where('status', 'sold')
-                        ->orderBy('id')
-                        ->limit($item->quantity)
-                        ->update([
-                            'status' => 'in_stock',
-                            'order_item_id' => null,
-                            'notes' => 'Kembali via retur #'.$this->return_number,
+                        StockMovement::create([
+                            'product_id' => $item->product_id,
+                            'product_variant_id' => null,
+                            'outlet_id' => $this->outlet_id,
+                            'type' => 'in',
+                            'quantity' => $item->quantity,
+                            'reference_type' => 'return',
+                            'reference_id' => $this->id,
+                            'notes' => 'Retur penjualan #'.$this->return_number,
                         ]);
+                    }
                 }
+
+
             }
 
             JournalService::postSalesReturn($this);

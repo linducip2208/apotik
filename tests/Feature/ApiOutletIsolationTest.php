@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\MarketplaceOrder;
 use App\Models\Outlet;
 use App\Models\PaymentMethod;
 use App\Models\Permission;
@@ -91,10 +90,6 @@ class ApiOutletIsolationTest extends TestCase
             'total_amount' => 50000, 'paid_amount' => 0,
             'due_date' => now()->addWeek()->toDateString(), 'status' => 'pending',
         ]);
-        MarketplaceOrder::create([
-            'platform' => 'shopee', 'platform_order_id' => 'MPO-B-1',
-            'total_amount' => 100000, 'status' => 'pending', 'order_id' => $orderB->id,
-        ]);
     }
 
     public function test_reports_stock_hanya_outlet_sendiri(): void
@@ -134,15 +129,11 @@ class ApiOutletIsolationTest extends TestCase
         $this->assertNotContains('Prod B', $names);
     }
 
-    public function test_payable_dan_marketplace_hanya_outlet_sendiri(): void
+    public function test_payable_hanya_outlet_sendiri(): void
     {
         $pay = $this->actingAs($this->kasir, 'api')
             ->getJson('/api/v1/supplier-payables')->assertOk()->json('data');
         $this->assertCount(0, $pay);
-
-        $mpo = $this->actingAs($this->kasir, 'api')
-            ->getJson('/api/v1/marketplace-orders')->assertOk()->json('data');
-        $this->assertCount(0, $mpo);
 
         // Owner melihat semuanya.
         $this->actingAs($this->owner, 'api')
@@ -157,17 +148,6 @@ class ApiOutletIsolationTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_split_tanpa_ability_pos_ditolak(): void
-    {
-        $order = \App\Models\Order::where('outlet_id', $this->a->id)->firstOrFail();
-        $token = $this->kasir->createToken('kasir-tanpa-pos', ['orders-view'])->plainTextToken;
-
-        $this->withHeader('Authorization', 'Bearer '.$token)
-            ->postJson("/api/v1/orders/{$order->id}/split", [
-                'moves' => [['order_item_id' => $order->orderItems->first()->id, 'quantity' => 1]],
-            ])->assertForbidden();
-    }
-
     public function test_meta_memuat_per_page_dan_cap_100(): void
     {
         $this->actingAs($this->kasir, 'api')
@@ -176,16 +156,8 @@ class ApiOutletIsolationTest extends TestCase
             ->getJson('/api/v1/customers?per_page=9999')->assertOk()->assertJsonPath('meta.per_page', 100);
     }
 
-    public function test_raw_material_show_dan_users_me(): void
+    public function test_users_me_mengembalikan_user_login(): void
     {
-        $rm = \App\Models\RawMaterial::create([
-            'name' => 'Tepung', 'code' => 'RM-T-1', 'outlet_id' => $this->a->id,
-            'unit_id' => \App\Models\Unit::create(['name' => 'Kg', 'code' => 'KG'])->id,
-            'current_stock' => 10,
-        ]);
-        $this->actingAs($this->kasir, 'api')
-            ->getJson("/api/v1/raw-materials/{$rm->id}")->assertOk()->assertJsonPath('data.name', 'Tepung');
-
         $this->actingAs($this->kasir, 'api')
             ->getJson('/api/v1/users/me')->assertOk()->assertJsonPath('email', $this->kasir->email);
     }

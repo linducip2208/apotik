@@ -30,6 +30,25 @@ return new class extends Migration
             return;
         }
 
+        if (DB::getDriverName() === 'pgsql') {
+            if (! Schema::hasTable('cash_drawer_transactions')) {
+                return;
+            }
+            try {
+                Schema::table('cash_drawer_transactions', function (Blueprint $table) {
+                    $table->dropForeign(['shift_id']);
+                });
+            } catch (\Throwable $e) {
+            }
+            DB::statement('ALTER TABLE cash_drawer_transactions ALTER COLUMN shift_id DROP NOT NULL');
+            try {
+                DB::statement('ALTER TABLE cash_drawer_transactions ADD CONSTRAINT cash_drawer_transactions_shift_id_foreign FOREIGN KEY (shift_id) REFERENCES shifts (id) ON DELETE SET NULL');
+            } catch (\Throwable $e) {
+            }
+
+            return;
+        }
+
         // SQLite (test): rebuild tabel dengan shift_id nullable.
         if (! Schema::hasTable('cash_drawer_transactions')) {
             return;

@@ -36,7 +36,8 @@ class SupplierReturnItem extends Model
     }
 
     protected $fillable = [
-        'supplier_return_id', 'product_id', 'quantity', 'unit_price', 'subtotal', 'reason',
+        'supplier_return_id', 'product_id', 'batch_id', 'disposition',
+        'quantity', 'unit_price', 'subtotal', 'reason',
     ];
 
     protected function casts(): array
@@ -56,5 +57,10 @@ class SupplierReturnItem extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function batch(): BelongsTo
+    {
+        return $this->belongsTo(ProductBatch::class, 'batch_id');
     }
 }

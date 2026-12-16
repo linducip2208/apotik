@@ -85,6 +85,29 @@ class SystemSetting extends Model
         return static::getValue('app_name', 'POS Retail');
     }
 
+    /**
+     * Ambang batas peringatan kedaluwarsa farmasi (hari), dapat dikonfigurasi
+     * lewat setting `pharmacy_expiry_thresholds` (CSV atau JSON array).
+     *
+     * @return int[]
+     */
+    public static function pharmacyExpiryThresholds(?int $outletId = null): array
+    {
+        $raw = static::getValue('pharmacy_expiry_thresholds', '180,90,60,30,7', $outletId);
+        $decoded = is_string($raw) ? json_decode($raw, true) : null;
+        $values = is_array($decoded) ? $decoded : explode(',', (string) $raw);
+        $thresholds = [];
+        foreach ($values as $v) {
+            $n = (int) trim((string) $v);
+            if ($n > 0 && $n <= 3650 && ! in_array($n, $thresholds, true)) {
+                $thresholds[] = $n;
+            }
+        }
+        rsort($thresholds);
+
+        return $thresholds ?: [180, 90, 60, 30, 7];
+    }
+
     public static function getOrderTypes(): array
     {
         $raw = static::getValue('order_types', '');

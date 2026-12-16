@@ -11,7 +11,7 @@ class StockTransferItem extends Model
     use HasFactory;
 
     protected $fillable = [
-        'stock_transfer_id', 'product_id', 'quantity',
+        'stock_transfer_id', 'product_id', 'batch_id', 'quantity',
     ];
 
     public function stockTransfer(): BelongsTo
@@ -22,5 +22,10 @@ class StockTransferItem extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function batch(): BelongsTo
+    {
+        return $this->belongsTo(ProductBatch::class, 'batch_id');
     }
 }

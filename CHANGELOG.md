@@ -3,6 +3,67 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Unreleased — Cleanup Retail / Fokus Apotek] - 2026-12-16
+
+### Removed
+- Modul retail tidak terpakai: CMS/blog/website/public portal, promo/voucher/loyalty/membership/gift-card/deposit,
+  marketplace/delivery/fulfillment, bahan baku/resep produksi/assembly/consignment/bin-location/serial-number/
+  supplier-contract/rating, POS retail, shift/cash-drawer/attendance/roster/held-cart, laporan/export retail,
+  split bill — beserta route, controller, view, model, dan test terkait (38 file test usang dihapus).
+- Data master/transaksi retail di DB runtime `apotik` dikosongkan (produk, order/transaksi, customer/supplier,
+  group/tier/reward/promo); user, outlet, unit, payment method, role/permission, akun, dan setting dipertahankan.
+  DB lama `pos_retail` tidak disentuh; tabel lama belum di-drop.
+
+### Changed
+- `CheckoutService`, `Order`, `Retur` didecouple dari fitur retail; alur farmasi (FEFO, gate resep, COGS batch,
+  retur/restore batch, pembatalan) dipertahankan.
+- Route web/API/console, menu desktop/mobile, dashboard, layout, dan footer difokuskan ke apotek + data bersama.
+- Password reset, pairing `__pair`/`/admin/login`, dan halaman data bersama (pelanggan, supplier, PO, gudang,
+  transfer stok, konversi satuan, toko) tetap berfungsi.
+- `DemoDataSeeder` dibersihkan: tidak lagi membuat 1000 produk/500 order/data retail; sekarang hanya seed akun demo, 3 outlet apotek, kategori/satuan/metode bayar, pengaturan farmasi, dan COA.
+- Verifikasi pasca-cleanup: `php artisan test --compact` **169/169 PASS, 971 assertions** (SQLite);
+  `route:list` 240 route; lint PHP 255 file OK; `view:cache` dan `node --check public/sw.js` OK.
+  Full suite MySQL 8.4 juga sudah dijalankan ulang **169/169 PASS, 971 assertions** (DB sementara, dihapus setelah tes); PostgreSQL belum dijalankan ulang; angka 445/2264 adalah historis pra-cleanup.
+
+## [Unreleased — Pharma POS v1.0 Extension] - 2026-12-15
+
+### Added (belum di-commit / belum rilis produksi)
+- Domain farmasi: klasifikasi obat, batch/lot inventory, FEFO, expiry protection, unit conversion (bcmath),
+  prescription workflow (verifikasi apoteker + penyerahan parsial), compounding/racikan (konsumsi bahan sekali),
+  purchase receiving parsial dengan batch, retur batch-aware + karantina, split bill batch-aware, HPP batch di jurnal.
+- Laporan keuangan farmasi: omzet neto, HPP batch, laba kotor/bersih, valuasi persediaan, kerugian expired,
+  slow-moving/dead stock, break-even + simulasi target, perbandingan cabang.
+- API v1 `/api/v1/pharmacy/*`; UI `/app/pharmacy/*` (dashboard, katalog obat, batch, kedaluwarsa, resep, racikan, keuangan).
+- Command `pharmacy:expiry-alerts` (terjadwal harian) dengan ambang konfigurasi `pharmacy_expiry_thresholds`;
+  opsi `--notify` mengirim notifikasi database ke owner/apoteker (`PharmacyExpiryAlert`).
+- Permission group `farmasi` + role `apoteker` di `RolePermissionSeeder`.
+- POS Farmasi web (`/app/pharmacy/pos`) dengan panel resep terverifikasi, FEFO, pembayaran, struk.
+- Halaman Inventaris, Pembelian/GRN batch, Retur batch, Laporan & Ekspor, Cabang, Pengaturan Farmasi + grid 17 modul pada dashboard.
+- Upload/download dokumen resep privat (PDF/JPG/PNG max 5 MB, disk `local`, otorisasi outlet).
+- Laporan obat terkontrol (narkotika/psikotropika/prekursor) + API `/reports/controlled`.
+- Export PDF/Excel farmasi: keuangan, expiry, inventory, controlled, branches.
+- Supplier return batch-aware: web form batch selector + API `/pharmacy/supplier-returns` + pengurangan stok batch atomik.
+- Transfer stok batch antar outlet/warehouse: `batch_id` opsional pada stock transfer, batch dipindah + ledger `transfer_out/transfer_in`, API/web batch selector, validasi stok/expiry.
+- Notifikasi expiry database; pengaturan masa berlaku resep; workflow refill (`refill_count`/`refill_used`);
+  Browser QA Chrome headless desktop+mobile (30/30) dan script benchmark data sintetis.
+- Perbaikan portabilitas PostgreSQL (`FOR UPDATE` agregat checkout, migrasi nullable shift, provider `is_active`,
+  dashboard `EXTRACT`, `HAVING` alias, fixture test PR) dan `sales-supplier-return/supply-transfer` form batch selector.
+- Dokumentasi lengkap di `docs/PHARMACY_*.md`, `DATABASE_SCHEMA.md`, `API_DOCUMENTATION.md`, `SECURITY_AUDIT.md`,
+  `TEST_REPORT.md`, `TASK_LEDGER.md`, `MASTER_AUDIT.md`, `IMPLEMENTATION_PLAN.md`, `USER_MANUAL.md`, `DEPLOYMENT.md`.
+
+### Verified
+- **445 test Laravel lulus (termasuk 31 test farmasi baru)** — lihat `docs/TEST_REPORT.md`.
+- Migrasi fresh SQLite, MySQL 8.4, dan PostgreSQL 18 lulus.
+- Full suite MySQL 8.4: 445/445 PASS (2264 assertions) dan PostgreSQL 18: 445/445 PASS (2264 assertions), sama dengan SQLite.
+- Browser QA Chrome headless desktop+mobile 15 halaman farmasi: 30/30 PASS; benchmark sintetis tersedia untuk SQLite & MySQL (`scripts/pharmacy-benchmark.php`).
+- Profitabilitas per kategori/obat, label racikan cetak, OpenAPI (`docs/openapi-pharmacy.yaml`), database lokal baru `apotik`.
+- Uji konkurensi nyata MySQL 2 proses checkout batch terakhir: 1 sukses, 1 ditolak, stok tidak negatif.
+
+### Blocked / not verified
+- Gateway pembayaran nyata (kredensial/callback provider), Flutter client, database-per-tenant SaaS control plane,
+  browser visual/a11y otomatis, benchmark data besar, pentest eksternal, dan integrasi pelaporan regulator resmi
+  (SATUSEHAT/BPOM) — lihat `docs/TASK_LEDGER.md`.
+
 ## [2.14.0] - 2026-12-04
 
 ### Finalisasi (audit otonom penuh)

@@ -2,11 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\Customer;
 use App\Models\Outlet;
 use App\Models\PaymentMethod;
 use App\Models\Product;
-use App\Models\Shift;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -87,48 +85,6 @@ class ApiSecurityTest extends TestCase
         $res->assertStatus(422);
     }
 
-    public function test_shift_open_close_foreign_outlet_forbidden(): void
-    {
-        ['b' => $b, 'kasir' => $k] = $this->ctx();
-        $token = $k->createToken('t', ['pos-access'])->plainTextToken;
-        $h = ['Authorization' => "Bearer $token"];
-
-        $this->withHeaders($h)->postJson('/api/v1/shifts/open', [
-            'outlet_id' => $b->id, 'starting_cash' => 100000,
-        ])->assertForbidden();
-
-        $shift = Shift::create([
-            'outlet_id' => $b->id, 'user_id' => $k->id,
-            'started_at' => now(), 'starting_cash' => 100000, 'status' => 'open',
-        ]);
-        $this->app['auth']->forgetGuards();
-        // Global outlet scope menyembunyikan shift outlet lain → 404 (tetap aman).
-        $this->withHeaders($h)->postJson("/api/v1/shifts/{$shift->id}/close", [
-            'ending_cash' => 100000,
-        ])->assertNotFound();
-    }
-
-    public function test_deposit_foreign_outlet_forbidden(): void
-    {
-        ['b' => $b, 'kasir' => $k] = $this->ctx();
-        $customer = Customer::create(['name' => 'C', 'phone' => '081']);
-        $token = $k->createToken('t', ['pos-access'])->plainTextToken;
-        $this->withHeader('Authorization', "Bearer $token")->postJson(
-            "/api/v1/customers/{$customer->id}/deposits",
-            ['outlet_id' => $b->id, 'type' => 'topup', 'amount' => 50000]
-        )->assertForbidden();
-    }
-
-    public function test_marketplace_webhook_token_enforced_when_set(): void
-    {
-        config()->set('services.marketplace.webhook_token', 's3cr3t');
-        $this->postJson('/api/v1/webhooks/marketplace/tokopedia', ['order_id' => 'X1'])
-            ->assertUnauthorized();
-        $this->withHeader('X-Webhook-Token', 's3cr3t')
-            ->postJson('/api/v1/webhooks/marketplace/tokopedia', ['order_id' => 'X1'])
-            ->assertCreated();
-    }
-
     public function test_login_and_user_include_accessible_outlets(): void
     {
         ['a' => $a, 'kasir' => $k] = $this->ctx();
@@ -174,8 +130,7 @@ class ApiSecurityTest extends TestCase
             '/api/v1/products', '/api/v1/orders/history', '/api/v1/users',
             '/api/v1/reports/sales', '/api/v1/user', '/api/v1/customers',
             '/api/v1/purchase-orders', '/api/v1/suppliers', '/api/v1/returns',
-            '/api/v1/users', '/api/v1/roles', '/api/v1/attendances/today',
-            '/api/pos/products',
+            '/api/v1/users', '/api/v1/roles',
         ] as $uri) {
             $this->getJson($uri)->assertStatus(401);
         }

@@ -28,6 +28,7 @@ class Permission extends Model
             'marketing' => 'Marketing',
             'integrasi' => 'Integrasi',
             'sistem' => 'Sistem',
+            'farmasi' => 'Farmasi',
             'special' => 'Khusus',
         ];
     }

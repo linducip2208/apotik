@@ -55,7 +55,7 @@ class StockTransferController extends Controller
             return response()->json(['message' => 'Akses ditolak untuk outlet ini.'], 403);
         }
 
-        return response()->json(['data' => $stockTransfer->load(['fromOutlet', 'toOutlet', 'user', 'stockTransferItems.product'])]);
+        return response()->json(['data' => $stockTransfer->load(['fromOutlet', 'toOutlet', 'user', 'stockTransferItems.product', 'stockTransferItems.batch'])]);
     }
 
     public function store(Request $request): JsonResponse
@@ -69,6 +69,7 @@ class StockTransferController extends Controller
             'notes' => 'nullable|string|max:1000',
             'items' => 'required|array|min:1|max:200',
             'items.*.product_id' => 'required|integer|exists:products,id',
+            'items.*.batch_id' => 'nullable|integer|exists:product_batches,id',
             'items.*.quantity' => 'required|integer|min:1|max:100000',
         ]);
 
@@ -76,6 +77,16 @@ class StockTransferController extends Controller
         foreach ([(int) $data['from_outlet_id'], (int) $data['to_outlet_id']] as $oid) {
             if (! in_array($oid, $ids, true)) {
                 return response()->json(['message' => 'Anda tidak memiliki akses ke outlet ini.'], 403);
+            }
+        }
+        foreach ($data['items'] as $idx => $row) {
+            if (! empty($row['batch_id'])) {
+                $batch = \App\Models\ProductBatch::withoutGlobalScope(\App\Scopes\OutletScope::class)
+                    ->where('id', (int) $row['batch_id'])->first();
+                if (! $batch || (int) $batch->outlet_id !== (int) $data['from_outlet_id']
+                    || (int) $batch->product_id !== (int) $row['product_id']) {
+                    return response()->json(['message' => 'Batch transfer tidak valid untuk produk/outlet asal.'], 422);
+                }
             }
         }
 
@@ -97,6 +108,7 @@ class StockTransferController extends Controller
                 StockTransferItem::create([
                     'stock_transfer_id' => $transfer->id,
                     'product_id' => $i['product_id'],
+                    'batch_id' => $i['batch_id'] ?? null,
                     'quantity' => $i['quantity'],
                 ]);
             }
@@ -133,8 +145,10 @@ class StockTransferController extends Controller
             return response()->json(['message' => 'Hanya transfer yang sudah dikirim yang bisa diterima.'], 422);
         }
 
-        DB::transaction(function () use ($stockTransfer) {
+        DB::transaction(function () use ($stockTransfer, $request) {
+            $batchTransfer = app(\App\Services\Pharmacy\PharmacyBatchTransferService::class);
             foreach ($stockTransfer->stockTransferItems as $item) {
+                $batchTransfer->moveItem($stockTransfer, $item, (int) $request->user()->id);
                 StockMovement::create([
                     'product_id' => $item->product_id,
                     'outlet_id' => $stockTransfer->from_outlet_id,
