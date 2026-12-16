@@ -133,10 +133,21 @@ Baseline (2026-12-15): Laravel 13.8, PHP 8.3.30, runtime MySQL 8.4 (dev), test S
 | C8 | Dokumentasi jujur pasca-cleanup | VERIFIED | `TEST_REPORT.md`, `MASTER_AUDIT.md`, `CHANGELOG.md`, `docs/CHANGELOG.md`, `DEPLOYMENT.md`, `docs/DEPLOYMENT.md`, `README.md`, `USER_MANUAL.md` |
 | C9 | Bersihkan `DemoDataSeeder` dari data retail | VERIFIED | Seeder kini hanya membuat 5 user demo, 3 outlet apotek, 5 kategori, 9 satuan, 2 provider, 6 metode bayar, pengaturan farmasi, COA; tanpa produk/order/loyalty/CMS retail; `migrate:fresh --seed --force` SQLite & MySQL 8.4 PASS |
 
+## Phase 8 — Landing Page Publik & CMS Apotek (2026-12-16)
+
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| L1 | Landing page publik apotek di `/` | VERIFIED | `PublicCmsController@index`, `resources/views/landing/*`; hero, alur kerja, fitur, testimoni, artikel, FAQ, CTA, footer; responsif + reduced motion |
+| L2 | Halaman publik artikel & halaman statis | VERIFIED | `/artikel`, `/artikel/{slug}`, `/halaman/{slug}`; draft 404, publish + tanggal terbit, SEO, sanitasi HTML, soft delete |
+| L3 | CMS `/app/cms` | VERIFIED | `CmsAdminController` + `resources/views/app/cms/*`: dashboard, landing settings, fitur, testimoni, FAQ, kategori, artikel, halaman |
+| L4 | Database CMS | VERIFIED | migrasi `2026_12_16_000001_create_pharmacy_cms_tables` (`cms_settings`, `cms_features`, `cms_testimonials`, `cms_faqs`) + default konten & artikel/halaman contoh; sudah dimigrasi ke MySQL lokal `apotik` |
+| L5 | Otorisasi & navigasi CMS | VERIFIED | permission `view-website`/`create-website`/`edit-website`/`delete-website`; menu Website/CMS di nav desktop & mobile |
+| L6 | Build & test CMS | VERIFIED | `npm run build` PASS; `CmsLandingTest` 6 test; full suite SQLite & MySQL 8.4 DB sementara **175/175 PASS, 1073 assertions**; lint 303 file; 274 route; view cache OK |
+
 ## Blocker yang masih terbuka (jujur)
 
 1. **BLOCKED (external)** — Payment gateway QRIS/transfer nyata: tidak ada kredensial/callback provider; tidak ada simulasi sukses palsu.
 2. **BLOCKED (arsitektur)** — SaaS database-per-tenant + central control plane belum ada; codebase single-installation multi-outlet. Isolasi outlet terverifikasi.
 3. **BLOCKED (assets)** — Client Flutter Android/iOS tidak ada di workspace; API siap.
 4. **PENDING** - Fitur pelaporan regulator resmi (SATUSEHAT/BPOM), stok fraksional murni (`current_stock` masih integer; batch decimal), benchmark skala jutaan baris di server produksi, pentest eksternal, dan uji aksesibilitas WCAG penuh/axe (browser QA dasar desktop+mobile 30/30 PASS). Refill, profitabilitas kategori/obat, label racikan, OpenAPI, dan benchmark sintetis SQLite+MySQL sudah selesai.
-5. **Tidak diklaim 100/100** — modul farmasi fungsional & suite SQLite + MySQL 8.4 pasca-cleanup hijau (**169/169 PASS, 971 assertions**); full suite PostgreSQL pasca-cleanup belum dijalankan ulang (angka 445/2264 adalah historis pra-cleanup). Kriteria komersial penuh masih bergantung pada blocker eksternal di atas (gateway nyata, Flutter, SaaS DB-per-tenant, pentest, pelaporan regulator). Jangan klaim rilis produksi penuh tanpa menutup blocker.
+5. **Tidak diklaim 100/100** — modul farmasi + landing/CMS fungsional & suite SQLite + MySQL 8.4 terbaru hijau (**175/175 PASS, 1073 assertions**); full suite PostgreSQL belum dijalankan ulang setelah cleanup/CMS (angka 445/2264 adalah historis pra-cleanup). Kriteria komersial penuh masih bergantung pada blocker eksternal di atas (gateway nyata, Flutter, SaaS DB-per-tenant, pentest, pelaporan regulator). Jangan klaim rilis produksi penuh tanpa menutup blocker.

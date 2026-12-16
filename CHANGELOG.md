@@ -3,6 +3,21 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Unreleased — Landing Page Publik & CMS Apotek] - 2026-12-16
+
+### Added
+- Landing page publik apotek di `/` dengan hero, alur kerja, fitur, testimoni, artikel terbaru, FAQ, CTA, footer kontak, dan tautan halaman statis; responsif dan mendukung `prefers-reduced-motion`.
+- Halaman publik `/artikel`, `/artikel/{slug}`, dan `/halaman/{slug}` dengan status draft/terbit, SEO title/description, sanitasi HTML, serta soft delete.
+- CMS `/app/cms`: dashboard statistik, edit konten landing (hero, judul bagian, CTA, kontak, footer, SEO), CRUD fitur, testimoni, FAQ, kategori artikel, artikel, dan halaman statis.
+- Tabel `cms_settings`, `cms_features`, `cms_testimonials`, `cms_faqs` + migrasi `2026_12_16_000001_create_pharmacy_cms_tables`; default konten apotek, 2 artikel dan 2 halaman contoh. Artikel/halaman/kategori memakai tabel CMS yang sudah ada.
+- Menu Website/CMS di navigasi desktop dan mobile; otorisasi memakai permission `view-website`, `create-website`, `edit-website`, `delete-website`.
+- Test `CmsLandingTest` (6 test) mencakup render landing/CMS, hak akses, update landing, CRUD fitur/testimoni/FAQ/kategori, publish flow artikel/halaman, sanitasi HTML, dan soft delete.
+
+### Verified
+- `php artisan test --compact`: **175/175 PASS, 1073 assertions** (SQLite); suite yang sama di MySQL 8.4 DB sementara juga **175/175 PASS, 1073 assertions**.
+- `npm run build` (Vite + Tailwind portal.css/portal.js) PASS; lint PHP 303 file OK; `route:list --except-vendor` 274 route; `view:cache` OK.
+- PostgreSQL 18 belum dijalankan ulang setelah perubahan ini.
+
 ## [Unreleased — Cleanup Retail / Fokus Apotek] - 2026-12-16
 
 ### Removed

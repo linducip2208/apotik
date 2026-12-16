@@ -1,0 +1,105 @@
+@extends('app.layout')
+@section('title', $page->exists ? 'Ubah Halaman' : 'Buat Halaman')
+
+@section('content')
+<div class="page-header">
+    <div>
+        <nav aria-label="Breadcrumb"><ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/app"><i class="bi bi-house-door"></i> Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('cms.dashboard') }}">CMS Website</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('cms.pages') }}">Halaman</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ $page->exists ? 'Ubah' : 'Buat' }}</li>
+        </ol></nav>
+        <h1 class="page-title">{{ $page->exists ? 'Ubah Halaman' : 'Buat Halaman Statis' }}</h1>
+        <p class="page-subtitle">Halaman yang diterbitkan akan otomatis tercantum di footer landing page.</p>
+    </div>
+    <div class="page-actions">
+        @if($page->exists && $page->isVisible())
+        <a class="btn btn-light" href="{{ route('pages.show', $page->slug) }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Lihat Publik</a>
+        @endif
+    </div>
+</div>
+
+@include('app.cms.nav')
+
+@if($errors->any())
+<div class="alert-strip is-danger mb-4"><i class="bi bi-exclamation-triangle"></i><div class="small"><strong>Gagal menyimpan.</strong><ul class="mb-0 mt-1">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div></div>
+@endif
+
+<form method="POST" action="{{ $page->exists ? route('cms.pages.update', $page->slug) : route('cms.pages.store') }}">
+    @csrf @if($page->exists) @method('PUT') @endif
+    <div class="row g-app">
+        <div class="col-xl-8">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Judul halaman *</label>
+                        <input name="title" class="form-control @error('title') is-invalid @enderror" value="{{ old('title', $page->title) }}" maxlength="200" required>
+                        @error('title')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Slug URL</label>
+                        <input name="slug" class="form-control @error('slug') is-invalid @enderror" value="{{ old('slug', $page->slug) }}" maxlength="220" placeholder="otomatis dari judul bila kosong">
+                        @error('slug')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ringkasan (excerpt)</label>
+                        <textarea name="excerpt" rows="2" maxlength="500" class="form-control">{{ old('excerpt', $page->excerpt) }}</textarea>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label">Isi halaman (HTML) *</label>
+                        <textarea name="content" rows="18" class="form-control font-monospace @error('content') is-invalid @enderror" required>{{ old('content', $page->content) }}</textarea>
+                        @error('content')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                </div>
+            </div>
+            <div class="card mb-4">
+                <div class="card-header"><h2 class="card-title h6 mb-0">SEO</h2></div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">SEO title</label>
+                            <input name="seo_title" class="form-control" value="{{ old('seo_title', $page->seo_title) }}" maxlength="200">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">OG image URL</label>
+                            <input name="og_image" class="form-control" value="{{ old('og_image', $page->og_image) }}" maxlength="500">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">SEO description</label>
+                            <textarea name="seo_description" rows="2" maxlength="500" class="form-control">{{ old('seo_description', $page->seo_description) }}</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4">
+            <div class="card mb-4">
+                <div class="card-header"><h2 class="card-title h6 mb-0">Publikasi</h2></div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Status *</label>
+                        <select name="status" class="form-select" required>
+                            <option value="draft" {{ old('status', $page->status ?? 'draft') === 'draft' ? 'selected' : '' }}>Draft</option>
+                            <option value="published" {{ old('status', $page->status ?? 'draft') === 'published' ? 'selected' : '' }}>Terbit</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tanggal terbit</label>
+                        <input type="datetime-local" name="published_at" class="form-control @error('published_at') is-invalid @enderror" value="{{ old('published_at', optional($page->published_at)->format('Y-m-d\TH:i')) }}">
+                        @error('published_at')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label">Urutan</label>
+                        <input type="number" name="sort_order" min="0" max="9999" class="form-control" value="{{ old('sort_order', $page->sort_order ?? 0) }}">
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mb-4">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> {{ $page->exists ? 'Simpan Halaman' : 'Buat Halaman' }}</button>
+                <a href="{{ route('cms.pages') }}" class="btn btn-light">Batal</a>
+            </div>
+        </div>
+    </div>
+</form>
+@endsection

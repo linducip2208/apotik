@@ -21,6 +21,7 @@ Aplikasi apotek berbasis Laravel + Tillora untuk operasional apotek multi-outlet
 - **Pengadaan** — supplier, purchase order, permintaan pembelian, penerimaan barang berbatch, write-off
 - **Data Bersama** — pelanggan, supplier, toko/outlet, satuan & konversi, metode pembayaran, pengguna & role
 - **API v1** — `/api/v1/pharmacy/*` + endpoint bersama untuk integrasi mobile
+- **Landing Page & CMS** — halaman publik apotek di `/` (fitur, testimoni, FAQ, artikel, halaman statis) yang dikelola lewat `/app/cms`
 
 ### Modul Farmasi (Pharma POS v1.0)
 
@@ -109,11 +110,12 @@ notifikasi memakai `App\Notifications\OperationalAlert`).
 - Data bersama: pelanggan, supplier, toko/outlet, satuan & konversi, metode pembayaran, pengguna, role & permission.
 - Multi-outlet dengan isolasi akses per outlet; role `apoteker` dan permission group `farmasi`.
 - White-label branding + license pairing (`/__pair`, `license:status`).
+- Landing page publik `/[fitur, artikel, halaman, FAQ]` + CMS `/app/cms` untuk mengelola hero/CTA/SEO landing, fitur, testimoni, FAQ, kategori, artikel, dan halaman statis.
 
 > Catatan cleanup 2026-12-16: modul retail (website/CMS/blog, promo/loyalty, marketplace/delivery,
 > bahan baku/perakitan/konsinyasi, POS retail, shift/absensi, split bill) sudah dihapus dari kode,
 > route, view, model, test, dan data master/transaksi retail di DB runtime `apotik`.
-> Suite aktif: **169 test / 971 assertions PASS (SQLite dan MySQL 8.4 DB sementara)**; PostgreSQL belum dijalankan
+> Suite aktif: **175 test / 1073 assertions PASS (SQLite dan MySQL 8.4 DB sementara)**; PostgreSQL belum dijalankan
 > ulang setelah cleanup. Lihat `docs/TASK_LEDGER.md` dan `docs/TEST_REPORT.md`.
 
 ---

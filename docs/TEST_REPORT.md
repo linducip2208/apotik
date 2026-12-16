@@ -3,12 +3,14 @@
 Tanggal eksekusi: 2026-12-15
 Environment: Windows, PHP 8.3.30, Laravel 13.8, PHPUnit 12.5, SQLite `:memory:` (suite), license bypass testing aktif.
 
-> **Catatan pasca-cleanup retail (2026-12-16):** modul retail yang tidak terpakai (CMS/blog/website, promo/loyalty, marketplace/delivery, bahan baku/perakitan/konsinyasi/bin/serial, POS retail, shift/absensi) telah dihapus beserta 38 file test usang. Suite aktif sekarang **169 test / 971 assertions, 169 PASS, 0 FAIL (SQLite)**. Full suite MySQL 8.4 juga sudah dijalankan ulang pasca-cleanup pada DB sementara: **169 PASS / 971 assertions**. Angka **445/2264** di bagian historis dokumen ini adalah hasil **sebelum cleanup retail**; PostgreSQL **belum dijalankan ulang** setelah cleanup. Lihat `TASK_LEDGER.md` Phase 7.
+> **Catatan pasca-cleanup retail (2026-12-16):** modul retail yang tidak terpakai (CMS/blog/website, promo/loyalty, marketplace/delivery, bahan baku/perakitan/konsinyasi/bin/serial, POS retail, shift/absensi) telah dihapus beserta 38 file test usang. Setelah penambahan Landing Page & CMS: suite aktif **175 test / 1073 assertions, 175 PASS, 0 FAIL** di SQLite dan MySQL 8.4 DB sementara. Sebelum CMS, pasca-cleanup retail: 169 test / 971 assertions PASS. Angka **445/2264** di bagian historis dokumen ini adalah hasil **sebelum cleanup retail**; PostgreSQL **belum dijalankan ulang** setelah cleanup. Lihat `TASK_LEDGER.md` Phase 7.
 
 ## Ringkasan
 
 | Suite | Tests | Passed | Failed | Assertions | Status |
 |---|---|---|---|---|---|
+| **Landing + CMS apotek - SQLite (2026-12-16)** | **175** | **175** | **0** | **1073** | **PASS** |
+| Landing + CMS apotek - MySQL 8.4 (DB sementara) | **175** | **175** | **0** | **1073** | **PASS** |
 | **Pasca-cleanup retail — SQLite (2026-12-16)** | **169** | **169** | **0** | **971** | **PASS** |
 | Pasca-cleanup retail - MySQL 8.4 (DB sementara) | **169** | **169** | **0** | **971** | **PASS** |
 | Pasca-cleanup retail - PostgreSQL 18 | - | - | - | - | BELUM DIJALANKAN ULANG |
@@ -127,6 +129,16 @@ Tidak ada oversell/stok negatif. Script berada di temp eksternal (tidak masuk re
 - MySQL 8.4 pasca-cleanup: suite penuh dijalankan dengan config PHPUnit sementara ke DB `apotik_cleanup_test` (lalu DB dihapus) -> **169/169 PASS, 971 assertions**.
 - `migrate:fresh --seed --force` pada DB kosong (SQLite & MySQL 8.4 sementara): **PASS** setelah `DemoDataSeeder` dibersihkan dari data retail (hanya akun/outlet/satuan/metode/settings apotek).
 - Catatan kejujuran: PostgreSQL 18 **belum dijalankan ulang** setelah cleanup; hasil 445/445 di atas hanya berlaku untuk snapshot sebelum cleanup.
+
+
+## Verifikasi Landing Page & CMS (2026-12-16)
+- `php artisan test --compact`: `{"result":"passed","tests":175,"passed":175,"assertions":1073}` (SQLite).
+- Suite yang sama di MySQL 8.4 DB sementara `apotik_cms_test` (lalu dihapus): **175/175 PASS, 1073 assertions**.
+- `CmsLandingTest` 6 test / 102 assertions: landing default, halaman publik artikel/halaman, auth + permission (kasir 403, admin view-only 403 buat), update landing, CRUD fitur/testimoni/FAQ/kategori, publish flow artikel/halaman, sanitasi HTML `<script>`, soft delete.
+- `npm run build`: PASS (Vite + Tailwind `portal.css`/`portal.js`).
+- Lint PHP 303 file OK; `php artisan route:list --except-vendor` 274 route; `php artisan view:cache` OK.
+- Migrasi `2026_12_16_000001_create_pharmacy_cms_tables` dijalankan di MySQL lokal `apotik`: DONE; 32 setting, 6 fitur, 3 testimoni, 5 FAQ, 2 artikel, 2 halaman, 2 kategori default.
+- Catatan: PostgreSQL 18 belum dijalankan ulang setelah cleanup/CMS.
 
 ## Pemeriksaan tambahan
 - `php artisan migrate --force` pada SQLite sementara kosong: semua migrasi termasuk farmasi **DONE**.

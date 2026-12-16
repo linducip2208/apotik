@@ -44,6 +44,10 @@
             <a class="mobile-nav-link" href="/app/master/brands"><i class="bi bi-award"></i>Brand</a>
             <a class="mobile-nav-link" href="/app/master/units"><i class="bi bi-rulers"></i>Satuan</a>
             <a class="mobile-nav-link" href="/app/master/payment-methods"><i class="bi bi-credit-card"></i>Metode Pembayaran</a>
+            @if(auth()->user()->hasPermission('view-website'))
+            <div class="mega-title mt-3">Website</div>
+            <a class="mobile-nav-link" href="/app/cms"><i class="bi bi-globe2"></i>CMS Landing &amp; Konten</a>
+            @endif
             @endauth
         </div>
     </div>

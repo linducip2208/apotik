@@ -50,6 +50,13 @@ Git: branch `main`, HEAD `cb7c791`, clean before pharmacy work; **no commit/push
 - **Test pasca-cleanup**: `php artisan test --compact` → **169/169 PASS, 971 assertions** di SQLite dan MySQL 8.4 (DB sementara, dihapus setelah tes); `route:list --except-vendor` 240 route; lint 255 file PHP OK; `view:cache` dan `node --check public/sw.js` OK.
 - **Kejujuran status**: hasil **445/445 PASS (2264 assertions)** untuk SQLite/MySQL 8.4/PostgreSQL 18 dan 31 test farmasi di atas adalah **historis pra-cleanup**; full suite MySQL 8.4 sudah dijalankan ulang pasca-cleanup (169/169 PASS, 971 assertions di DB sementara, lalu DB dihapus); PostgreSQL belum dijalankan ulang pasca-cleanup. Blocker eksternal (gateway nyata, Flutter, SaaS DB-per-tenant, pentest, regulator resmi, a11y WCAG penuh, stok fraksional murni) tetap terbuka.
 
+## 2d. Landing page publik & CMS apotek (2026-12-16)
+
+- Landing publik di `/` dibuat ulang khusus apotek (hero, alur kerja, fitur, testimoni, artikel, FAQ, CTA, footer) dengan data dari CMS.
+- CMS `/app/cms` mengelola pengaturan landing & SEO, fitur, testimoni, FAQ, kategori, artikel, dan halaman statis; artikel/halaman memakai tabel CMS existing dengan publish flow, sanitasi HTML, dan soft delete.
+- Tabel baru: `cms_settings`, `cms_features`, `cms_testimonials`, `cms_faqs` via migrasi `2026_12_16_000001_create_pharmacy_cms_tables`; default konten apotek + contoh artikel/halaman di-seed di migrasi.
+- Otorisasi `view-website`/`create-website`/`edit-website`/`delete-website`; menu Website/CMS ditambahkan di navigasi desktop/mobile.
+- Verifikasi: `CmsLandingTest` 6 test; full suite **175/175 PASS, 1073 assertions** di SQLite dan MySQL 8.4 DB sementara; `npm run build` PASS; lint 303 file; 274 route; `view:cache` OK. PostgreSQL belum dijalankan ulang.
 ## 3. Strategy
 
 Extend incrementally without breaking retail behavior:

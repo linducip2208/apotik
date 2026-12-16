@@ -1,5 +1,12 @@
 # CHANGELOG — Pharma POS v1.0 Extension
 
+
+## Landing Page & CMS Apotek (2026-12-16)
+- Landing page publik di `/` (hero, alur kerja, fitur, testimoni, artikel, FAQ, CTA, footer) + halaman publik `/artikel`, `/artikel/{slug}`, `/halaman/{slug}`.
+- CMS `/app/cms`: pengaturan konten landing & SEO, CRUD fitur, testimoni, FAQ, kategori, artikel, dan halaman statis; sanitasi HTML, publish/draft, soft delete.
+- Migrasi `2026_12_16_000001_create_pharmacy_cms_tables` membuat `cms_settings`, `cms_features`, `cms_testimonials`, `cms_faqs` dan mengisi konten awal apotek. Artikel/halaman/kategori memakai tabel CMS existing.
+- Permission CMS memakai `view-website`/`create-website`/`edit-website`/`delete-website`; link Website/CMS ditambahkan ke navigasi desktop dan mobile.
+- Test `CmsLandingTest` 6 test; full suite **175/175 PASS, 1073 assertions** di SQLite dan MySQL 8.4 (DB sementara); `npm run build` PASS; lint 303 file OK; 274 route; view cache OK. PostgreSQL belum dijalankan ulang.
 Catatan rilis utama aplikasi ada di [`../CHANGELOG.md`](../CHANGELOG.md). Ringkasan perubahan sesi Pharma POS v1.0 (2026-12-15/16, belum di-commit):
 
 ## Cleanup Retail (2026-12-16)

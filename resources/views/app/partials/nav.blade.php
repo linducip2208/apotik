@@ -56,6 +56,10 @@
                     <li><a class="dropdown-item" href="/app/master/brands"><i class="bi bi-award"></i> Brand</a></li>
                     <li><a class="dropdown-item" href="/app/master/units"><i class="bi bi-rulers"></i> Satuan</a></li>
                     <li><a class="dropdown-item" href="/app/master/payment-methods"><i class="bi bi-credit-card"></i> Metode Pembayaran</a></li>
+                    @if(auth()->user()->hasPermission('view-website'))
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="/app/cms"><i class="bi bi-globe2"></i> Website / CMS</a></li>
+                    @endif
                 </ul>
             </li>
             @endif

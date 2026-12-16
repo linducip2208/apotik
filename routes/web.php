@@ -1,19 +1,19 @@
 <?php
 
+use App\Http\Controllers\CmsAdminController;
 use App\Http\Controllers\PharmacyExportController;
 use App\Http\Controllers\PharmacyWebController;
+use App\Http\Controllers\PublicCmsController;
 use App\Models\SystemSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    if (auth()->check()) {
-        return redirect('/app/pharmacy');
-    }
-
-    return redirect('/login');
-})->name('home');
+// Landing page publik (konten dikelola via CMS /app/cms)
+Route::get('/', [PublicCmsController::class, 'index'])->name('home');
+Route::get('/artikel', [PublicCmsController::class, 'articles'])->name('articles.index');
+Route::get('/artikel/{article}', [PublicCmsController::class, 'article'])->name('articles.show');
+Route::get('/halaman/{page}', [PublicCmsController::class, 'page'])->name('pages.show');
 
 Route::get('/login', function () {
     return auth()->check() ? redirect('/app/pharmacy') : view('auth.login');
@@ -87,6 +87,50 @@ Route::prefix('/app/pharmacy')->middleware('auth')->name('pharmacy.')->group(fun
         ->whereIn('report', ['finance', 'expiry', 'inventory', 'controlled', 'branches'])
         ->whereIn('format', ['pdf', 'xlsx'])
         ->name('export');
+});
+
+// ---------------------------------------------------------------------
+// CMS konten publik (landing page, artikel, halaman, fitur, testimoni, FAQ)
+// ---------------------------------------------------------------------
+Route::prefix('/app/cms')->middleware('auth')->name('cms.')->group(function () {
+    Route::get('/', [CmsAdminController::class, 'dashboard'])->name('dashboard');
+
+    Route::get('/landing', [CmsAdminController::class, 'landing'])->name('landing');
+    Route::put('/landing', [CmsAdminController::class, 'landingUpdate'])->name('landing.update');
+
+    Route::get('/features', [CmsAdminController::class, 'features'])->name('features');
+    Route::post('/features', [CmsAdminController::class, 'featureStore'])->name('features.store');
+    Route::put('/features/{feature}', [CmsAdminController::class, 'featureUpdate'])->name('features.update');
+    Route::delete('/features/{feature}', [CmsAdminController::class, 'featureDestroy'])->name('features.destroy');
+
+    Route::get('/testimonials', [CmsAdminController::class, 'testimonials'])->name('testimonials');
+    Route::post('/testimonials', [CmsAdminController::class, 'testimonialStore'])->name('testimonials.store');
+    Route::put('/testimonials/{testimonial}', [CmsAdminController::class, 'testimonialUpdate'])->name('testimonials.update');
+    Route::delete('/testimonials/{testimonial}', [CmsAdminController::class, 'testimonialDestroy'])->name('testimonials.destroy');
+
+    Route::get('/faqs', [CmsAdminController::class, 'faqs'])->name('faqs');
+    Route::post('/faqs', [CmsAdminController::class, 'faqStore'])->name('faqs.store');
+    Route::put('/faqs/{faq}', [CmsAdminController::class, 'faqUpdate'])->name('faqs.update');
+    Route::delete('/faqs/{faq}', [CmsAdminController::class, 'faqDestroy'])->name('faqs.destroy');
+
+    Route::get('/categories', [CmsAdminController::class, 'categories'])->name('categories');
+    Route::post('/categories', [CmsAdminController::class, 'categoryStore'])->name('categories.store');
+    Route::put('/categories/{category}', [CmsAdminController::class, 'categoryUpdate'])->name('categories.update');
+    Route::delete('/categories/{category}', [CmsAdminController::class, 'categoryDestroy'])->name('categories.destroy');
+
+    Route::get('/articles', [CmsAdminController::class, 'articles'])->name('articles');
+    Route::get('/articles/create', [CmsAdminController::class, 'articleCreate'])->name('articles.create');
+    Route::post('/articles', [CmsAdminController::class, 'articleStore'])->name('articles.store');
+    Route::get('/articles/{article}/edit', [CmsAdminController::class, 'articleEdit'])->name('articles.edit');
+    Route::put('/articles/{article}', [CmsAdminController::class, 'articleUpdate'])->name('articles.update');
+    Route::delete('/articles/{article}', [CmsAdminController::class, 'articleDestroy'])->name('articles.destroy');
+
+    Route::get('/pages', [CmsAdminController::class, 'pages'])->name('pages');
+    Route::get('/pages/create', [CmsAdminController::class, 'pageCreate'])->name('pages.create');
+    Route::post('/pages', [CmsAdminController::class, 'pageStore'])->name('pages.store');
+    Route::get('/pages/{page}/edit', [CmsAdminController::class, 'pageEdit'])->name('pages.edit');
+    Route::put('/pages/{page}', [CmsAdminController::class, 'pageUpdate'])->name('pages.update');
+    Route::delete('/pages/{page}', [CmsAdminController::class, 'pageDestroy'])->name('pages.destroy');
 });
 
 // ---------------------------------------------------------------------

@@ -11,6 +11,7 @@ Runbook server existing tetap: [`DEPLOYMENT.md`](../DEPLOYMENT.md) dan `AGENTS.m
    php artisan migrate --force
    ```
    Migrasi `2026_12_15_000001_create_pharmacy_core_tables` hanya menambah kolom/tabel dan permission farmasi; tidak menghapus data existing.
+   Migrasi `2026_12_16_000001_create_pharmacy_cms_tables` menambah tabel CMS (`cms_settings`, `cms_features`, `cms_testimonials`, `cms_faqs`) dan mengisi konten landing awal apotek; artikel/halaman/kategori memakai tabel CMS existing. Setelah migrasi, buka `/` untuk landing page publik dan `/app/cms` untuk mengelola kontennya.
 4. Perbarui role/permission (opsional bila instalasi belum punya permission farmasi; migrasi sudah insert permission, seeder menyediakan role `apoteker`):
    ```bash
    php artisan db:seed --class=RolePermissionSeeder --force   # HATI-HATI: seeder truncate pivot role/permission existing; backup dulu / sesuaikan di produksi
@@ -45,7 +46,7 @@ Runbook server existing tetap: [`DEPLOYMENT.md`](../DEPLOYMENT.md) dan `AGENTS.m
 - Migrasi fresh MySQL 8.4 (DB sementara): **PASS**.
 - Migrasi fresh PostgreSQL 18 (DB sementara): **PASS** (setelah perbaikan portabilitas migrasi `nullable_shift_on_cash_drawer`).
 - Uji konkurensi nyata MySQL (2 proses checkout paralel, batch terakhir): **PASS** — satu sukses, satu ditolak 422, 1 order, stok batch/produk 0, tidak negatif.
-- Pasca-cleanup retail (2026-12-16): suite SQLite **169/169 PASS, 971 assertions** dan MySQL 8.4 DB sementara **169/169 PASS, 971 assertions**; `php artisan route:list --except-vendor` 240 route; lint PHP 255 file OK; `view:cache` + `node --check public/sw.js` OK.
+- Landing + CMS (2026-12-16): suite SQLite **175/175 PASS, 1073 assertions** dan MySQL 8.4 DB sementara **175/175 PASS, 1073 assertions**; `npm run build` PASS; `php artisan route:list --except-vendor` 274 route; lint PHP 303 file OK; `view:cache` + `node --check public/sw.js` OK.
 - Pra-cleanup (historis): full suite MySQL 8.4 **445/445 PASS, 2264 assertions** dan PostgreSQL 18 **445/445 PASS, 2264 assertions**; setelah cleanup retail, MySQL 8.4 sudah dijalankan ulang (169/169 PASS), PostgreSQL **belum dijalankan ulang** (lihat `docs/TEST_REPORT.md`).
 - Database lokal baru: `apotik` (MySQL) sudah dimigrasi + di-seed; `.env` lokal diarahkan ke `apotik`; database lama `pos_retail` tidak diubah. Setelah cleanup retail, data master/transaksi retail di `apotik` dikosongkan; user/outlet/unit/payment method/role/permission/akun/setting dipertahankan; tabel lama belum di-drop.
 - Gateway pembayaran nyata, Flutter, SaaS DB-per-tenant, pentest eksternal: **BELUM (BLOCKED)**.

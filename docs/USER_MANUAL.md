@@ -66,6 +66,14 @@ Dashboard Farmasi, POS, Katalog Obat, Inventaris, Batch & Lot, Kedaluwarsa, Pemb
 - Retur penjualan memakai menu retur farmasi. API retur mendukung pemilihan batch dan disposition (`sellable`/`quarantine`/`damaged`/`destroyed`). Obat rusak/expired yang diretur masuk karantina dan tidak bisa dijual lagi.
 - Pembatalan order mempertahankan jejak batch & HPP; fitur split bill retail sudah dihapus.
 
+
+## CMS Website & Landing Page
+1. Buka menu **Admin → Website / CMS** (`/app/cms`) sebagai owner/manager yang memiliki izin website.
+2. **Landing Page**: ubah nama situs, SEO, badge/judul/subjudul hero, label & URL tombol, judul tiap bagian, CTA, kontak, sosial, dan footer. Klik **Simpan Konten Landing**.
+3. **Fitur / Testimoni / FAQ / Kategori**: tambah atau ubah lewat panel kanan; urutan menentukan posisi tampil dan centang Aktif untuk menampilkan di landing.
+4. **Artikel**: klik **Tulis Artikel**, isi judul, kategori, ringkasan, isi HTML, cover URL, SEO, lalu pilih status Draft atau Terbit. Artikel terbit tampil di `/artikel` dan `/artikel/{slug}`.
+5. **Halaman**: buat halaman statis seperti Tentang Kami atau Kebijakan Privasi; halaman terbit otomatis tertaut di footer landing (`/halaman/{slug}`).
+6. Tombol **Lihat Landing** membuka halaman publik `/` di tab baru. Konten draft tidak tampil ke publik.
 ## Catatan
 - Modul retail (website/CMS/blog, promo/loyalty, marketplace/delivery, bahan baku/perakitan/konsinyasi, POS retail, shift/absensi, split bill) sudah dihapus; navigasi dan dashboard kini fokus apotek serta data bersama (pelanggan, supplier, PO, transfer stok, konversi satuan, toko, pengguna/role).
 - Kuantitas stok memakai bilangan bulat satuan dasar (gunakan konversi satuan, mis. 1 box = 5 strip = 50 tablet).

@@ -53,12 +53,12 @@
             </div>
 
             <div class="relative text-white">
-                <h2 class="text-5xl font-extrabold leading-tight mb-4">Kelola Bisnis Retail<br>Dalam Satu Aplikasi</h2>
-                <p class="text-blue-200 text-lg leading-relaxed mb-10 max-w-md">Point of Sale lengkap dengan inventori, pembelian, laporan keuangan, dan program loyalitas pelanggan.</p>
+                <h2 class="text-5xl font-extrabold leading-tight mb-4">Kelola Apotek<br>Dalam Satu Aplikasi</h2>
+                <p class="text-blue-200 text-lg leading-relaxed mb-10 max-w-md">POS farmasi lengkap dengan batch FEFO, verifikasi resep, racikan, pembelian, dan laporan keuangan apotek.</p>
                 <div class="grid grid-cols-3 gap-4 max-w-md">
                     <div class="bg-white/10 backdrop-blur p-4 rounded-2xl animate-fade-slide">
                         <div class="mb-1 text-white"><x-ti name="shopping-cart" class="w-8 h-8" /></div>
-                        <div class="text-xs font-medium">POS Kasir</div>
+                        <div class="text-xs font-medium">POS Farmasi</div>
                     </div>
                     <div class="bg-white/10 backdrop-blur p-4 rounded-2xl animate-fade-slide">
                         <div class="mb-1 text-white"><x-ti name="chart-bar" class="w-8 h-8" /></div>
@@ -66,7 +66,7 @@
                     </div>
                     <div class="bg-white/10 backdrop-blur p-4 rounded-2xl animate-fade-slide">
                         <div class="mb-1 text-white"><x-ti name="star-filled" class="w-8 h-8" /></div>
-                        <div class="text-xs font-medium">Loyalitas</div>
+                        <div class="text-xs font-medium">Batch FEFO</div>
                     </div>
                 </div>
             </div>
